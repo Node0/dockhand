@@ -420,6 +420,7 @@ version = "0.3.0"
 dependencies = [
  "anyhow",
  "dockhand-core",
+ "dockhand-executor",
  "dockhand-mcp",
  "dockhand-providers",
  "dockhand-provision",
@@ -438,6 +439,14 @@ dependencies = [
 [[package]]
 name = "dockhand-executor"
 version = "0.3.0"
+dependencies = [
+ "dockhand-core",
+ "dockhand-linux",
+ "dockhand-proxmox",
+ "libc",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "dockhand-linux"

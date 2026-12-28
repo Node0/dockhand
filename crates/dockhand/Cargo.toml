@@ -18,6 +18,7 @@ dockhand-provision = { path = "../provision" }
 dockhand-runtime = { path = "../runtime" }
 dockhand-tui = { path = "../tui" }
 dockhand-mcp = { path = "../mcp" }
+dockhand-executor = { path = "../executor" }
 anyhow = "1"
 
 [dev-dependencies]

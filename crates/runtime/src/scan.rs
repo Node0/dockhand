@@ -17,10 +17,20 @@ impl LiveScan {
     /// Reads the host. Never needs root; whatever needs root is reported as
     /// "needs root", not as missing.
     pub fn inventory(generation: u64) -> Result<Inventory, String> {
+        Self::inventory_with(generation, None)
+    }
+
+    /// The same, with the Proxmox view the root reader supplied, when Dockhand
+    /// was started as root and split (DH-16, DH-17).
+    pub fn inventory_with(generation: u64, pve: Option<PveView>) -> Result<Inventory, String> {
         let root = HostRoot::system();
         let block = BlockInventory::read(&root, UdevSource::DataFiles).map_err(|e| e.to_string())?;
         let diagnosis = Diagnosis::probe(&LiveHost::new());
-        Ok(Self::assemble(generation, &root, &block, diagnosis, Self::pools(&block)))
+        let mut inventory = Self::assemble(generation, &root, &block, diagnosis, Self::pools(&block));
+        if let (Some(view), true) = (pve, inventory.host.product.is_proxmox()) {
+            inventory.pve = view;
+        }
+        Ok(inventory)
     }
 
     /// Puts the pieces together. Separate from the reading so it can be tested.

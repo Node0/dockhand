@@ -46,7 +46,7 @@ pub struct ImportablePool {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "answer", rename_all = "snake_case")]
+#[serde(tag = "answer", content = "data", rename_all = "snake_case")]
 pub enum RootAnswer {
     Pve(PveConfig),
     PveUnreadable(PveUnreadable),

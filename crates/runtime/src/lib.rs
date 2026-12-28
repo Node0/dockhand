@@ -4,5 +4,5 @@ pub mod command;
 pub mod live;
 pub mod scan;
 
-pub use live::LiveSession;
+pub use live::{LiveSession, PveSource};
 pub use scan::LiveScan;
