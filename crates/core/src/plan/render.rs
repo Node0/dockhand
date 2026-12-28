@@ -56,8 +56,12 @@ impl Step {
                 format!("  first-lba={} last-lba={} name={label} guid={part_guid}", extent.first_lba, extent.last_lba),
                 "  rewrites both entry arrays and both headers; no other sector changes".to_owned(),
             ],
-            Action::Display { .. } => {
-                vec!["(dockhand) displays this line; it is never run:".to_owned()]
+            Action::Display { grade, .. } => {
+                let checked = match grade {
+                    Grade::Documented => " (from documentation, not checked here)",
+                    _ => "",
+                };
+                vec![format!("(dockhand) displays this line and never runs it{checked}:")]
             }
             _ => Vec::new(),
         }
@@ -94,8 +98,15 @@ impl Plan {
                 body.push_str(&line);
                 body.push('\n');
             }
+            // A displayed line stays whole, so it can be selected and copied.
+            let whole = matches!(step.action, Action::Display { .. });
             for argv in lowering.argv(&step.action) {
-                body.push_str(&wrap_command(&argv));
+                let line = if whole {
+                    argv.iter().map(|a| quote(a)).collect::<Vec<_>>().join(" ")
+                } else {
+                    wrap_command(&argv)
+                };
+                body.push_str(&line);
                 body.push('\n');
             }
         }
@@ -130,19 +141,40 @@ fn quote(arg: &str) -> String {
     if plain { arg.to_owned() } else { format!("'{}'", arg.replace('\'', "'\\''")) }
 }
 
-/// Wraps a command at 78 columns with backslash continuations.
+/// Wraps a command at 78 columns with backslash continuations. A switch and
+/// its separate value stay on one line.
 fn wrap_command(argv: &[String]) -> String {
+    let mut units: Vec<String> = Vec::new();
+    let mut args = argv.iter().peekable();
+    while let Some(arg) = args.next() {
+        let takes_value = arg.starts_with('-') && !arg.contains('=');
+        match args.peek() {
+            Some(value) if takes_value && !value.starts_with('-') && !units.is_empty() => {
+                units.push(format!("{} {}", quote(arg), quote(value)));
+                args.next();
+            }
+            _ => units.push(quote(arg)),
+        }
+    }
     let mut lines: Vec<String> = Vec::new();
     let mut current = String::new();
-    for arg in argv.iter().map(|a| quote(a)) {
-        if !current.is_empty() && current.len() + 1 + arg.len() > 76 {
+    // A zpool vdev keyword starts its own line, so each vdev reads as a group.
+    let is_zpool = argv.first().is_some_and(|a| a == "zpool");
+    let starts_group = |unit: &str| {
+        is_zpool
+            && (["mirror", "special", "dedup", "log", "cache", "spare"].contains(&unit)
+                || unit.starts_with("raidz")
+                || unit.starts_with("draid"))
+    };
+    for unit in units {
+        if !current.is_empty() && (current.len() + 1 + unit.len() > 76 || starts_group(&unit)) {
             lines.push(current);
-            current = format!("      {arg}");
+            current = format!("      {unit}");
         } else if current.is_empty() {
-            current = arg;
+            current = unit;
         } else {
             current.push(' ');
-            current.push_str(&arg);
+            current.push_str(&unit);
         }
     }
     lines.push(current);

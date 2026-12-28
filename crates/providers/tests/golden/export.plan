@@ -1,0 +1,7 @@
+# [Dockhand] plan abe6  export pool tank  generation 50
+
+# [Dockhand] step 1 of 1  zpool.export  reversible: tank
+# [Dockhand] does: export pool tank so another host can import it
+# [Dockhand] why: no enabled storage, no running guest, and no open volume uses the pool, checked just before launch
+# [Dockhand] verify: pool GUID 14501776596005765913 is no longer imported; a timeout is reported as uncertain, never as nothing happened
+zpool export tank

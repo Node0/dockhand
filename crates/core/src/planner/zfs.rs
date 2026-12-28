@@ -121,14 +121,13 @@ pub(super) fn create(
 
     let Survival { guaranteed, best_case } = spec.shape().claimed();
     let label = pool_label(spec);
-    let vdev_paths: Vec<Vec<String>> = spec
-        .data
-        .iter()
-        .chain(&spec.special)
-        .chain(&spec.dedup)
-        .chain(&spec.logs)
-        .map(|vdev| vdev.disks().into_iter().map(|d| disk_path(inventory, d)).collect())
-        .collect();
+    // One list of paths per vdev, in the order data, special, dedup, logs,
+    // then one list for cache devices and one for spares.
+    let paths = |disks: Vec<&DiskId>| -> Vec<String> { disks.into_iter().map(|d| disk_path(inventory, d)).collect() };
+    let mut vdev_paths: Vec<Vec<String>> =
+        spec.data.iter().chain(&spec.special).chain(&spec.dedup).chain(&spec.logs).map(|v| paths(v.disks())).collect();
+    vdev_paths.push(paths(spec.cache.iter().collect()));
+    vdev_paths.push(paths(spec.spares.iter().collect()));
     let mut steps = vec![Step {
         op: OpId::Zpool(ZpoolOp::Create),
         targets: disks.iter().filter_map(|d| inventory.disk(d)).map(|d| d.kname.clone()).collect(),
@@ -145,7 +144,7 @@ pub(super) fn create(
         action: Action::ZpoolCreate { spec: spec.clone(), vdev_paths },
         origin: "zfs.layout",
     }];
-    let mut afterward = Vec::new();
+    let afterward: Vec<Afterward> = Vec::new();
     if let Some((name, mountpoint)) = dataset {
         let full = format!("{}/{name}", spec.name);
         steps.push(Step {
@@ -168,13 +167,8 @@ pub(super) fn create(
                 does: format!("show the line that registers {full} as Proxmox guest storage"),
                 why: "a container disk directly under a mountpoint=none pool root cannot be mounted, so the child dataset is registered".to_owned(),
                 verify: "nothing to verify: Dockhand displays the line and never runs it".to_owned(),
-                action: Action::Display { argv: argv.clone() },
+                action: Action::Display { argv, grade: Grade::Documented },
                 origin: "zfs.purpose",
-            });
-            afterward.push(Afterward {
-                title: "register the dataset as Proxmox storage".to_owned(),
-                lines: vec![argv.join(" ")],
-                grade: Some(Grade::Documented),
             });
         }
     }

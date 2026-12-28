@@ -1,0 +1,50 @@
+# [Dockhand] plan affd  partition 3 blank disks for Linux RAID  generation 41
+# [Dockhand] each disk is written separately and has its own outcome; a failure after one disk skips the rest
+
+# [Dockhand] step 1 of 6  gpt.initialize  destructive: nvme0n1
+# [Dockhand] does: write a new, empty GPT to blank disk nvme0n1
+# [Dockhand] why: 512 logical / 4096 physical sectors, 3907029168 sectors in all; both GPT copies are reserved
+# [Dockhand] verify: both GPT copies re-read with valid CRCs, protective MBR present
+(dockhand) gpt initialize /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-A disk-guid=530F5C44-2D13-48F4-930F-5D442D13FAA7
+  writes LBA 0 (protective MBR), 1 (header), 2-33 (entries)
+  writes LBA 3907029135-3907029166 (backup entries), 3907029167 (backup header)
+
+# [Dockhand] step 2 of 6  gpt.add_partition  one_way: nvme0n1
+# [Dockhand] does: add one Linux RAID partition spanning the aligned usable region of nvme0n1
+# [Dockhand] why: starts at 1 MiB (LBA 2048), ends on a 1 MiB boundary (LBA 3907026943) leaving 1 MiB free so a slightly smaller replacement still fits; 1.82 TiB
+# [Dockhand] verify: both GPT copies re-read with valid CRCs, kernel node nvme0n1p1 present
+(dockhand) gpt add /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-A number=1 type=A19D880F-05FC-4D3B-A006-743F0F84911E
+  first-lba=2048 last-lba=3907026943 name=Linux RAID guid=4A7A2544-283D-46DF-8A7A-2444283D152C
+  rewrites both entry arrays and both headers; no other sector changes
+
+# [Dockhand] step 3 of 6  gpt.initialize  destructive: nvme1n1
+# [Dockhand] does: write a new, empty GPT to blank disk nvme1n1
+# [Dockhand] why: 512 logical / 4096 physical sectors, 3907029168 sectors in all; both GPT copies are reserved
+# [Dockhand] verify: both GPT copies re-read with valid CRCs, protective MBR present
+(dockhand) gpt initialize /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-B disk-guid=32D2B540-F1C9-4393-B2D2-B440F1C9E1E0
+  writes LBA 0 (protective MBR), 1 (header), 2-33 (entries)
+  writes LBA 3907029135-3907029166 (backup entries), 3907029167 (backup header)
+
+# [Dockhand] step 4 of 6  gpt.add_partition  one_way: nvme1n1
+# [Dockhand] does: add one Linux RAID partition spanning the aligned usable region of nvme1n1
+# [Dockhand] why: starts at 1 MiB (LBA 2048), ends on a 1 MiB boundary (LBA 3907026943) leaving 1 MiB free so a slightly smaller replacement still fits; 1.82 TiB
+# [Dockhand] verify: both GPT copies re-read with valid CRCs, kernel node nvme1n1p1 present
+(dockhand) gpt add /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-B number=1 type=A19D880F-05FC-4D3B-A006-743F0F84911E
+  first-lba=2048 last-lba=3907026943 name=Linux RAID guid=3A8E6C40-F5E7-4B68-BA8E-6D40F5E7FD1B
+  rewrites both entry arrays and both headers; no other sector changes
+
+# [Dockhand] step 5 of 6  gpt.initialize  destructive: nvme2n1
+# [Dockhand] does: write a new, empty GPT to blank disk nvme2n1
+# [Dockhand] why: 512 logical / 4096 physical sectors, 3907029168 sectors in all; both GPT copies are reserved
+# [Dockhand] verify: both GPT copies re-read with valid CRCs, protective MBR present
+(dockhand) gpt initialize /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-C disk-guid=9C6AB112-88ED-44EE-9C6A-B21288ED36A1
+  writes LBA 0 (protective MBR), 1 (header), 2-33 (entries)
+  writes LBA 3907029135-3907029166 (backup entries), 3907029167 (backup header)
+
+# [Dockhand] step 6 of 6  gpt.add_partition  one_way: nvme2n1
+# [Dockhand] does: add one Linux RAID partition spanning the aligned usable region of nvme2n1
+# [Dockhand] why: starts at 1 MiB (LBA 2048), ends on a 1 MiB boundary (LBA 3907026943) leaving 1 MiB free so a slightly smaller replacement still fits; 1.82 TiB
+# [Dockhand] verify: both GPT copies re-read with valid CRCs, kernel node nvme2n1p1 present
+(dockhand) gpt add /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-C number=1 type=A19D880F-05FC-4D3B-A006-743F0F84911E
+  first-lba=2048 last-lba=3907026943 name=Linux RAID guid=9368FA12-83BA-4A79-9368-F91283BA58C6
+  rewrites both entry arrays and both headers; no other sector changes

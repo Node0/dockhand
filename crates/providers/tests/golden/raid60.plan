@@ -1,0 +1,32 @@
+# [Dockhand] plan fd58  create RAID 60 "sixty"  8 disks  generation 42
+# [Dockhand] usable 4 of 8 disks, survives 2 failures for certain, 4 if in different legs
+# [Dockhand] @name is the kernel node of an array created earlier in this plan, resolved by UUID
+
+# [Dockhand] step 1 of 3  md.create  destructive: sdb1, sdc1, sdd1, sde1
+# [Dockhand] does: create leg 1 of 2, a RAID 6 across 4 members
+# [Dockhand] why: chunk 64K x 2 data members = 128K full stripe
+# [Dockhand] verify: array found by UUID, raid6, 4 slots in this order, state clean, size within 1%
+mdadm --create /dev/md/sixty-l0 --level=6 --raid-devices=4 --chunk=64 \
+      --metadata=1.2 --bitmap=internal \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-1-part1 \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-2-part1 \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-3-part1 \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-4-part1
+
+# [Dockhand] step 2 of 3  md.create  destructive: sdf1, sdg1, sdh1, sdi1
+# [Dockhand] does: create leg 2 of 2, a RAID 6 across 4 members
+# [Dockhand] why: chunk 64K x 2 data members = 128K full stripe
+# [Dockhand] verify: array found by UUID, raid6, 4 slots in this order, state clean, size within 1%
+mdadm --create /dev/md/sixty-l1 --level=6 --raid-devices=4 --chunk=64 \
+      --metadata=1.2 --bitmap=internal \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-5-part1 \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-6-part1 \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-7-part1 \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-8-part1
+
+# [Dockhand] step 3 of 3  md.create  destructive: sixty-l0, sixty-l1
+# [Dockhand] does: stripe across the 2 verified RAID 6 legs
+# [Dockhand] why: chunk 128K = 64K inner chunk x 2 data disks per leg
+# [Dockhand] verify: array found by UUID, raid0, 2 slots in this order, state clean, size within 1%
+mdadm --create /dev/md/sixty --level=0 --raid-devices=2 --chunk=128 \
+      --metadata=1.2 @sixty-l0 @sixty-l1

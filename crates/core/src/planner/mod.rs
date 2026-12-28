@@ -102,9 +102,25 @@ pub enum Intent {
     },
 }
 
+/// What to build from three spare NVMe drives for a disposable fast cache.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CacheRecommendation {
+    /// A Linux MD RAID 0 of Linux RAID partitions.
+    MdRaid0,
+    /// A three-disk ZFS stripe: same capacity and exposure as RAID 0, and
+    /// Proxmox understands it without an extra package (DH-22).
+    ZfsStripe,
+}
+
 pub struct Planner;
 
 impl Planner {
+    /// On Proxmox VE the recommended cache is a ZFS stripe; elsewhere MD RAID 0. T-63.
+    pub fn cache_recommendation(inventory: &Inventory) -> CacheRecommendation {
+        if inventory.host.product.is_proxmox() { CacheRecommendation::ZfsStripe } else { CacheRecommendation::MdRaid0 }
+    }
+
     /// Returns `Ready(Plan)`, `Needs(remedies)`, or `Blocked(diagnostics)`.
     pub fn plan(inventory: &Inventory, intent: &Intent) -> PlanOutcome {
         match intent {

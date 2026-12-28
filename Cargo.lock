@@ -49,6 +49,7 @@ name = "dockhand-proxmox"
 version = "0.3.0"
 dependencies = [
  "dockhand-core",
+ "serde_json",
 ]
 
 [[package]]

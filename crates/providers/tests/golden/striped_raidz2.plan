@@ -1,0 +1,24 @@
+# [Dockhand] plan 26e8  create pool tank  2 x 4-disk RAIDZ2  8 disks  generation 41
+# [Dockhand] survives 2 failures for certain, 4 if in different vdevs
+# [Dockhand] notice FEATURE_OFF_FOR_PORTABILITY: Keeping this pool portable turns RAIDZ expansion off, even on a host whose ZFS supports it.
+
+# [Dockhand] step 1 of 2  zpool.create  destructive: sdb, sdc, sdd, sde, sdf, sdg, sdh, sdi
+# [Dockhand] does: create pool tank as a 2 x 4-disk RAIDZ2; OpenZFS partitions each whole disk itself
+# [Dockhand] why: ashift 12 from the largest physical sector; pool root unmounted; compression lz4; feature set openzfs-2.1-linux so both LTS releases can import it
+# [Dockhand] verify: pool found by GUID, vdev shape and leaves match, every leaf ONLINE, properties as set
+zpool create -o ashift=12 -o compatibility=openzfs-2.1-linux \
+      -O mountpoint=none -O compression=lz4 tank \
+      raidz2 /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-1 \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-2 \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-3 \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-4 \
+      raidz2 /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-5 \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-6 \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-7 \
+      /dev/disk/by-id/ata-LabHDD_8TB_LAB-HDD-8
+
+# [Dockhand] step 2 of 2  zfs.create  reversible: tank/data
+# [Dockhand] does: create dataset tank/data, mounted at /tank/data
+# [Dockhand] why: the pool root keeps mountpoint=none, so data lives in a child dataset with a reviewed mountpoint
+# [Dockhand] verify: dataset tank/data present and mounted at /tank/data
+zfs create -o mountpoint=/tank/data tank/data

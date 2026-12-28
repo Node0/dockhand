@@ -95,6 +95,7 @@ pub enum Action {
     /// A line Dockhand displays and never runs: DH-19.
     Display {
         argv: Vec<String>,
+        grade: Grade,
     },
 }
 
