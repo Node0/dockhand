@@ -1,0 +1,12 @@
+# sysfs md123
+level=raid0
+raid_disks=2
+chunk_size=524288
+array_state=clean
+metadata_version=1.2
+uuid=aebf405e-9f5e-88ed-6cd8-0a6574265d14
+component_size=0
+dev-md124: slot=1 state=in_sync
+dev-md125: slot=0 state=in_sync
+size_sectors=16744448
+

@@ -208,7 +208,7 @@ Appendix D holds the reference table for eight equal disks. It doubles as the te
 2. **Order of teardown.** Stop the outer array first, then the legs. The kernel refuses the reverse (E-5).
 3. **Assembly.** Assemble the legs, then look for the outer array before trying to assemble it. udev may already have done so, in which case mdadm reports the legs as busy and exits 2. An array already present with the expected UUID and members is success (E-6).
 4. **Outer chunk.** Default to one full data stripe of a leg: inner chunk × data members per leg. For two three-disk RAID 5 legs with 64 KiB chunks, that is 128 KiB. Odd widths such as 192 KiB are covered by E-8.
-5. **Stale signatures inside a leg.** A freshly built leg can expose an old superblock left by an earlier nested array. Probe every leg after creating it. If something is found, stop and offer `fs.clear_signature` on that leg (E-9).
+5. **Stale signatures inside a leg.** A freshly built leg can expose an old superblock left by an earlier nested array. Probe every leg after creating it. If something is found, stop and offer `fs.clear_signature` on that leg (E-9). On a host with udev running, the leg will already have been claimed by an inactive array, which must be stopped first (E-28).
 6. **Health is computed from the leaves.** The outer RAID 0 reports clean, and `mdadm --detail --test` exits 0, even when a leg has failed and reads return I/O errors. Composite health is the worst consequence of any leg, and is never read from the outer array (E-10).
 7. **Failure domains.** When legs have a choice, prefer spreading each leg across controllers or enclosures. Show which shared component would take out a leg.
 8. **Growth.** Show before creation what can grow later. A nested outer RAID 0 grows by adding a leg. A pool grows by adding a vdev.
@@ -791,6 +791,8 @@ Everything here was observed on December 27, 2026 in disposable virtual machines
 **E-26. The portable feature set turns off RAIDZ expansion.** On ZFS 2.4.1, a RAIDZ1 pool created with `compatibility=openzfs-2.1-linux` refused to expand: "raidz_expansion feature must be enabled".
 
 **E-27. Proxmox's own commands undo an export and an unmount.** Run by hand on 26.04, the import and `zfs mount -a` commands from Proxmox's status loop (S-6) brought back an exported pool and remounted every unmounted dataset. A dataset with `canmount=noauto` stayed unmounted. The loop itself was not running.
+
+**E-28. With udev running, a stale leg is claimed before mdadm can ask.** On 24.04 (kernel 6.8, mdadm 4.3) with real NVMe partitions, a new RAID 6 leg exposed the superblock of an earlier RAID 0 that had been built over a leg on the same partitions. udev's incremental assembly put the new leg into an inactive array at once. The outer create then failed with "cannot open /dev/md126: Device or resource busy" and exit 1, not with the question in E-9. `wipefs` on the leg works only after that inactive array is stopped. Zeroing the superblocks of the partitions does not prevent this, because the stale superblock is inside the leg's data area. Captured in `fixtures/ubuntu-24.04-nvme-lab/06-raid60-stale-leg-unhandled/` and, with the remedy, in `06-raid60/stale-leg.txt`.
 
 ### Corrections to the pasted drafts
 

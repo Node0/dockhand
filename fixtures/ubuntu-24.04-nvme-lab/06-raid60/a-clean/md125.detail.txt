@@ -1,0 +1,31 @@
+$ sudo mdadm --detail /dev/md125
+/dev/md125:
+           Version : 1.2
+     Creation Time : Mon Dec 28 08:16:15 2026
+        Raid Level : raid0
+        Array Size : 16746496 (15.97 GiB 17.15 GB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Mon Dec 28 08:16:15 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+            Layout : original
+        Chunk Size : 128K
+
+Consistency Policy : none
+
+              Name : labhost:sixty  (local to host labhost)
+              UUID : f26994d3:23a5c1e9:a182f41f:b853c4a7
+            Events : 0
+
+    Number   Major   Minor   RaidDevice State
+       0       9      127        0      active sync   /dev/md/sixty-l0
+       1       9      126        1      active sync   /dev/md/sixty-l1
+[exit 0]
+

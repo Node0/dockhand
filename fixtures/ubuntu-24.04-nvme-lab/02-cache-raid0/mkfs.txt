@@ -1,0 +1,82 @@
+$ sudo mkfs.ext4 -L hotcache /dev/md127
+mke2fs 1.47.0 (5-Feb-2023)
+Discarding device blocks:          0/1500198144 373817344/1500198144                     done                            
+Creating filesystem with 1500198144 4k blocks and 187527168 inodes
+Filesystem UUID: 4f103268-2e6e-4809-a1f3-8848b301c07d
+Superblock backups stored on blocks: 
+	32768, 98304, 163840, 229376, 294912, 819200, 884736, 1605632, 2654208, 
+	4096000, 7962624, 11239424, 20480000, 23887872, 71663616, 78675968, 
+	102400000, 214990848, 512000000, 550731776, 644972544
+
+Allocating group tables:     0/45783           done                            
+Writing inode tables:     0/45783           done                            
+Creating journal (262144 blocks): done
+Writing superblocks and filesystem accounting information:     0/45783           done
+
+[exit 0]
+
+$ sudo dumpe2fs -h /dev/md127
+dumpe2fs 1.47.0 (5-Feb-2023)
+Filesystem volume name:   hotcache
+Last mounted on:          <not available>
+Filesystem UUID:          4f103268-2e6e-4809-a1f3-8848b301c07d
+Filesystem magic number:  0xEF53
+Filesystem revision #:    1 (dynamic)
+Filesystem features:      has_journal ext_attr resize_inode dir_index filetype extent 64bit flex_bg sparse_super large_file huge_file dir_nlink extra_isize metadata_csum
+Filesystem flags:         signed_directory_hash 
+Default mount options:    user_xattr acl
+Filesystem state:         clean
+Errors behavior:          Continue
+Filesystem OS type:       Linux
+Inode count:              187527168
+Block count:              1500198144
+Reserved block count:     75009907
+Overhead clusters:        12112460
+Free blocks:              1488085677
+Free inodes:              187527157
+First block:              0
+Block size:               4096
+Fragment size:            4096
+Group descriptor size:    64
+Reserved GDT blocks:      1024
+Blocks per group:         32768
+Fragments per group:      32768
+Inodes per group:         4096
+Inode blocks per group:   256
+RAID stride:              128
+RAID stripe width:        384
+Flex block group size:    16
+Filesystem created:       Mon Dec 28 08:09:26 2026
+Last mount time:          n/a
+Last write time:          Mon Dec 28 08:09:28 2026
+Mount count:              0
+Maximum mount count:      -1
+Last checked:             Mon Dec 28 08:09:26 2026
+Check interval:           0 (<none>)
+Lifetime writes:          15 MB
+Reserved blocks uid:      0 (user root)
+Reserved blocks gid:      0 (group root)
+First inode:              11
+Inode size:	          256
+Required extra isize:     32
+Desired extra isize:      32
+Journal inode:            8
+Default directory hash:   half_md4
+Directory Hash Seed:      dc9be9d3-622f-4fa7-ac99-8b028c4a6d95
+Journal backup:           inode blocks
+Checksum type:            crc32c
+Checksum:                 0x58b0bc09
+Journal features:         (none)
+Total journal size:       1024M
+Total journal blocks:     262144
+Max transaction length:   262144
+Fast commit length:       0
+Journal sequence:         0x00000001
+Journal start:            0
+
+[exit 0]
+
+$ sudo blkid -p /dev/md127
+/dev/md127: LABEL="hotcache" UUID="4f103268-2e6e-4809-a1f3-8848b301c07d" VERSION="1.0" FSBLOCKSIZE="4096" BLOCK_SIZE="4096" FSLASTBLOCK="1500198144" FSSIZE="6144811597824" TYPE="ext4" USAGE="filesystem"
+[exit 0]
+

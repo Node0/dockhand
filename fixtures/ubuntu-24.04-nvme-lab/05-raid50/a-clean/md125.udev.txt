@@ -1,0 +1,44 @@
+$ udevadm info /dev/md125
+P: /devices/virtual/block/md125
+M: md125
+R: 125
+U: block
+T: disk
+D: b 9:125
+N: md125
+L: 100
+S: disk/by-id/md-name-labhost:fifty
+S: disk/by-id/md-uuid-95f08ed0:374dc95c:723da4bb:db51e9b5
+S: md/fifty
+Q: 28
+E: DEVPATH=/devices/virtual/block/md125
+E: DEVNAME=/dev/md125
+E: DEVTYPE=disk
+E: DISKSEQ=28
+E: MAJOR=9
+E: MINOR=125
+E: SUBSYSTEM=block
+E: USEC_INITIALIZED=113637889661
+E: ID_IGNORE_DISKSEQ=1
+E: MD_LEVEL=raid0
+E: MD_DEVICES=2
+E: MD_METADATA=1.2
+E: MD_UUID=95f08ed0:374dc95c:723da4bb:db51e9b5
+E: MD_DEVNAME=fifty
+E: MD_NAME=labhost:fifty
+E: UDISKS_MD_LEVEL=raid0
+E: UDISKS_MD_DEVICES=2
+E: UDISKS_MD_METADATA=1.2
+E: UDISKS_MD_UUID=95f08ed0:374dc95c:723da4bb:db51e9b5
+E: UDISKS_MD_DEVNAME=fifty
+E: UDISKS_MD_NAME=labhost:fifty
+E: UDISKS_MD_DEVICE_dev_md126_ROLE=1
+E: UDISKS_MD_DEVICE_dev_md126_DEV=/dev/md/fifty-l1
+E: UDISKS_MD_DEVICE_dev_md127_ROLE=0
+E: UDISKS_MD_DEVICE_dev_md127_DEV=/dev/md/fifty-l0
+E: DEVLINKS=/dev/disk/by-id/md-name-labhost:fifty /dev/disk/by-id/md-uuid-95f08ed0:374dc95c:723da4bb:db51e9b5 /dev/md/fifty
+E: TAGS=:systemd:
+E: CURRENT_TAGS=:systemd:
+
+[exit 0]
+

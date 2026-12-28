@@ -1,0 +1,21 @@
+$ sudo sgdisk -p /dev/nvme0n1
+Disk /dev/nvme0n1: 4000797360 sectors, 1.9 TiB
+Model: ORICO                                   
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 7EE56E1B-4C3E-4165-95D2-5CAB764ABB8C
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 4000797326
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 4717 sectors (2.3 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1            2048      4000794623   1.9 TiB     FD00  Linux RAID
+[exit 0]
+
+$ sudo sgdisk -v /dev/nvme0n1
+
+No problems found. 4717 free sectors (2.3 MiB) available in 2
+segments, the largest of which is 2703 (1.3 MiB) in size.
+[exit 0]
+

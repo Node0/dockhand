@@ -1,0 +1,31 @@
+$ sudo mdadm --detail /dev/md124
+/dev/md124:
+           Version : 1.2
+     Creation Time : Mon Dec 28 08:18:09 2026
+        Raid Level : raid1
+        Array Size : 4189184 (4.00 GiB 4.29 GB)
+     Used Dev Size : 4189184 (4.00 GiB 4.29 GB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+     Intent Bitmap : Internal
+
+       Update Time : Mon Dec 28 08:18:31 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+Consistency Policy : bitmap
+
+              Name : labhost:som-m1  (local to host labhost)
+              UUID : 3d09836f:d54e35ca:3dd5b921:9a6e4f69
+            Events : 18
+
+    Number   Major   Minor   RaidDevice State
+       0     259       10        0      active sync   /dev/nvme0n1p4
+       1     259       14        1      active sync   /dev/nvme1n1p4
+[exit 0]
+

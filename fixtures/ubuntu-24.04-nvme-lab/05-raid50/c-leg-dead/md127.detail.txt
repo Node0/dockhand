@@ -1,0 +1,37 @@
+$ sudo mdadm --detail /dev/md127
+/dev/md127:
+           Version : 1.2
+     Creation Time : Mon Dec 28 08:12:38 2026
+        Raid Level : raid5
+        Array Size : 8378368 (7.99 GiB 8.58 GB)
+     Used Dev Size : 4189184 (4.00 GiB 4.29 GB)
+      Raid Devices : 3
+     Total Devices : 3
+       Persistence : Superblock is persistent
+
+     Intent Bitmap : Internal
+
+       Update Time : Mon Dec 28 08:13:25 2026
+             State : clean, FAILED 
+    Active Devices : 1
+   Working Devices : 1
+    Failed Devices : 2
+     Spare Devices : 0
+
+            Layout : left-symmetric
+        Chunk Size : 64K
+
+Consistency Policy : bitmap
+
+              Name : labhost:fifty-l0  (local to host labhost)
+              UUID : 438c30ce:e9692190:549741aa:5d2534d1
+            Events : 23
+
+    Number   Major   Minor   RaidDevice State
+       -       0        0        0      removed
+       1     259        4        1      faulty   /dev/nvme1n1p1
+       3     259        5        2      active sync   /dev/nvme2n1p1
+
+       0     259        3        -      faulty   /dev/nvme0n1p1
+[exit 0]
+

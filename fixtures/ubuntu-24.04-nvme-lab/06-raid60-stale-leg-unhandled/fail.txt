@@ -1,0 +1,8 @@
+$ sudo mdadm /dev/md126 --fail /dev/disk/by-id/nvme-ORICO_SERIAL-4-part2
+mdadm: set /dev/disk/by-id/nvme-ORICO_SERIAL-4-part2 faulty in /dev/md126
+[exit 0]
+
+$ sudo mdadm /dev/md126 --fail /dev/disk/by-id/nvme-ORICO_SERIAL-3-part3
+mdadm: set /dev/disk/by-id/nvme-ORICO_SERIAL-3-part3 faulty in /dev/md126
+[exit 0]
+

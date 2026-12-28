@@ -1,0 +1,57 @@
+$ target/x86_64-unknown-linux-musl/release/dockhand inventory
+labhost  /  Ubuntu 24.04  kernel 6.8.0-163-generic
+
+nvme0n1       1.86 TiB  ORICO                    has contents
+  nvme0n1p1     4.00 GiB  MD member (reported by udev)
+  nvme0n1p2     4.00 GiB  MD member (reported by udev)
+  nvme0n1p3     4.00 GiB  MD member (reported by udev)
+  nvme0n1p4     4.00 GiB  MD member (reported by udev)
+nvme1n1       1.86 TiB  ORICO                    has contents
+  nvme1n1p1     4.00 GiB  MD member (reported by udev)
+  nvme1n1p2     4.00 GiB  MD member (reported by udev)
+  nvme1n1p3     4.00 GiB  MD member (reported by udev)
+  nvme1n1p4     4.00 GiB  MD member (reported by udev)
+nvme2n1       1.86 TiB  ORICO                    has contents
+  nvme2n1p1     4.00 GiB  no signature
+  nvme2n1p2     4.00 GiB  MD member (reported by udev)
+  nvme2n1p3     4.00 GiB  MD member (reported by udev)
+  nvme2n1p4     4.00 GiB  no signature
+sda           1.82 TiB  10SSD8                   protected: backs the filesystem mounted at /
+  sda1          1.05 GiB  vfat (reported by udev)
+  sda2          1.82 TiB  xfs (reported by udev)
+
+array som  RAID 0  2 slots  7.98 GiB  healthy (computed from members)
+  md123  uuid aebf405e9f5e88ed6cd80a6574265d14  metadata 1.2  chunk 512K  Clean  sync idle
+  slot 0  som-m0  InSync
+  slot 1  som-m1  InSync
+
+array som-m1  RAID 1  2 slots  4.00 GiB  healthy (computed from members)
+  md124  uuid 3d09836fd54e35ca3dd5b9219a6e4f69  metadata 1.2  no chunk  Clean  sync idle
+  slot 0  nvme0n1p4  InSync
+  slot 1  nvme1n1p4  InSync
+  contains MD member "labhost:som" (reported by udev)
+
+array som-m0  RAID 1  2 slots  4.00 GiB  healthy (computed from members)
+  md125  uuid 1e19a14759dfc679b053fb34c87c6e61  metadata 1.2  no chunk  Clean  sync idle
+  slot 0  nvme1n1p3  InSync
+  slot 1  nvme2n1p3  InSync
+  contains MD member "labhost:som" (reported by udev)
+
+array ten  RAID 10  4 slots  7.99 GiB  healthy (computed from members)
+  md126  uuid dce96e587ebec9e354e936b4e4b17aba  metadata 1.2  chunk 512K  Clean  sync idle
+  slot 0  nvme0n1p2  InSync
+  slot 1  nvme1n1p2  InSync
+  slot 2  nvme2n1p2  InSync
+  slot 3  nvme0n1p3  InSync
+
+array mirror  RAID 1  2 slots  4.00 GiB  healthy (computed from members)
+  md127  uuid 8dcf8b8105f7366057f6f46193513208  metadata 1.2  no chunk  Clean  sync idle
+  slot 0  nvme0n1p1  InSync
+  slot 1  nvme1n1p1  InSync
+
+mount /          xfs
+mount /boot/efi  vfat
+mdadm  ready
+ZFS    not ready (run `dockhand doctor`)
+[exit 0]
+

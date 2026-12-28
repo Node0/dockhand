@@ -18,6 +18,8 @@ Read these with care:
 
 ## The Proxmox stand-in is not Proxmox
 
+`ubuntu-24.04-nvme-lab/` is the output of `lab/nvme-md.sh` on a real Ubuntu 24.04 host with three 2 TB NVMe drives (kernel 6.8.0-163, mdadm 4.3). Each step folder holds `/proc/mdstat`, `lsblk`, `mdadm --detail` in both forms, the sysfs attributes Dockhand reads, the udev record, and `dockhand inventory` run as an ordinary user. Host name and serials are masked. `06-raid60-stale-leg-unhandled/` is the failure described in E-28. The `dockhand-inventory.txt` files in `00` to `02` predate the fuller inventory text; `02-cache-raid0/mounted/dockhand-inventory-after-fix.txt` is the same array with the current output.
+
 `proxmox-ve-standin/` is the output of `lab/capture-proxmox.sh` run on **Ubuntu 26.04** with an invented `/etc/pve` and a fake `pveversion`. The invented configuration contained planted secrets, to test masking. Use it to develop parsers for the capture format. It is not evidence about Proxmox VE, and it never counts toward `lab_verified`.
 
 Real output goes in `proxmox-ve-9.3/`. See `lab/README.md` for how to produce it.

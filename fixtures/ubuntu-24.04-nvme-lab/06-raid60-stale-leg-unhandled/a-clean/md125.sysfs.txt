@@ -1,0 +1,11 @@
+# sysfs md125
+level=
+raid_disks=
+chunk_size=0
+array_state=inactive
+metadata_version=1.2
+uuid=00000000-0000-0000-0000-000000000000
+component_size=8373248
+dev-md126: slot=none state=spare
+size_sectors=0
+

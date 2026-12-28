@@ -4,6 +4,7 @@ use crate::root::SysRoot;
 use crate::sysfs::BlockNode;
 use crate::udev::{DevNum, UdevRecord};
 use dockhand_core::ids::ArrayUuid;
+use dockhand_core::inventory::Signature;
 
 /// The attributes of /sys/block/mdN/md, exactly as read. `None` is "absent".
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -42,6 +43,8 @@ pub struct MdNode {
     /// Members holding a slot first, in slot order, then the others.
     pub members: Vec<MdMemberRaw>,
     pub size_bytes: u64,
+    /// What udev last recorded on the array itself, such as its filesystem.
+    pub signature: Option<Signature>,
 }
 
 impl MdNode {
@@ -109,6 +112,7 @@ impl MdNode {
             raw,
             members,
             size_bytes: node.size_bytes,
+            signature: udev.and_then(UdevRecord::signature),
         }
     }
 

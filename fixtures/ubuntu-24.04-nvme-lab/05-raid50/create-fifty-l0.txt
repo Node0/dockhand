@@ -1,0 +1,5 @@
+$ mdadm --create /dev/md/fifty-l0 --level=5 --raid-devices=3 --chunk=64 --metadata=1.2 --bitmap=internal /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1 /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1 /dev/disk/by-id/nvme-ORICO_SERIAL-4-part1
+mdadm: array /dev/md/fifty-l0 started.
+[exit 0]
+[/dev/md/fifty-l0 present at exit]
+[/dev/md/fifty-l0 -> /dev/md127 after settle]

@@ -1,4 +1,5 @@
 //! Glue between the live session and the terminal.
+use dockhand_core::ids::DeviceRef;
 use dockhand_core::inventory::Inventory;
 use dockhand_core::planner::human_bytes;
 use dockhand_core::session::{Key, Session};
@@ -73,6 +74,26 @@ pub fn inventory_text(inventory: &Inventory) -> String {
             human_bytes(array.size_bytes),
             health.label()
         ));
+        let chunk = array.chunk_bytes.map_or("no chunk".to_owned(), |c| format!("chunk {}K", c / 1024));
+        let sync = array.sync_action.as_deref().unwrap_or("idle");
+        out.push_str(&format!(
+            "  {}  uuid {}  metadata {}  {chunk}  {:?}  sync {sync}\n",
+            array.kname,
+            array.uuid.as_hex(),
+            array.metadata,
+            array.state
+        ));
+        for slot in &array.slots {
+            let device = slot.device.as_ref().map_or("(missing)".to_owned(), |d| inventory.device_label(d));
+            out.push_str(&format!("  slot {}  {device}  {:?}\n", slot.slot, slot.state));
+        }
+        if let Some(signature) = &array.signature {
+            let label = signature.label.as_deref().map(|l| format!(" \"{l}\"")).unwrap_or_default();
+            out.push_str(&format!("  contains {}{label} (reported by udev)\n", signature.kind.label()));
+        }
+        for mount in inventory.mounts_of(&DeviceRef::Array(array.uuid.clone())) {
+            out.push_str(&format!("  mounted at {}  {}  {}\n", mount.target, mount.fstype, mount.options));
+        }
     }
     for pool in &inventory.pools {
         out.push_str(&format!("\npool {}  {} raw  {:?}\n", pool.name, human_bytes(pool.size_bytes), pool.state));

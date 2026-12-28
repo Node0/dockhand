@@ -1,0 +1,19 @@
+$ sudo mdadm --detail /dev/md125
+/dev/md125:
+           Version : 1.2
+        Raid Level : raid0
+     Total Devices : 1
+       Persistence : Superblock is persistent
+
+             State : inactive
+   Working Devices : 1
+
+              Name : labhost:fifty  (local to host labhost)
+              UUID : 95f08ed0:374dc95c:723da4bb:db51e9b5
+            Events : 0
+
+    Number   Major   Minor   RaidDevice
+
+       -       9      126        -        /dev/md/sixty-l1
+[exit 0]
+

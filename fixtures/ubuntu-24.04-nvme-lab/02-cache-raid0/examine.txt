@@ -1,0 +1,30 @@
+$ sudo mdadm --examine --export /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1
+MD_LEVEL=raid0
+MD_DEVICES=3
+MD_NAME=labhost:cache
+MD_UUID=c54d9162:ad3ce481:c2e4fe87:35b67918
+MD_UPDATE_TIME=1798445365
+MD_DEV_UUID=d848af94:f4434b76:cbea2c26:a9f2fad6
+MD_EVENTS=0
+[exit 0]
+
+$ sudo mdadm --examine --export /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1
+MD_LEVEL=raid0
+MD_DEVICES=3
+MD_NAME=labhost:cache
+MD_UUID=c54d9162:ad3ce481:c2e4fe87:35b67918
+MD_UPDATE_TIME=1798445365
+MD_DEV_UUID=d2102b95:9dc403a4:d5451cad:bfba890c
+MD_EVENTS=0
+[exit 0]
+
+$ sudo mdadm --examine --export /dev/disk/by-id/nvme-ORICO_SERIAL-4-part1
+MD_LEVEL=raid0
+MD_DEVICES=3
+MD_NAME=labhost:cache
+MD_UUID=c54d9162:ad3ce481:c2e4fe87:35b67918
+MD_UPDATE_TIME=1798445365
+MD_DEV_UUID=686ae459:4f41c708:fc5da591:3e7705be
+MD_EVENTS=0
+[exit 0]
+

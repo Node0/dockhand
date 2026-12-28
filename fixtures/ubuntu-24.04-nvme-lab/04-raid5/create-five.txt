@@ -1,0 +1,5 @@
+$ mdadm --create /dev/md/five --level=5 --raid-devices=3 --chunk=64 --metadata=1.2 --bitmap=internal /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1 /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1 /dev/disk/by-id/nvme-ORICO_SERIAL-4-part1
+mdadm: array /dev/md/five started.
+[exit 0]
+[/dev/md/five present at exit]
+[/dev/md/five -> /dev/md127 after settle]

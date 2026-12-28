@@ -1,0 +1,49 @@
+$ udevadm info /dev/md126
+P: /devices/virtual/block/md126
+M: md126
+R: 126
+U: block
+T: disk
+D: b 9:126
+N: md126
+L: 100
+S: disk/by-id/md-uuid-dce96e58:7ebec9e3:54e936b4:e4b17aba
+S: md/ten
+S: disk/by-id/md-name-labhost:ten
+Q: 44
+E: DEVPATH=/devices/virtual/block/md126
+E: DEVNAME=/dev/md126
+E: DEVTYPE=disk
+E: DISKSEQ=44
+E: MAJOR=9
+E: MINOR=126
+E: SUBSYSTEM=block
+E: USEC_INITIALIZED=113863927265
+E: ID_IGNORE_DISKSEQ=1
+E: MD_LEVEL=raid10
+E: MD_DEVICES=4
+E: MD_METADATA=1.2
+E: MD_UUID=dce96e58:7ebec9e3:54e936b4:e4b17aba
+E: MD_DEVNAME=ten
+E: MD_NAME=labhost:ten
+E: SYSTEMD_WANTS=mdmonitor.service
+E: UDISKS_MD_LEVEL=raid10
+E: UDISKS_MD_DEVICES=4
+E: UDISKS_MD_METADATA=1.2
+E: UDISKS_MD_UUID=dce96e58:7ebec9e3:54e936b4:e4b17aba
+E: UDISKS_MD_DEVNAME=ten
+E: UDISKS_MD_NAME=labhost:ten
+E: UDISKS_MD_DEVICE_dev_nvme0n1p2_ROLE=0
+E: UDISKS_MD_DEVICE_dev_nvme0n1p2_DEV=/dev/nvme0n1p2
+E: UDISKS_MD_DEVICE_dev_nvme1n1p2_ROLE=1
+E: UDISKS_MD_DEVICE_dev_nvme1n1p2_DEV=/dev/nvme1n1p2
+E: UDISKS_MD_DEVICE_dev_nvme0n1p3_ROLE=3
+E: UDISKS_MD_DEVICE_dev_nvme0n1p3_DEV=/dev/nvme0n1p3
+E: UDISKS_MD_DEVICE_dev_nvme2n1p2_ROLE=2
+E: UDISKS_MD_DEVICE_dev_nvme2n1p2_DEV=/dev/nvme2n1p2
+E: DEVLINKS=/dev/disk/by-id/md-uuid-dce96e58:7ebec9e3:54e936b4:e4b17aba /dev/md/ten /dev/disk/by-id/md-name-labhost:ten
+E: TAGS=:systemd:
+E: CURRENT_TAGS=:systemd:
+
+[exit 0]
+

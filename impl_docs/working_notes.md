@@ -181,6 +181,8 @@ All are edits in `design_docs/Dockhand-spec.md`; `git diff 6c37a2e -- design_doc
 3. Section 11: an `observe` entry at `simulated` needs a fixture but no golden plan; doc-check
    is described as partial.
 4. Section 12: three variant stages named (pve_lookalike_boot, pve_cluster_fs_down, pve_boot_4kn).
+5. Appendix of observations: E-28 added, from the NVMe lab run, and section 5 item 5 now names
+   the phantom array that has to be stopped before `fs.clear_signature` can work.
 
 ## Unverified assumptions
 
@@ -202,9 +204,11 @@ All are edits in `design_docs/Dockhand-spec.md`; `git diff 6c37a2e -- design_doc
 
 - No write executor, no journal, no approval phrase, no host writer lock. Live writes are
   refused in every mode. `gptman` is not used yet because no GPT is written outside the simulator.
-- Live inventory does not read the filesystem signature of an MD device, so a formatted array
-  shows as having no filesystem until it is mounted. The root reader's `ProbeSignatures` and
-  `ExamineMember` are implemented and tested but not yet called by the live session.
+- A failed MD member loses its slot in sysfs (`slot=none state=faulty`), so the live view shows
+  that slot as missing and does not name the faulty device. Health is still right. Naming it
+  needs a place in `MdArray` for members that hold no slot.
+- The root reader's `ProbeSignatures` and `ExamineMember` are implemented and tested but not
+  yet called by the live session; signatures are as udev last recorded them.
 - The missing-tool screen shows the product name and kernel release, not the spec mock-up's
   full `PRETTY_NAME`, package manager, and kernel personality lines; `dockhand doctor` does show them.
 - No configuration file: protected identities, the mount root (`/srv`), and color mode are
@@ -218,9 +222,48 @@ All are edits in `design_docs/Dockhand-spec.md`; `git diff 6c37a2e -- design_doc
   allowlist `nodes` in `storage.cfg`; its stand-in `sysfs.log` is truncated by its own 20 s cap.
 - A stale-device refusal names the vanished disk by its inventory identity, not a friendly name.
 
+## MD lab on real NVMe drives (2026-12-28)
+
+The user allowed the three blank NVMe drives for RAID testing and gave this account sudo.
+`lab/nvme-md.sh` ran the rendered mdadm commands from the golden plans against them, with
+stdin closed and no `--run`, and captured what mdadm, sysfs, udev, and `dockhand inventory`
+(as an ordinary user) said at each step. Masked output is in `fixtures/ubuntu-24.04-nvme-lab/`.
+Kernel 6.8.0-163, mdadm 4.3. The drives were wiped afterwards and read as blank again.
+
+What ran: one full-size RAID partition per disk at Dockhand's geometry (LBA 2048 to
+4,000,794,623 of 4,000,797,360; `sgdisk -v` found no problems), the cache RAID 0 with the exact
+golden command, ext4 (stride 128, stripe width 384, as the plan says), a mount with
+nodev,nosuid,noexec, 256 MiB written and read back identical after a remount, stop and
+reassemble. Then on 4 GiB partitions: RAID 5 with fail, remove, and re-add; RAID 50 with one
+and then two failures in a leg; RAID 60 with two failures in a leg; RAID 1; RAID 10 near-2; a
+RAID 0 over two RAID 1 pairs. Every create exited 0 with no prompt, and `/dev/md/<name>` was
+present when mdadm returned each time, so E-4 did not reproduce here.
+
+What it found:
+
+- **Three faults in the live reader, fixed, with unit tests from the observed values.** The
+  array name kept udev's `host:` prefix, so `array_named("cache")` would have missed. A member
+  being rebuilt holds a slot and says `spare`; it was read as a hot spare. The filesystem on an
+  array was looked up as if the array were a disk, so it was never found.
+- **`dockhand inventory` printed too little to check anything.** It now prints each array's
+  node, UUID, chunk, state, slots, contents, and mounts.
+- **E-10 confirmed on hardware.** With two of three members failed in one RAID 5 leg, mdadm
+  says the outer RAID 0 is `clean`; Dockhand's computed health says FAILED.
+- **E-9 confirmed, with one difference (proposed as E-28).** A RAID 6 leg built over partitions
+  that had held a RAID 5 leg exposed the old outer superblock. On a normal host udev is running,
+  so incremental assembly claimed the new leg into an inactive array within the settle, and the
+  outer create failed with "Device or resource busy" rather than with mdadm's question. The
+  remedy has two steps: stop the phantom array, then clear the signature on the leg. Dockhand
+  sees both facts unprivileged: the leg's `linux_raid_member` signature, and an inactive array
+  that makes the inventory incomplete.
+- The RAID 60 run puts two partitions of one disk in a leg, because three disks cannot give
+  eight independent members. It proves the commands and the readers, not the redundancy.
+
+No operation was marked `lab_verified`: the commands were run by a script, not by Dockhand's
+executor, which does not exist yet.
+
 ## Blocked on this host
 
 - `git push` is refused (HTTP 403): the GitHub token cannot write repository contents.
-- `sudo` needs a password, so nothing could be installed (KVM, LXC, ZFS) and the three NVMe
-  drives could not be used: `/dev/nvme*` and `/dev/kvm` are not accessible to this user, and
-  unprivileged user namespaces are blocked by AppArmor. The drives are untouched and still blank.
+- `/dev/kvm` is not accessible to this user and unprivileged user namespaces are blocked by
+  AppArmor, so T-70 and T-73 (the root half in a disposable VM) are still not run.

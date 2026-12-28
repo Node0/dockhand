@@ -1,0 +1,58 @@
+$ udevadm info /dev/md127
+P: /devices/virtual/block/md127
+M: md127
+R: 127
+U: block
+T: disk
+D: b 9:127
+N: md127
+L: 100
+S: disk/by-label/hotcache
+S: md/cache
+S: disk/by-id/md-name-labhost:cache
+S: disk/by-id/md-uuid-c54d9162:ad3ce481:c2e4fe87:35b67918
+S: disk/by-uuid/4f103268-2e6e-4809-a1f3-8848b301c07d
+Q: 18
+E: DEVPATH=/devices/virtual/block/md127
+E: DEVNAME=/dev/md127
+E: DEVTYPE=disk
+E: DISKSEQ=18
+E: MAJOR=9
+E: MINOR=127
+E: SUBSYSTEM=block
+E: USEC_INITIALIZED=113402131731
+E: ID_IGNORE_DISKSEQ=1
+E: MD_LEVEL=raid0
+E: MD_DEVICES=3
+E: MD_METADATA=1.2
+E: MD_UUID=c54d9162:ad3ce481:c2e4fe87:35b67918
+E: MD_DEVNAME=cache
+E: MD_NAME=labhost:cache
+E: ID_FS_LABEL=hotcache
+E: ID_FS_LABEL_ENC=hotcache
+E: ID_FS_UUID=4f103268-2e6e-4809-a1f3-8848b301c07d
+E: ID_FS_UUID_ENC=4f103268-2e6e-4809-a1f3-8848b301c07d
+E: ID_FS_VERSION=1.0
+E: ID_FS_BLOCKSIZE=4096
+E: ID_FS_LASTBLOCK=1500198144
+E: ID_FS_SIZE=6144811597824
+E: ID_FS_TYPE=ext4
+E: ID_FS_USAGE=filesystem
+E: UDISKS_MD_LEVEL=raid0
+E: UDISKS_MD_DEVICES=3
+E: UDISKS_MD_METADATA=1.2
+E: UDISKS_MD_UUID=c54d9162:ad3ce481:c2e4fe87:35b67918
+E: UDISKS_MD_DEVNAME=cache
+E: UDISKS_MD_NAME=labhost:cache
+E: UDISKS_MD_DEVICE_dev_nvme0n1p1_ROLE=0
+E: UDISKS_MD_DEVICE_dev_nvme0n1p1_DEV=/dev/nvme0n1p1
+E: UDISKS_MD_DEVICE_dev_nvme1n1p1_ROLE=1
+E: UDISKS_MD_DEVICE_dev_nvme1n1p1_DEV=/dev/nvme1n1p1
+E: UDISKS_MD_DEVICE_dev_nvme2n1p1_ROLE=2
+E: UDISKS_MD_DEVICE_dev_nvme2n1p1_DEV=/dev/nvme2n1p1
+E: DEVLINKS=/dev/disk/by-label/hotcache /dev/md/cache /dev/disk/by-id/md-name-labhost:cache /dev/disk/by-id/md-uuid-c54d9162:ad3ce481:c2e4fe87:35b67918 /dev/disk/by-uuid/4f103268-2e6e-4809-a1f3-8848b301c07d
+E: TAGS=:systemd:
+E: CURRENT_TAGS=:systemd:
+
+[exit 0]
+

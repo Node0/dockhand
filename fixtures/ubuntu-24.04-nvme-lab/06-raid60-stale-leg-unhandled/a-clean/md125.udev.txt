@@ -1,0 +1,25 @@
+$ udevadm info /dev/md125
+P: /devices/virtual/block/md125
+M: md125
+R: 125
+U: block
+T: disk
+D: b 9:125
+N: md125
+L: 0
+Q: 33
+E: DEVPATH=/devices/virtual/block/md125
+E: DEVNAME=/dev/md125
+E: DEVTYPE=disk
+E: DISKSEQ=33
+E: MAJOR=9
+E: MINOR=125
+E: SUBSYSTEM=block
+E: USEC_INITIALIZED=113657014816
+E: ID_IGNORE_DISKSEQ=1
+E: SYSTEMD_READY=0
+E: TAGS=:systemd:
+E: CURRENT_TAGS=:systemd:
+
+[exit 0]
+

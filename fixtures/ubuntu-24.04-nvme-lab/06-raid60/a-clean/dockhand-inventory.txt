@@ -1,0 +1,49 @@
+$ target/x86_64-unknown-linux-musl/release/dockhand inventory
+labhost  /  Ubuntu 24.04  kernel 6.8.0-163-generic
+
+nvme0n1       1.86 TiB  ORICO                    has contents
+  nvme0n1p1     4.00 GiB  MD member (reported by udev)
+  nvme0n1p2     4.00 GiB  MD member (reported by udev)
+  nvme0n1p3     4.00 GiB  MD member (reported by udev)
+  nvme0n1p4     4.00 GiB  no signature
+nvme1n1       1.86 TiB  ORICO                    has contents
+  nvme1n1p1     4.00 GiB  MD member (reported by udev)
+  nvme1n1p2     4.00 GiB  MD member (reported by udev)
+  nvme1n1p3     4.00 GiB  MD member (reported by udev)
+  nvme1n1p4     4.00 GiB  no signature
+nvme2n1       1.86 TiB  ORICO                    has contents
+  nvme2n1p1     4.00 GiB  MD member (reported by udev)
+  nvme2n1p2     4.00 GiB  MD member (reported by udev)
+  nvme2n1p3     4.00 GiB  no signature
+  nvme2n1p4     4.00 GiB  no signature
+sda           1.82 TiB  10SSD8                   protected: backs the filesystem mounted at /
+  sda1          1.05 GiB  vfat (reported by udev)
+  sda2          1.82 TiB  xfs (reported by udev)
+
+array sixty  RAID 0  2 slots  15.97 GiB  healthy (computed from members)
+  md125  uuid f26994d323a5c1e9a182f41fb853c4a7  metadata 1.2  chunk 128K  Clean  sync idle
+  slot 0  sixty-l0  InSync
+  slot 1  sixty-l1  InSync
+
+array sixty-l1  RAID 6  4 slots  7.99 GiB  healthy (computed from members)
+  md126  uuid abda1926fe23312e782bb8ca63c321d0  metadata 1.2  chunk 64K  Active  sync idle
+  slot 0  nvme1n1p2  InSync
+  slot 1  nvme2n1p2  InSync
+  slot 2  nvme0n1p3  InSync
+  slot 3  nvme1n1p3  InSync
+  contains MD member "labhost:sixty" (reported by udev)
+
+array sixty-l0  RAID 6  4 slots  7.99 GiB  healthy (computed from members)
+  md127  uuid c2d4ae00061925cc6282d62843545d27  metadata 1.2  chunk 64K  Active  sync idle
+  slot 0  nvme0n1p1  InSync
+  slot 1  nvme1n1p1  InSync
+  slot 2  nvme2n1p1  InSync
+  slot 3  nvme0n1p2  InSync
+  contains MD member "labhost:sixty" (reported by udev)
+
+mount /          xfs
+mount /boot/efi  vfat
+mdadm  ready
+ZFS    not ready (run `dockhand doctor`)
+[exit 0]
+

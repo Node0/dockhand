@@ -1,0 +1,17 @@
+$ sudo mdadm --detail --export /dev/md126
+MD_LEVEL=raid10
+MD_DEVICES=4
+MD_METADATA=1.2
+MD_UUID=dce96e58:7ebec9e3:54e936b4:e4b17aba
+MD_DEVNAME=ten
+MD_NAME=labhost:ten
+MD_DEVICE_dev_nvme0n1p2_ROLE=0
+MD_DEVICE_dev_nvme0n1p2_DEV=/dev/nvme0n1p2
+MD_DEVICE_dev_nvme1n1p2_ROLE=1
+MD_DEVICE_dev_nvme1n1p2_DEV=/dev/nvme1n1p2
+MD_DEVICE_dev_nvme0n1p3_ROLE=3
+MD_DEVICE_dev_nvme0n1p3_DEV=/dev/nvme0n1p3
+MD_DEVICE_dev_nvme2n1p2_ROLE=2
+MD_DEVICE_dev_nvme2n1p2_DEV=/dev/nvme2n1p2
+[exit 0]
+

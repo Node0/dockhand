@@ -1,0 +1,13 @@
+$ sudo mdadm --detail --export /dev/md127
+MD_LEVEL=raid1
+MD_DEVICES=2
+MD_METADATA=1.2
+MD_UUID=8dcf8b81:05f73660:57f6f461:93513208
+MD_DEVNAME=mirror
+MD_NAME=labhost:mirror
+MD_DEVICE_dev_nvme0n1p1_ROLE=0
+MD_DEVICE_dev_nvme0n1p1_DEV=/dev/nvme0n1p1
+MD_DEVICE_dev_nvme1n1p1_ROLE=1
+MD_DEVICE_dev_nvme1n1p1_DEV=/dev/nvme1n1p1
+[exit 0]
+

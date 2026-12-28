@@ -1,0 +1,8 @@
+$ sudo mdadm /dev/md127 --fail /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1
+mdadm: set /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1 faulty in /dev/md127
+[exit 0]
+
+$ sudo mdadm /dev/md127 --fail /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1
+mdadm: set device faulty failed for /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1:  Device or resource busy
+[exit 2]
+

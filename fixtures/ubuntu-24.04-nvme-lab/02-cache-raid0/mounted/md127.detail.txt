@@ -1,0 +1,32 @@
+$ sudo mdadm --detail /dev/md127
+/dev/md127:
+           Version : 1.2
+     Creation Time : Mon Dec 28 08:09:25 2026
+        Raid Level : raid0
+        Array Size : 6000792576 (5.59 TiB 6.14 TB)
+      Raid Devices : 3
+     Total Devices : 3
+       Persistence : Superblock is persistent
+
+       Update Time : Mon Dec 28 08:09:25 2026
+             State : clean 
+    Active Devices : 3
+   Working Devices : 3
+    Failed Devices : 0
+     Spare Devices : 0
+
+            Layout : original
+        Chunk Size : 512K
+
+Consistency Policy : none
+
+              Name : labhost:cache  (local to host labhost)
+              UUID : c54d9162:ad3ce481:c2e4fe87:35b67918
+            Events : 0
+
+    Number   Major   Minor   RaidDevice State
+       0     259        3        0      active sync   /dev/nvme0n1p1
+       1     259        5        1      active sync   /dev/nvme1n1p1
+       2     259        6        2      active sync   /dev/nvme2n1p1
+[exit 0]
+
