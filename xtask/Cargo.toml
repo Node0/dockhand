@@ -12,3 +12,6 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+dockhand-core = { path = "../crates/core" }
+dockhand-providers = { path = "../crates/providers" }
+serde_json = "1"

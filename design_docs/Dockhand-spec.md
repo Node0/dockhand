@@ -470,18 +470,19 @@ Use a Cargo workspace with a single installable dockhand executable. Keep the do
 
 | Component | Responsibility | Budget, production lines |
 |---|---|---|
-| core | Typed IDs, graph, catalog, intents, drafts, layout planner, safety decisions, plan rendering, reducer | 4,000 |
+| core | Typed IDs, graph, catalog, intents, drafts, layout planner, safety decisions, plan rendering, reducer | 7,500 |
 | linux | sysfs, udev data files, mountinfo, swaps, host identity, low-level probes | 1,700 |
-| provision | Provider diagnosis, package manager adapters, grades, elevation display | 1,000 |
+| provision | Provider diagnosis, package manager adapters, grades, elevation display | 1,300 |
 | providers | Partition, filesystem, MD, ZFS: inspect, build argv, parse, verify. Separate simulation implementation | 3,500 |
-| proxmox | Storage and guest configuration parsers, consumer edges, registration lines | 700 |
-| runtime | Tokio workers, snapshots, cancellation, reservations, journal, narration | 1,300 |
-| tui | textual-rs widgets, key maps, dialogs. Sends intents, renders snapshots | 3,500 |
-| mcp | rmcp over stdio, translating typed tools to the same services | 600 |
+| proxmox | Storage and guest configuration parsers, consumer edges, registration lines | 750 |
+| runtime | Live inventory assembly, the read-only command runner, the live session. Later: workers, reservations, journal | 1,300 |
+| tui | One textual-rs widget, the cell grid, the nine screens. Sends keys to the reducer in core, renders what it holds | 1,500 |
+| mcp | rmcp over stdio, translating typed tools to the same services | 650 |
 | executor | The root half: privilege split, root reader, and the write executor, with a small, versioned, allowlisted protocol | 1,400 |
+| dockhand | The single executable: mode dispatch and glue | 300 |
 | xtask | The gates in section 11 | 700 |
 
-The total is 18,400 lines, up from 17,000 in 0.2. The increase is the Proxmox component and the root half. The budgets exist so that any one component, with its tests, fits comfortably in a model's context. They are first estimates. Report actuals at each milestone. If a budget is wrong, change it here with a reason instead of quietly exceeding it. No source file should pass 500 lines.
+The total is 20,600 lines, up from 18,400 as first written for 0.3 and 17,000 in 0.2. *Proposed after Phases 0 to 6, for the author's review:* core grew from 4,000 to 7,500 because the catalog is about 1,300 lines of typed data on its own, and because the reducer (four drafts, dialogs, the return stack) lives in core so that the terminal holds no state and the acceptance trace runs without a terminal; tui shrank from 3,500 to 1,500 for the same reason. provision, proxmox, and mcp each came in slightly over their first estimates. The `dockhand` row is new: the table had no place for the executable itself. The budgets exist so that any one component, with its tests, fits comfortably in a model's context. They are first estimates. Report actuals at each milestone. If a budget is wrong, change it here with a reason instead of quietly exceeding it. No source file should pass 500 lines.
 
 Entry points are `dockhand` (live inspection only), `dockhand demo` (synthetic), `dockhand doctor` (provider diagnosis as plain text, no TUI), `dockhand catalog` (prints every operation and its status), `dockhand mcp` (stdio, read and plan), `dockhand mcp --demo`, and `dockhand tui --write` (explicit local authorization).
 
@@ -604,7 +605,7 @@ Every refusal is a `Diagnostic` with a stable code, a severity, one sentence of 
                        Proxmox would import it again within seconds. Disable the storage first.
 ```
 
-The initial codes are STALE_INVENTORY, PROTECTED, IN_USE, AMBIGUOUS_SIGNATURE, STALE_LEG_SIGNATURE, IDENTITY_CHANGED, TOOL_MISSING, MODULE_MISSING, MODULE_NOT_LOADED, VERSION_UNSUPPORTED, NOT_LAB_VERIFIED, NEEDS_ROOT, ENVIRONMENT_BLOCKED, LAYOUT_TOO_FEW, LEG_WIDTH_MISMATCH, MIXED_VDEVS, SUPPORT_VDEV_WEAKER, REDUNDANCY_LOST, NAME_TAKEN, POOL_NOT_PORTABLE, PARTIAL, UNCERTAIN, and VERIFY_FAILED. Version 0.3 adds BOOT_DISK, VOLUME_OPEN, FEATURE_OFF_FOR_PORTABILITY, PRIVILEGE_SPLIT_FAILED, PVE_CONFIG_UNREADABLE, PVE_STORAGE_ACTIVE, PVE_GUEST_USES, PVE_OWNED_VOLUME, DEVICE_PASSED_THROUGH, and the notice MD_UNSUPPORTED_BY_PROXMOX.
+The initial codes are STALE_INVENTORY, PROTECTED, IN_USE, AMBIGUOUS_SIGNATURE, STALE_LEG_SIGNATURE, IDENTITY_CHANGED, TOOL_MISSING, MODULE_MISSING, MODULE_NOT_LOADED, VERSION_UNSUPPORTED, NOT_LAB_VERIFIED, NEEDS_ROOT, ENVIRONMENT_BLOCKED, LAYOUT_TOO_FEW, LEG_WIDTH_MISMATCH, MIXED_VDEVS, SUPPORT_VDEV_WEAKER, REDUNDANCY_LOST, NAME_TAKEN, POOL_NOT_PORTABLE, PARTIAL, UNCERTAIN, and VERIFY_FAILED. Version 0.3 adds BOOT_DISK, VOLUME_OPEN, FEATURE_OFF_FOR_PORTABILITY, PRIVILEGE_SPLIT_FAILED, PVE_CONFIG_UNREADABLE, PVE_STORAGE_ACTIVE, PVE_GUEST_USES, PVE_OWNED_VOLUME, DEVICE_PASSED_THROUGH, and the notice MD_UNSUPPORTED_BY_PROXMOX. Implementation added INVALID_NAME and INVALID_GEOMETRY for refused names, labels, mount paths, chunk sizes, repeated parents, and mismatched sectors, which had no code of their own.
 
 ### MCP surface
 
@@ -633,7 +634,7 @@ Expect ready with ordered slots, full_stripe_bytes 1572864, zero tolerated failu
 
 These run in CI and locally as `cargo xtask <name>`. Each fails closed: a gate that cannot measure is red.
 
-**catalog-check** keeps the closed world honest. Every entry has a hazard, a requirement, and, if it changes anything, at least one verify predicate. An entry at `simulated` or above also has a fixture and a rendered-plan golden file. Every entry in appendices A, B, E, and F exists in the code, and the reverse. Every verb in the captured help output of zpool, zfs, and mdadm maps to a catalog entry or to the recorded exclusion list. That last rule is what makes "all of the features" checkable. When a new ZFS release adds a verb, the gate names it.
+**catalog-check** keeps the closed world honest. Every entry has a hazard, a requirement, and, if it changes anything, at least one verify predicate. An entry at `simulated` or above also has a fixture and a rendered-plan golden file. An `observe` entry has no plan to render, so for it the gate requires the fixture only. Every entry in appendices A, B, E, and F exists in the code, and the reverse. Every verb in the captured help output of zpool, zfs, and mdadm maps to a catalog entry or to the recorded exclusion list. That last rule is what makes "all of the features" checkable. When a new ZFS release adds a verb, the gate names it.
 
 **hazard-check** guards dangerous flags. It lists every place that can emit `-f`, `-F`, `--force`, `--run`, `--assume-clean`, `--zero-superblock`, `destroy`, `labelclear`, or `wipefs`, and compares the list with the committed `hazard-baseline.json`. An undeclared site fails. A declared change passes but appears as a diff in review. The tripwire is visibility.
 
@@ -641,7 +642,7 @@ These run in CI and locally as `cargo xtask <name>`. Each fails closed: a gate t
 
 **loc-check** reports production lines against the section 9 budgets.
 
-**doc-check** confirms that every code example, key hint, and appendix row in this document matches the program.
+**doc-check** confirms that every code example, key hint, and appendix row in this document matches the program. As implemented so far it checks appendix rows, diagnostic codes, fixture stage names, and enum variants, and it stays red until key hints and the text mock-ups are covered too.
 
 Standard checks also apply: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace`.
 
@@ -649,7 +650,7 @@ Standard checks also apply: `cargo fmt --check`, `cargo clippy --workspace --all
 
 ## 12. Tests
 
-Fixtures are deterministic stages: blank, prepared (generation 42), array_active, formatted, mounted, vault_online, raid50_active, raid50_leg_failed, mirrors_online, mdadm_missing, zfs_tools_missing, and zfs_module_missing. The Proxmox stages are pve_lvm_boot, pve_rpool_boot, pve_rpool_mirror_degraded, pve_storage_registered, pve_passthrough, pve_config_unreadable, and pve_mdadm_missing. Model 3 × 2,000,398,934,016-byte NVMe namespaces with 512-byte logical and 4096-byte physical sectors, one USB boot disk, and eight synthetic HDDs. The Proxmox stages replace the USB disk with a 1,000,204,886,016-byte NVMe boot disk, using the installer's partition layout (S-11), and add a variant whose boot disk has the same model and size as the cache disks. Never map fixture IDs to real devices. Real provider output captured in the lab ships in `fixtures/`, one folder per platform, and parsers are tested against those files first.
+Fixtures are deterministic stages: blank, prepared (generation 42), array_active, formatted, mounted, vault_online, raid50_active, raid50_leg_failed, mirrors_online, mdadm_missing, zfs_tools_missing, and zfs_module_missing. The Proxmox stages are pve_lvm_boot, pve_rpool_boot, pve_rpool_mirror_degraded, pve_storage_registered, pve_passthrough, pve_config_unreadable, and pve_mdadm_missing. The variants are pve_lookalike_boot, pve_cluster_fs_down, and pve_boot_4kn. Model 3 × 2,000,398,934,016-byte NVMe namespaces with 512-byte logical and 4096-byte physical sectors, one USB boot disk, and eight synthetic HDDs. The Proxmox stages replace the USB disk with a 1,000,204,886,016-byte NVMe boot disk, using the installer's partition layout (S-11), and add a variant whose boot disk has the same model and size as the cache disks. Never map fixture IDs to real devices. Real provider output captured in the lab ships in `fixtures/`, one folder per platform, and parsers are tested against those files first.
 
 **Layout planner**
 - T-1 Appendix D reproduces exactly for eight equal disks.

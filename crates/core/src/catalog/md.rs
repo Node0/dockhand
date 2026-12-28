@@ -107,7 +107,7 @@ impl MdOp {
             MdOp::List => op("md.list", Observe, SYSFS, "List MD arrays from sysfs and udev.").lab(),
             MdOp::Detail => op("md.detail", Observe, MDADM, "Show one array's members, state, and geometry.")
                 .lab()
-                .verbs(&["mdadm --detail"]),
+                .verbs(&["mdadm --detail", "mdadm --test"]),
             MdOp::Examine => op("md.examine", Observe, MDADM, "Read the MD superblock on one member.")
                 .lab()
                 .verbs(&["mdadm --examine"]),
@@ -144,7 +144,7 @@ impl MdOp {
                 .verify(&[ArrayByUuid, SlotsMatch, LevelChunkMatch, HoldersMatch, SizeWithinOnePercent, ArrayStateIs])
                 .lab()
                 .simulated()
-                .verbs(&["mdadm --create"]),
+                .verbs(&["mdadm --create", "mdadm --bitmap-chunk", "mdadm --rounding", "mdadm --spare-devices"]),
             MdOp::CreateNested => op(
                 "md.create_nested",
                 Destructive,
@@ -170,7 +170,7 @@ impl MdOp {
                     .checks(&[Fresh, MembersVerified])
                     .verify(&[ArrayByUuid, SlotsMatch, ArrayStateIs])
                     .lab()
-                    .verbs(&["mdadm --assemble"])
+                    .verbs(&["mdadm --assemble", "mdadm --uuid", "mdadm --no-degraded"])
             }
             MdOp::AssembleReadonly => op(
                 "md.assemble_readonly",
@@ -187,7 +187,8 @@ impl MdOp {
                 "Start an array with members missing. Shows what is missing.",
             )
             .checks(&[Fresh, MembersVerified, EventCountsShown])
-            .verify(&[ArrayByUuid, ArrayStateIs]),
+            .verify(&[ArrayByUuid, ArrayStateIs])
+            .verbs(&["mdadm --run"]),
             MdOp::AssembleForced => op(
                 "md.assemble_forced",
                 Salvage,
@@ -230,7 +231,7 @@ impl MdOp {
                     .checks(&[Fresh, RedundancyRemains])
                     .verify(&[MemberStateIs, ArrayStateIs])
                     .lab()
-                    .verbs(&["mdadm --fail"])
+                    .verbs(&["mdadm --fail", "mdadm --set-faulty"])
             }
             MdOp::Remove => op("md.remove", Reversible, MDADM, "Remove a failed or spare member from an array.")
                 .checks(&[Fresh, MemberFailedOrSpare, RedundancyRemains])
@@ -265,6 +266,7 @@ impl MdOp {
                     .checks(&[Fresh])
                     .verify(&[SyncActionIs])
                     .lab()
+                    .verbs(&["mdadm --action"])
             }
             MdOp::ScrubStop => op("md.scrub_stop", Reversible, SYSFS_ROOT, "Stop a running check.")
                 .checks(&[Fresh])
@@ -343,7 +345,7 @@ impl MdOp {
                 op("md.change_layout", OneWay, MDADM, "Change the parity or copy layout by reshaping.")
                     .checks(&[Fresh, BackupFileOffArray])
                     .verify(&[LevelChunkMatch, ArrayStateIs])
-                    .verbs(&["mdadm --layout"])
+                    .verbs(&["mdadm --layout", "mdadm --parity"])
             }
             MdOp::ResumeReshape => op("md.resume_reshape", OneWay, MDADM, "Continue a reshape after an interruption.")
                 .checks(&[Fresh, BackupFileOffArray])

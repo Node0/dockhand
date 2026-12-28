@@ -1,8 +1,7 @@
 //! The rmcp server over stdio. Stdout carries only protocol messages;
 //! diagnostics and narration go to stderr.
-use crate::tools::{
-    CatalogArgs, GenerationArgs, InspectArgs, InventoryListArgs, LayoutArgs, OperationArgs, PlanArgs, Tools,
-};
+use crate::args::{CatalogArgs, GenerationArgs, InspectArgs, InventoryListArgs, LayoutArgs, OperationArgs, PlanArgs};
+use crate::tools::Tools;
 use dockhand_core::inventory::Inventory;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::{ServiceExt, tool, tool_router, transport::stdio};
