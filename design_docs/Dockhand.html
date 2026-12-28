@@ -1,0 +1,85 @@
+<!doctype html><meta charset="utf-8"><title>Dockhand • Terminal design study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080f18;display:grid;place-items:center;height:100vh}
+main{position:relative;background:#0c1521;color:#e2ecf4;overflow:hidden}
+i{position:absolute;white-space:pre;font:normal 19px/24px "DejaVu Sans Mono",monospace;letter-spacing:.56px}
+[onclick]{cursor:pointer}[onclick]:hover{text-decoration:underline}
+</style><main></main><script>
+let m=document.querySelector('main'),tab=3,modal='',a='#5ae2ca',d='#96acc0',w='#ffbf78',b='#88baff',v='#c6abff',red='#ff938c',bg='#0c1521',p='#122031',l='#25394e',sel='#1c4050',white='#edf5ff'
+function size(){let s=Math.min(innerWidth/1440,innerHeight/864);m.style.cssText='width:1440px;height:864px;transform-origin:top left;transform:scale('+s+');position:absolute;left:'+(innerWidth-s*1440)/2+'px;top:'+(innerHeight-s*864)/2+'px'}
+onresize=size;size()
+function t(x,y,str='',color=white,width=0,height=1,fill='',fn=null,bold=false){
+ let e=document.createElement('i');e.style.cssText='left:'+x*12+'px;top:'+y*24+'px;color:'+color+';background:'+fill+';width:'+(width||str.length)*12+'px;height:'+height*24+'px;font-weight:'+(bold?700:400);e.textContent=str;if(fn)e.onclick=fn;m.append(e)
+}
+function box(x,y,width,height,title){
+ t(x,y,'',d,width,height,p);t(x,y,'┌'+'─'.repeat(width-2)+'┐',l)
+ for(let j=1;j<height-1;j++){t(x,y+j,'│',l);t(x+width-1,y+j,'│',l)}
+ t(x,y+height-1,'└'+'─'.repeat(width-2)+'┘',l);t(x+2,y,' '+title+' ',a,0,1,p,null,true)
+}
+function key(k){k=k.toLowerCase();if(modal){if(k=='escape'||k=='enter'){if(k=='enter'&&modal=='route')tab=3;modal=''}}else if(['1','2','3','4'].includes(k))tab=+k;else if(k=='w'&&tab==3)modal='review';else if(k=='f'&&tab==2)modal='route';else if(k=='?')modal='help';draw()}
+onkeydown=e=>key(e.key)
+function draw(){
+ m.replaceChildren()
+ t(0,0,'',d,120,3,p);t(2,1,' ≋ DOCKHAND ',bg,12,1,a,null,true);t(16,1,'gpu-3090',white);t(27,1,'/  lab fixture',d);t(78,1,'● SIMULATION',w);t(94,1,'MCP  read only',d);t(111,1,'v0.1',a)
+ ;['Partition Manager','Filesystem Manager','MDADM Manager','ZFS Manager'].forEach((s,i)=>{let on=tab==i+1;t(2+29*i,4,'  '+(i+1)+'  '+s,on?bg:d,28,1,on?a:p,()=>key(String(i+1)),on)})
+ let data=[
+ ['Physical disks','GPT layout','DEVICE              SIZE      TABLE     ROLE          STATE',[
+ ['nvme0n1           1.82 TiB    GPT       cache A       free',a],
+ ['nvme1n1           1.82 TiB    GPT       cache B       free',a],
+ ['nvme2n1           1.82 TiB    GPT       cache C       free',a],
+ ['sda               0.47 TiB    GPT       USB boot      locked',w],
+ ['sdb … sdi         8 disks     GPT       vault         ZFS',v]],0,
+ [['Path','/dev/nvme0n1'],['Serial','LAB-NV-A'],['Logical / physical','512 B / 4 KiB'],['GPT','new • staged'],['First LBA','2,048'],['Last LBA','3,907,026,943'],['Type','Linux RAID'],['Alignment','1 MiB']],
+ 'Partition map   /   nvme0n1','01  Linux RAID     1.82 TiB                                      staged   •   no filesystem',
+ 'Existing data area is unallocated. Review the new GPT and protective MBR before writing.',
+ 'N New    E Edit    D Delete    U Undo    W Review GPT','Draft  1 disk'],
+ ['Volumes','Format draft','VOLUME              SIZE      TYPE      LABEL         MOUNT',[
+ ['md/cache          5.46 TiB    none      —             pending',w],
+ ['sda1               512 MiB    FAT32     EFI           /boot/efi',d],
+ ['sda2              0.47 TiB    ext4      root          /',d],
+ ['vault/models     31.20 TiB    ZFS       models        /models',v]],0,
+ [['Source','MD draft'],['Array','cache'],['Capacity','≈ 5.46 TiB'],['Filesystem','ext4'],['Label','hotcache'],['Mount path','/srv/cache'],['Persistence','session only'],['Status','waiting for MD']],
+ 'Prerequisite   /   array missing','The array exists only in the MDADM draft. Create and verify it before formatting.',
+ 'Press F to visit MDADM Manager. Your label and mount path will be kept.',
+ 'F Format    M Mount    U Unmount    I Inspect','Waiting  1 step'],
+ ['Member selection','New array','    DEVICE           SIZE      SERIAL       ROLE       PROBE',[
+ ['[x] nvme0n1p1     1.82 TiB    LAB-NV-A     slot 0     clean',a],
+ ['[x] nvme1n1p1     1.82 TiB    LAB-NV-B     slot 1     clean',a],
+ ['[x] nvme2n1p1     1.82 TiB    LAB-NV-C     slot 2     clean',a],
+ ['[-] sda2          0.47 TiB    LAB-USB      root       locked',w],
+ ['[-] sdb … sdi     8 disks     LAB-HDD      vault      ZFS',v]],1,
+ [['Name','cache'],['Level','RAID 0'],['Members','3 of 3'],['Chunk','512 KiB'],['Full stripe','1.50 MiB'],['Metadata','1.2'],['Usable estimate','≈ 5.46 TiB'],['Fault tolerance','0 drives']],
+ 'Stripe preview   /   512 KiB per block','', 'One failed member loses the whole array. Use this volume for replaceable cache data only.',
+ 'Space Select    E Settings    U Undo    W Review array','Draft  3 members'],
+ ['Pool topology','Pool health','POOL / VDEV           SIZE      STATE      READ   WRITE   CKSUM',[
+ ['vault               58.2 TiB   ONLINE        0       0       0',a],
+ ['└─ raidz2-0         58.2 TiB   ONLINE        0       0       0',a],
+ ...Array.from({length:8},(_,i)=>['   '+(i==7?'└':'├')+'─ sd'+String.fromCharCode(98+i)+'           7.28 TiB   ONLINE        0       0       0',d])],0,
+ [['Pool','vault'],['Topology','1 × RAIDZ2'],['Devices','8 HDDs'],['Allocated','16.8 TiB raw'],['Last scrub','2 days ago'],['Errors','0 known'],['Compression¹','lz4'],['Mountpoint¹','/models']],
+ 'Datasets   /   vault','¹ vault/models        10.20 TiB used       31.20 TiB available       12 snapshots       mounted',
+ '  vault/archive        2.16 TiB used       31.20 TiB available        4 snapshots       mounted',
+ 'C Create pool    S Scrub    D Datasets    P Properties','Online  8 of 8']
+ ][tab-1]
+ let [left,right,head,rows,index,props,foot,info,hint,keys,status]=data
+ box(2,7,68,16,left);box(71,7,47,16,right);t(5,9,head,d)
+ rows.forEach(([row,c],i)=>{let y=11+i*(tab==4?1:2);if(i==index)t(3,y,'›',a,66,1,sel);t(5,y,row,c)})
+ props.forEach(([k,val],i)=>{let y=9+i+Math.floor(i/2);t(74,y,k,d);t(96,y,val,i==7&&tab!=4?w:i==0?a:white)})
+ box(2,24,116,7,foot)
+ if(tab==3){for(let i=0;i<6;i++)t(5+i*18,26,'  '+String(i).padStart(2,'0')+'   NVMe '+['A','B','C'][i%3],bg,17,1,[a,b,v][i%3],null,true)}
+ else t(5,26,info,tab==2?w:a)
+ t(5,28,hint,tab==3?w:d)
+ t(3,32,keys,white,0,1,'',tab==3?()=>key('w'):tab==2?()=>key('f'):null)
+ t(95,32,status,a)
+ t(0,34,'',d,120,2,p);t(3,35,'1–4 Tabs     ↑↓ Move     Enter Inspect     Esc Back     ? Demo keys',d,0,1,'',()=>key('?'));t(91,35,'No host writes possible',a)
+ if(modal){
+ t(0,0,'',d,120,36,'#050b15ce')
+ let route=modal=='route',review=modal=='review'
+ box(21,9,78,18,route?'Filesystem Manager   /   prerequisite':review?'Review   /   create MD array':'Design study   /   navigation')
+ let lines=route?['Create the cache array first','/dev/md/cache has no verified block device yet.','1. Open MDADM Manager with the three selected partitions.','2. Review, create and verify the array.','3. Return here to format the verified MD device.','Kept in draft    ext4  •  hotcache  •  /srv/cache']:review?['Create /dev/md/cache   •   RAID 0   •   ≈ 5.46 TiB','Slot 0    nvme0n1p1    LAB-NV-A    1.82 TiB','Slot 1    nvme1n1p1    LAB-NV-B    1.82 TiB','Slot 2    nvme2n1p1    LAB-NV-C    1.82 TiB','Writes MD 1.2 metadata. No filesystem or mount changes.','Any one drive failure loses all data on this array.']:['These are independent example states.','1–4    Switch manager tabs','2 → F  Show prerequisite and press Enter to follow it','3 → W  Review proposed array','Esc    Close a dialog','Other action hints describe the planned Rust UI.']
+ lines.forEach((s,i)=>t(25,11+i*2,s,i==0?a:i==5?w:white))
+ t(25,24,route?' Enter  Open MDADM Manager ':' Enter  Close ',bg,0,1,a,()=>key('enter'),true);t(57,24,'Esc  Back',d,0,1,'',()=>key('escape'))
+ if(review)t(72,24,'Apply disabled • demo',red)
+ }
+}
+draw()
+</script>

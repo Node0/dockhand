@@ -1,0 +1,61 @@
+
+=================== CROSS-RELEASE: import on older
+$ uname -r
+5.15.0-217-generic
+[exit 0]
+
+$ zfs version
+zfs-2.1.5-1ubuntu6~22.04.7
+zfs-kmod-2.1.5-1ubuntu6~22.04.7
+[exit 0]
+
+$ zpool import -d /dev
+   pool: pdefault
+     id: 9984397226782663151
+  state: UNAVAIL
+status: The pool uses the following feature(s) not supported on this system:
+	com.klarasystems:vdev_zaps_v2
+action: The pool cannot be imported. Access the pool on a system that supports
+	the required feature(s), or recreate the pool from backup.
+ config:
+
+	pdefault    UNAVAIL  unsupported feature(s)
+	  vdb       ONLINE
+
+   pool: pcompat
+     id: 380336898501322878
+  state: ONLINE
+ action: The pool can be imported using its name or numeric identifier.
+ config:
+
+	pcompat     ONLINE
+	  vdc       ONLINE
+[exit 0]
+
+$ zpool import -N -d /dev pdefault
+This pool uses the following feature(s) not supported by this system:
+	com.klarasystems:vdev_zaps_v2
+cannot import 'pdefault': unsupported version or feature
+[exit 1]
+
+$ zpool import -N -o readonly=on -d /dev pdefault
+This pool uses the following feature(s) not supported by this system:
+	com.klarasystems:vdev_zaps_v2
+cannot import 'pdefault': unsupported version or feature
+[exit 1]
+
+$ zpool import -N -d /dev pcompat
+[exit 0]
+
+$ zpool status
+  pool: pcompat
+ state: ONLINE
+config:
+
+	NAME        STATE     READ WRITE CKSUM
+	pcompat     ONLINE       0     0     0
+	  vdc       ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+

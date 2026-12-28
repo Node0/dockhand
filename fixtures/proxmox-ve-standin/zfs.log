@@ -1,0 +1,317 @@
+$ zfs version
+zfs-2.4.1-1ubuntu5.1
+zfs-kmod-2.4.1-1ubuntu5.1
+[exit 0]
+
+$ zpool list -H -p
+hot	905969664	417792	905551872	-	-	1	0	1.00	ONLINE	-
+tank	301989888	696320	301293568	-	-	5	0	1.00	ONLINE	-
+[exit 0]
+
+$ zpool list -v -H -p -P
+hot	905969664	417792	905551872	-	-	1	0	1.00	ONLINE	-
+	/dev/vdd1	325058560	155648	301834240	-	-	1	0	-	ONLINE	-
+	/dev/vde1	325058560	106496	301883392	-	-	1	0	-	ONLINE	-
+	/dev/vdf1	325058560	155648	301834240	-	-	1	0	-	ONLINE	-
+tank	301989888	696320	301293568	-	-	5	0	1.00	ONLINE	-
+	mirror-0	301989888	696320	301293568	-	-	5	0	-	ONLINE	-
+	/dev/disk/by-id/virtio-SERIAL-03-part1	325058560	-	-	-	-	-	-	-	ONLINE	-
+	/dev/disk/by-id/virtio-SERIAL-04-part1	325058560	-	-	-	-	-	-	-	ONLINE	-
+[exit 0]
+
+$ zpool status -P
+  pool: hot
+ state: ONLINE
+config:
+
+	NAME         STATE     READ WRITE CKSUM
+	hot          ONLINE       0     0     0
+	  /dev/vdd1  ONLINE       0     0     0
+	  /dev/vde1  ONLINE       0     0     0
+	  /dev/vdf1  ONLINE       0     0     0
+
+errors: No known data errors
+
+  pool: tank
+ state: ONLINE
+config:
+
+	NAME                                     STATE     READ WRITE CKSUM
+	tank                                     ONLINE       0     0     0
+	  mirror-0                               ONLINE       0     0     0
+	    /dev/disk/by-id/virtio-SERIAL-03-part1  ONLINE       0     0     0
+	    /dev/disk/by-id/virtio-SERIAL-04-part1  ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zpool status -P -p
+  pool: hot
+ state: ONLINE
+config:
+
+	NAME         STATE     READ WRITE CKSUM
+	hot          ONLINE       0     0     0
+	  /dev/vdd1  ONLINE       0     0     0
+	  /dev/vde1  ONLINE       0     0     0
+	  /dev/vdf1  ONLINE       0     0     0
+
+errors: No known data errors
+
+  pool: tank
+ state: ONLINE
+config:
+
+	NAME                                     STATE     READ WRITE CKSUM
+	tank                                     ONLINE       0     0     0
+	  mirror-0                               ONLINE       0     0     0
+	    /dev/disk/by-id/virtio-SERIAL-03-part1  ONLINE       0     0     0
+	    /dev/disk/by-id/virtio-SERIAL-04-part1  ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zpool status -j --json-int -P
+{"output_version":{"command":"zpool status","vers_major":0,"vers_minor":1},"pools":{"hot":{"name":"hot","state":"ONLINE","pool_guid":18012260429627962736,"txg":4,"spa_version":5000,"zpl_version":5,"vdevs":{"hot":{"name":"hot","vdev_type":"root","guid":18012260429627962736,"class":"normal","state":"ONLINE","alloc_space":417792,"total_space":905969664,"def_space":905969664,"read_errors":0,"write_errors":0,"checksum_errors":0,"vdevs":{"/dev/vdd1":{"name":"/dev/vdd1","vdev_type":"disk","guid":17617687203767065589,"path":"/dev/vdd1","class":"normal","state":"ONLINE","alloc_space":155648,"total_space":301989888,"def_space":301989888,"rep_dev_size":306708480,"phys_space":325058560,"read_errors":0,"write_errors":0,"checksum_errors":0,"slow_ios":0},"/dev/vde1":{"name":"/dev/vde1","vdev_type":"disk","guid":6167031906074624402,"path":"/dev/vde1","class":"normal","state":"ONLINE","alloc_space":106496,"total_space":301989888,"def_space":301989888,"rep_dev_size":306708480,"phys_space":325058560,"read_errors":0,"write_errors":0,"checksum_errors":0,"slow_ios":0},"/dev/vdf1":{"name":"/dev/vdf1","vdev_type":"disk","guid":2878229305424180213,"path":"/dev/vdf1","class":"normal","state":"ONLINE","alloc_space":155648,"total_space":301989888,"def_space":301989888,"rep_dev_size":306708480,"phys_space":325058560,"read_errors":0,"write_errors":0,"checksum_errors":0,"slow_ios":0}}}},"error_count":0},"tank":{"name":"tank","state":"ONLINE","pool_guid":564210709111795146,"txg":4,"spa_version":5000,"zpl_version":5,"vdevs":{"tank":{"name":"tank","vdev_type":"root","guid":564210709111795146,"class":"normal","state":"ONLINE","alloc_space":696320,"total_space":301989888,"def_space":301989888,"read_errors":0,"write_errors":0,"checksum_errors":0,"vdevs":{"mirror-0":{"name":"mirror-0","vdev_type":"mirror","guid":4502248420501786906,"class":"normal","state":"ONLINE","alloc_space":696320,"total_space":301989888,"def_space":301989888,"rep_dev_size":301989888,"read_errors":0,"write_errors":0,"checksum_errors":0,"vdevs":{"/dev/disk/by-id/virtio-SERIAL-03-part1":{"name":"/dev/disk/by-id/virtio-SERIAL-03-part1","vdev_type":"disk","guid":3224793721215844265,"path":"/dev/disk/by-id/virtio-SERIAL-03-part1","class":"normal","state":"ONLINE","rep_dev_size":325058560,"phys_space":325058560,"read_errors":0,"write_errors":0,"checksum_errors":0,"slow_ios":0},"/dev/disk/by-id/virtio-SERIAL-04-part1":{"name":"/dev/disk/by-id/virtio-SERIAL-04-part1","vdev_type":"disk","guid":16047621200524363444,"path":"/dev/disk/by-id/virtio-SERIAL-04-part1","class":"normal","state":"ONLINE","rep_dev_size":325058560,"phys_space":325058560,"read_errors":0,"write_errors":0,"checksum_errors":0,"slow_ios":0}}}}}},"error_count":0}}}
+[exit 0]
+
+$ zpool list -j --json-int -v
+{"output_version":{"command":"zpool list","vers_major":0,"vers_minor":1},"pools":{"hot":{"name":"hot","type":"POOL","state":"ONLINE","pool_guid":18012260429627962736,"txg":4,"spa_version":5000,"zpl_version":5,"properties":{"size":{"value":905969664,"source":{"type":"NONE","data":"-"}},"allocated":{"value":417792,"source":{"type":"NONE","data":"-"}},"free":{"value":905551872,"source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":1,"source":{"type":"NONE","data":"-"}},"capacity":{"value":0,"source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"1.00","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"DEFAULT","data":"-"}}},"vdevs":{"vdd":{"name":"vdd","vdev_type":"disk","guid":17617687203767065589,"path":"/dev/vdd1","class":"normal","state":"ONLINE","properties":{"size":{"value":325058560,"source":{"type":"NONE","data":"-"}},"allocated":{"value":155648,"source":{"type":"NONE","data":"-"}},"free":{"value":301834240,"source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":1,"source":{"type":"NONE","data":"-"}},"capacity":{"value":0,"source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"-","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"NONE","data":"-"}}}},"vde":{"name":"vde","vdev_type":"disk","guid":6167031906074624402,"path":"/dev/vde1","class":"normal","state":"ONLINE","properties":{"size":{"value":325058560,"source":{"type":"NONE","data":"-"}},"allocated":{"value":106496,"source":{"type":"NONE","data":"-"}},"free":{"value":301883392,"source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":1,"source":{"type":"NONE","data":"-"}},"capacity":{"value":0,"source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"-","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"NONE","data":"-"}}}},"vdf":{"name":"vdf","vdev_type":"disk","guid":2878229305424180213,"path":"/dev/vdf1","class":"normal","state":"ONLINE","properties":{"size":{"value":325058560,"source":{"type":"NONE","data":"-"}},"allocated":{"value":155648,"source":{"type":"NONE","data":"-"}},"free":{"value":301834240,"source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":1,"source":{"type":"NONE","data":"-"}},"capacity":{"value":0,"source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"-","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"NONE","data":"-"}}}}}},"tank":{"name":"tank","type":"POOL","state":"ONLINE","pool_guid":564210709111795146,"txg":4,"spa_version":5000,"zpl_version":5,"properties":{"size":{"value":301989888,"source":{"type":"NONE","data":"-"}},"allocated":{"value":696320,"source":{"type":"NONE","data":"-"}},"free":{"value":301293568,"source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":5,"source":{"type":"NONE","data":"-"}},"capacity":{"value":0,"source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"1.00","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"DEFAULT","data":"-"}}},"vdevs":{"mirror-0":{"name":"mirror-0","vdev_type":"mirror","guid":4502248420501786906,"class":"normal","state":"ONLINE","properties":{"size":{"value":301989888,"source":{"type":"NONE","data":"-"}},"allocated":{"value":696320,"source":{"type":"NONE","data":"-"}},"free":{"value":301293568,"source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":5,"source":{"type":"NONE","data":"-"}},"capacity":{"value":0,"source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"-","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"NONE","data":"-"}}},"vdevs":{"virtio-SERIAL-03":{"name":"virtio-SERIAL-03","vdev_type":"disk","guid":3224793721215844265,"path":"/dev/disk/by-id/virtio-SERIAL-03-part1","class":"normal","state":"ONLINE","properties":{"size":{"value":325058560,"source":{"type":"NONE","data":"-"}},"allocated":{"value":"-","source":{"type":"NONE","data":"-"}},"free":{"value":"-","source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":"-","source":{"type":"NONE","data":"-"}},"capacity":{"value":"-","source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"-","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"NONE","data":"-"}}}},"virtio-SERIAL-04":{"name":"virtio-SERIAL-04","vdev_type":"disk","guid":16047621200524363444,"path":"/dev/disk/by-id/virtio-SERIAL-04-part1","class":"normal","state":"ONLINE","properties":{"size":{"value":325058560,"source":{"type":"NONE","data":"-"}},"allocated":{"value":"-","source":{"type":"NONE","data":"-"}},"free":{"value":"-","source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":"-","source":{"type":"NONE","data":"-"}},"capacity":{"value":"-","source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"-","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"NONE","data":"-"}}}}}}}}}}
+[exit 0]
+
+$ zpool get -H -p size,allocated,free,capacity,health,guid,ashift,altroot,cachefile,bootfs,compatibility,autotrim,autoexpand,readonly
+hot	size	905969664	-
+hot	allocated	417792	-
+hot	free	905551872	-
+hot	capacity	0	-
+hot	health	ONLINE	-
+hot	guid	18012260429627962736	-
+hot	ashift	12	local
+hot	altroot	-	default
+hot	cachefile	-	default
+hot	bootfs	-	default
+hot	compatibility	off	default
+hot	autotrim	off	default
+hot	autoexpand	off	default
+hot	readonly	off	-
+tank	size	301989888	-
+tank	allocated	696320	-
+tank	free	301293568	-
+tank	capacity	0	-
+tank	health	ONLINE	-
+tank	guid	564210709111795146	-
+tank	ashift	12	local
+tank	altroot	-	default
+tank	cachefile	-	default
+tank	bootfs	-	default
+tank	compatibility	openzfs-2.1-linux	local
+tank	autotrim	off	default
+tank	autoexpand	off	default
+tank	readonly	off	-
+[exit 0]
+
+$ sh -c zpool get -H -o name,property,value all | grep -F "feature@"
+hot	feature@async_destroy	enabled
+hot	feature@empty_bpobj	enabled
+hot	feature@lz4_compress	active
+hot	feature@multi_vdev_crash_dump	enabled
+hot	feature@spacemap_histogram	active
+hot	feature@enabled_txg	active
+hot	feature@hole_birth	active
+hot	feature@extensible_dataset	active
+hot	feature@embedded_data	active
+hot	feature@bookmarks	enabled
+hot	feature@filesystem_limits	enabled
+hot	feature@large_blocks	enabled
+hot	feature@large_dnode	enabled
+hot	feature@sha512	enabled
+hot	feature@skein	enabled
+hot	feature@edonr	enabled
+hot	feature@userobj_accounting	active
+hot	feature@encryption	enabled
+hot	feature@project_quota	active
+hot	feature@device_removal	enabled
+hot	feature@obsolete_counts	enabled
+hot	feature@zpool_checkpoint	enabled
+hot	feature@spacemap_v2	active
+hot	feature@allocation_classes	enabled
+hot	feature@resilver_defer	enabled
+hot	feature@bookmark_v2	enabled
+hot	feature@redaction_bookmarks	enabled
+hot	feature@redacted_datasets	enabled
+hot	feature@bookmark_written	enabled
+hot	feature@log_spacemap	active
+hot	feature@livelist	enabled
+hot	feature@device_rebuild	enabled
+hot	feature@zstd_compress	enabled
+hot	feature@draid	enabled
+hot	feature@zilsaxattr	enabled
+hot	feature@head_errlog	active
+hot	feature@blake3	enabled
+hot	feature@block_cloning	enabled
+hot	feature@vdev_zaps_v2	active
+hot	feature@redaction_list_spill	enabled
+hot	feature@raidz_expansion	enabled
+hot	feature@fast_dedup	enabled
+hot	feature@longname	enabled
+hot	feature@large_microzap	enabled
+hot	feature@dynamic_gang_header	enabled
+hot	feature@block_cloning_endian	enabled
+hot	feature@physical_rewrite	enabled
+tank	feature@async_destroy	enabled
+tank	feature@empty_bpobj	active
+tank	feature@lz4_compress	active
+tank	feature@multi_vdev_crash_dump	enabled
+tank	feature@spacemap_histogram	active
+tank	feature@enabled_txg	active
+tank	feature@hole_birth	active
+tank	feature@extensible_dataset	active
+tank	feature@embedded_data	active
+tank	feature@bookmarks	enabled
+tank	feature@filesystem_limits	enabled
+tank	feature@large_blocks	enabled
+tank	feature@large_dnode	enabled
+tank	feature@sha512	enabled
+tank	feature@skein	enabled
+tank	feature@edonr	enabled
+tank	feature@userobj_accounting	active
+tank	feature@encryption	enabled
+tank	feature@project_quota	active
+tank	feature@device_removal	enabled
+tank	feature@obsolete_counts	enabled
+tank	feature@zpool_checkpoint	enabled
+tank	feature@spacemap_v2	active
+tank	feature@allocation_classes	enabled
+tank	feature@resilver_defer	enabled
+tank	feature@bookmark_v2	enabled
+tank	feature@redaction_bookmarks	enabled
+tank	feature@redacted_datasets	enabled
+tank	feature@bookmark_written	enabled
+tank	feature@log_spacemap	active
+tank	feature@livelist	enabled
+tank	feature@device_rebuild	enabled
+tank	feature@zstd_compress	enabled
+tank	feature@draid	enabled
+tank	feature@zilsaxattr	disabled
+tank	feature@head_errlog	disabled
+tank	feature@blake3	disabled
+tank	feature@block_cloning	disabled
+tank	feature@vdev_zaps_v2	disabled
+tank	feature@redaction_list_spill	disabled
+tank	feature@raidz_expansion	disabled
+tank	feature@fast_dedup	disabled
+tank	feature@longname	disabled
+tank	feature@large_microzap	disabled
+tank	feature@dynamic_gang_header	disabled
+tank	feature@block_cloning_endian	disabled
+tank	feature@physical_rewrite	disabled
+[exit 0]
+
+$ zfs list -H -p -t filesystem,volume -o name,type,used,available,referenced,mountpoint,canmount,mounted,compression,recordsize,volsize,volblocksize,refquota,origin,encryption,keystatus
+hot	filesystem	417792	771334144	98304	/hot	on	yes	on	131072	-	-	0	-	off	-
+tank	filesystem	696320	167075840	98304	none	on	no	on	131072	-	-	0	-	off	-
+tank/guests	filesystem	253952	167075840	98304	/tank/guests	on	yes	on	131072	-	-	0	-	off	-
+tank/guests/subvol-101-disk-0	filesystem	98304	167075840	98304	/tank/guests/subvol-101-disk-0	on	yes	on	131072	-	-	0	-	off	-
+tank/guests/vm-102-disk-0	volume	57344	167075840	57344	-	-	-	on	-	67108864	16384	-	-	off	-
+[exit 0]
+
+$ zfs list -j --json-int -t filesystem,volume -o name,type,used,available,referenced,mountpoint,canmount,mounted,compression,recordsize,volsize,volblocksize,refquota,origin,encryption,keystatus
+{"output_version":{"command":"zfs list","vers_major":0,"vers_minor":1},"datasets":{"hot":{"name":"hot","type":"FILESYSTEM","pool":"hot","createtxg":1,"properties":{"type":{"value":"filesystem","source":{"type":"NONE","data":"-"}},"used":{"value":417792,"source":{"type":"NONE","data":"-"}},"available":{"value":771334144,"source":{"type":"NONE","data":"-"}},"referenced":{"value":98304,"source":{"type":"NONE","data":"-"}},"mountpoint":{"value":"/hot","source":{"type":"DEFAULT","data":"-"}},"canmount":{"value":"on","source":{"type":"DEFAULT","data":"-"}},"mounted":{"value":"yes","source":{"type":"NONE","data":"-"}},"compression":{"value":"on","source":{"type":"DEFAULT","data":"-"}},"recordsize":{"value":131072,"source":{"type":"DEFAULT","data":"-"}},"volsize":{"value":"-","source":{"type":"DEFAULT","data":"-"}},"volblocksize":{"value":"-","source":{"type":"DEFAULT","data":"-"}},"refquota":{"value":0,"source":{"type":"DEFAULT","data":"-"}},"origin":{"value":"-","source":{"type":"NONE","data":"-"}},"encryption":{"value":"off","source":{"type":"DEFAULT","data":"-"}},"keystatus":{"value":"-","source":{"type":"NONE","data":"-"}}}},"tank":{"name":"tank","type":"FILESYSTEM","pool":"tank","createtxg":1,"properties":{"type":{"value":"filesystem","source":{"type":"NONE","data":"-"}},"used":{"value":696320,"source":{"type":"NONE","data":"-"}},"available":{"value":167075840,"source":{"type":"NONE","data":"-"}},"referenced":{"value":98304,"source":{"type":"NONE","data":"-"}},"mountpoint":{"value":"none","source":{"type":"LOCAL","data":"-"}},"canmount":{"value":"on","source":{"type":"DEFAULT","data":"-"}},"mounted":{"value":"no","source":{"type":"NONE","data":"-"}},"compression":{"value":"on","source":{"type":"DEFAULT","data":"-"}},"recordsize":{"value":131072,"source":{"type":"DEFAULT","data":"-"}},"volsize":{"value":"-","source":{"type":"DEFAULT","data":"-"}},"volblocksize":{"value":"-","source":{"type":"DEFAULT","data":"-"}},"refquota":{"value":0,"source":{"type":"DEFAULT","data":"-"}},"origin":{"value":"-","source":{"type":"NONE","data":"-"}},"encryption":{"value":"off","source":{"type":"DEFAULT","data":"-"}},"keystatus":{"value":"-","source":{"type":"NONE","data":"-"}}}},"tank/guests":{"name":"tank/guests","type":"FILESYSTEM","pool":"tank","createtxg":6,"properties":{"type":{"value":"filesystem","source":{"type":"NONE","data":"-"}},"used":{"value":253952,"source":{"type":"NONE","data":"-"}},"available":{"value":167075840,"source":{"type":"NONE","data":"-"}},"referenced":{"value":98304,"source":{"type":"NONE","data":"-"}},"mountpoint":{"value":"/tank/guests","source":{"type":"LOCAL","data":"-"}},"canmount":{"value":"on","source":{"type":"DEFAULT","data":"-"}},"mounted":{"value":"yes","source":{"type":"NONE","data":"-"}},"compression":{"value":"on","source":{"type":"DEFAULT","data":"-"}},"recordsize":{"value":131072,"source":{"type":"DEFAULT","data":"-"}},"volsize":{"value":"-","source":{"type":"DEFAULT","data":"-"}},"volblocksize":{"value":"-","source":{"type":"DEFAULT","data":"-"}},"refquota":{"value":0,"source":{"type":"DEFAULT","data":"-"}},"origin":{"value":"-","source":{"type":"NONE","data":"-"}},"encryption":{"value":"off","source":{"type":"DEFAULT","data":"-"}},"keystatus":{"value":"-","source":{"type":"NONE","data":"-"}}}},"tank/guests/subvol-101-disk-0":{"name":"tank/guests/subvol-101-disk-0","type":"FILESYSTEM","pool":"tank","createtxg":8,"properties":{"type":{"value":"filesystem","source":{"type":"NONE","data":"-"}},"used":{"value":98304,"source":{"type":"NONE","data":"-"}},"available":{"value":167075840,"source":{"type":"NONE","data":"-"}},"referenced":{"value":98304,"source":{"type":"NONE","data":"-"}},"mountpoint":{"value":"/tank/guests/subvol-101-disk-0","source":{"type":"INHERITED","data":"tank/guests"}},"canmount":{"value":"on","source":{"type":"DEFAULT","data":"-"}},"mounted":{"value":"yes","source":{"type":"NONE","data":"-"}},"compression":{"value":"on","source":{"type":"DEFAULT","data":"-"}},"recordsize":{"value":131072,"source":{"type":"DEFAULT","data":"-"}},"volsize":{"value":"-","source":{"type":"DEFAULT","data":"-"}},"volblocksize":{"value":"-","source":{"type":"DEFAULT","data":"-"}},"refquota":{"value":0,"source":{"type":"DEFAULT","data":"-"}},"origin":{"value":"-","source":{"type":"NONE","data":"-"}},"encryption":{"value":"off","source":{"type":"DEFAULT","data":"-"}},"keystatus":{"value":"-","source":{"type":"NONE","data":"-"}}}},"tank/guests/vm-102-disk-0":{"name":"tank/guests/vm-102-disk-0","type":"VOLUME","pool":"tank","createtxg":9,"properties":{"type":{"value":"volume","source":{"type":"NONE","data":"-"}},"used":{"value":57344,"source":{"type":"NONE","data":"-"}},"available":{"value":167075840,"source":{"type":"NONE","data":"-"}},"referenced":{"value":57344,"source":{"type":"NONE","data":"-"}},"mountpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"canmount":{"value":"-","source":{"type":"NONE","data":"-"}},"mounted":{"value":"-","source":{"type":"NONE","data":"-"}},"compression":{"value":"on","source":{"type":"DEFAULT","data":"-"}},"recordsize":{"value":"-","source":{"type":"DEFAULT","data":"-"}},"volsize":{"value":67108864,"source":{"type":"LOCAL","data":"-"}},"volblocksize":{"value":16384,"source":{"type":"DEFAULT","data":"-"}},"refquota":{"value":"-","source":{"type":"DEFAULT","data":"-"}},"origin":{"value":"-","source":{"type":"NONE","data":"-"}},"encryption":{"value":"off","source":{"type":"DEFAULT","data":"-"}},"keystatus":{"value":"-","source":{"type":"NONE","data":"-"}}}}}}
+[exit 0]
+
+$ zpool import
+no pools available to import
+[exit 0]
+
+$ ls /usr/share/zfs/compatibility.d
+2018
+2019
+2020
+2021
+compat-2018
+compat-2019
+compat-2020
+compat-2021
+freebsd-11.0
+freebsd-11.1
+freebsd-11.2
+freebsd-11.3
+freebsd-11.4
+freebsd-12.0
+freebsd-12.1
+freebsd-12.2
+freebsd-12.3
+freebsd-12.4
+freebsd-13.0
+freebsd-13.1
+freebsd-13.2
+freenas-11.0
+freenas-11.1
+freenas-11.2
+freenas-11.3
+freenas-9.10.2
+grub2
+grub2-2.06
+grub2-2.12
+openzfs-2.0-freebsd
+openzfs-2.0-linux
+openzfs-2.1-freebsd
+openzfs-2.1-linux
+openzfs-2.2
+openzfs-2.2-freebsd
+openzfs-2.2-linux
+openzfs-2.3
+openzfs-2.3-freebsd
+openzfs-2.3-linux
+openzfs-2.4
+openzfs-2.4-freebsd
+openzfs-2.4-linux
+openzfsonosx-1.7.0
+openzfsonosx-1.8.1
+openzfsonosx-1.9.3
+openzfsonosx-1.9.4
+truenas-12.0
+ubuntu-18.04
+ubuntu-20.04
+ubuntu-22.04
+zol-0.6.1
+zol-0.6.4
+zol-0.6.5
+zol-0.7
+zol-0.8
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups --no-new-privs zpool status -P
+  pool: hot
+ state: ONLINE
+config:
+
+	NAME         STATE     READ WRITE CKSUM
+	hot          ONLINE       0     0     0
+	  /dev/vdd1  ONLINE       0     0     0
+	  /dev/vde1  ONLINE       0     0     0
+	  /dev/vdf1  ONLINE       0     0     0
+
+errors: No known data errors
+
+  pool: tank
+ state: ONLINE
+config:
+
+	NAME                                     STATE     READ WRITE CKSUM
+	tank                                     ONLINE       0     0     0
+	  mirror-0                               ONLINE       0     0     0
+	    /dev/disk/by-id/virtio-SERIAL-03-part1  ONLINE       0     0     0
+	    /dev/disk/by-id/virtio-SERIAL-04-part1  ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups --no-new-privs zfs list -H -p -o name,mountpoint,mounted
+hot	/hot	yes
+tank	none	no
+tank/guests	/tank/guests	yes
+tank/guests/subvol-101-disk-0	/tank/guests/subvol-101-disk-0	yes
+tank/guests/vm-102-disk-0	-	-
+[exit 0]
+

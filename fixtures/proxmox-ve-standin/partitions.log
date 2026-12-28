@@ -1,0 +1,187 @@
+$ sgdisk --print /dev/vda
+Creating new GPT entries in memory.
+Disk /dev/vda: 8388608 sectors, 4.0 GiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): D7A6F6AC-49FB-4FE4-8EDD-F6FA950A27BF
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 8388574
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 8388541 sectors (4.0 GiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+[exit 0]
+
+$ sgdisk --print /dev/vdb
+Disk /dev/vdb: 655360 sectors, 320.0 MiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 64227960-BBA2-9A48-949A-82839E9FEB9C
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 655326
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 4029 sectors (2.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1            2048          636927   310.0 MiB   BF01  zfs-ea2ab59ef9934105
+   9          636928          653311   8.0 MiB     BF07  
+[exit 0]
+
+$ sgdisk --print /dev/vdc
+Disk /dev/vdc: 655360 sectors, 320.0 MiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 1557A9CE-A93C-1B4D-8463-A51B4A193DE9
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 655326
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 4029 sectors (2.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1            2048          636927   310.0 MiB   BF01  zfs-d88f84e5132ca2d3
+   9          636928          653311   8.0 MiB     BF07  
+[exit 0]
+
+$ sgdisk --print /dev/vdd
+Disk /dev/vdd: 655360 sectors, 320.0 MiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 5F6E1D88-EC3E-A44E-98EA-2F1593D7B8FA
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 655326
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 4029 sectors (2.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1            2048          636927   310.0 MiB   BF01  zfs-5eddde18fe9219ed
+   9          636928          653311   8.0 MiB     BF07  
+[exit 0]
+
+$ sgdisk --print /dev/vde
+Disk /dev/vde: 655360 sectors, 320.0 MiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 55043AA4-0E64-934D-AB5E-87FC6BA0D619
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 655326
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 4029 sectors (2.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1            2048          636927   310.0 MiB   BF01  zfs-1daab0663190aa7d
+   9          636928          653311   8.0 MiB     BF07  
+[exit 0]
+
+$ sgdisk --print /dev/vdf
+Disk /dev/vdf: 655360 sectors, 320.0 MiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 5059CDBA-72DB-0342-81AC-90BCFA788A67
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 655326
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 4029 sectors (2.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1            2048          636927   310.0 MiB   BF01  zfs-5bc4ebee21ef7b7b
+   9          636928          653311   8.0 MiB     BF07  
+[exit 0]
+
+$ sgdisk --print /dev/vdg
+Creating new GPT entries in memory.
+Disk /dev/vdg: 655360 sectors, 320.0 MiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 1A8E7B18-01A6-440A-B990-5A61F6485FAD
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 655326
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 655293 sectors (320.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+[exit 0]
+
+$ sgdisk --print /dev/vdh
+Creating new GPT entries in memory.
+Disk /dev/vdh: 655360 sectors, 320.0 MiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): D6DD4DFE-8F03-48F8-9E16-5732CD310E00
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 655326
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 655293 sectors (320.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+[exit 0]
+
+$ sgdisk --print /dev/vdi
+Creating new GPT entries in memory.
+Disk /dev/vdi: 655360 sectors, 320.0 MiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 56B51DCD-6819-4E8D-956B-ED9E5C0734CA
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 655326
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 655293 sectors (320.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+[exit 0]
+
+$ sgdisk --print /dev/vdj
+Creating new GPT entries in memory.
+Disk /dev/vdj: 655360 sectors, 320.0 MiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 1663799F-AFC5-4113-AB70-3A80928EE2D6
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 655326
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 655293 sectors (320.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+[exit 0]
+
+$ sgdisk --print /dev/vdk
+Creating new GPT entries in memory.
+Disk /dev/vdk: 655360 sectors, 320.0 MiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 80C0F0F6-B5F8-42DA-A80A-C01B3D0024BB
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 655326
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 655293 sectors (320.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+[exit 0]
+
+$ sgdisk --print /dev/vdl
+Creating new GPT entries in memory.
+Disk /dev/vdl: 655360 sectors, 320.0 MiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 27A11A07-64A1-4ECB-BA0B-2105895F028C
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 655326
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 655293 sectors (320.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+[exit 0]
+
+$ sgdisk --print /dev/vdm
+Creating new GPT entries in memory.
+Disk /dev/vdm: 655360 sectors, 320.0 MiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 01C973FF-0915-4DFD-8E64-F7650BB650FD
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 655326
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 655293 sectors (320.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+[exit 0]
+

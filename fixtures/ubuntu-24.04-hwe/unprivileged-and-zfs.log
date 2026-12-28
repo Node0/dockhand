@@ -1,0 +1,977 @@
+
+=================== UNPRIVILEGED READS
+$ uname -r
+7.0.0-56-generic
+[exit 0]
+
+mdadm: array /dev/md/u started.
+$ setpriv --reuid=65534 --regid=65534 --clear-groups mdadm --detail /dev/md127
+mdadm: must be super-user to perform this action
+[exit 1]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups mdadm --detail --export /dev/md127
+mdadm: must be super-user to perform this action
+[exit 1]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups udevadm info -q property -n /dev/md127
+DEVPATH=/devices/virtual/block/md127
+DEVNAME=/dev/md127
+DEVTYPE=disk
+DISKSEQ=25
+MAJOR=9
+MINOR=127
+SUBSYSTEM=block
+USEC_INITIALIZED=11334800
+ID_IGNORE_DISKSEQ=1
+MD_LEVEL=raid1
+MD_DEVICES=2
+MD_METADATA=1.2
+MD_UUID=ba2ba04c:00aa5d35:3b36465c:f0eda0f6
+MD_DEVNAME=u
+MD_NAME=gpu-lab:u
+SYSTEMD_WANTS=mdmonitor.service
+DEVLINKS=/dev/disk/by-id/md-uuid-ba2ba04c:00aa5d35:3b36465c:f0eda0f6 /dev/md/u /dev/disk/by-id/md-name-gpu-lab:u
+TAGS=:systemd:
+CURRENT_TAGS=:systemd:
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups sh -c 'cd /sys/block/md127/md; for f in level raid_disks degraded array_state sync_action metadata_version chunk_size layout uuid consistency_policy component_size; do echo $f=$(cat $f 2>&1); done; for d in dev-*; do echo $d $(cat $d/state) slot=$(cat $d/slot); done'
+level=raid1
+raid_disks=2
+degraded=0
+array_state=clean
+sync_action=idle
+metadata_version=1.2
+chunk_size=0
+layout=0
+uuid=ba2ba04c-00aa-5d35-3b36-465cf0eda0f6
+consistency_policy=bitmap
+component_size=326656
+dev-vdb in_sync slot=0
+dev-vdc in_sync slot=1
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups lsblk -J -b -o NAME,TYPE,SIZE,FSTYPE,SERIAL,WWN /dev/md127 /dev/vdb
+{
+   "blockdevices": [
+      {
+         "name": "md127",
+         "type": "raid1",
+         "size": 334495744,
+         "fstype": null,
+         "serial": null,
+         "wwn": null
+      },{
+         "name": "vdb",
+         "type": "disk",
+         "size": 335544320,
+         "fstype": "linux_raid_member",
+         "serial": "LAB-01",
+         "wwn": null,
+         "children": [
+            {
+               "name": "md127",
+               "type": "raid1",
+               "size": 334495744,
+               "fstype": null,
+               "serial": null,
+               "wwn": null
+            }
+         ]
+      }
+   ]
+}
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups blkid -p /dev/vdb
+blkid: error: /dev/vdb: Permission denied
+[exit 2]
+
+$ ls -l /dev/md127 /dev/vdb /dev/zfs
+ls: cannot access '/dev/zfs': No such file or directory
+brw-rw---- 1 root disk   9, 127 Dec 27 13:56 /dev/md127
+brw------- 1 root root 253,  16 Dec 27 13:56 /dev/vdb
+[exit 2]
+
+mdadm: stopped /dev/md/u
+
+=================== NON-POWER-OF-TWO OUTER CHUNK
+$ mdadm --create /dev/md/a --level=5 --raid-devices=4 --chunk=64 --metadata=1.2 --bitmap=internal /dev/vdb /dev/vdc /dev/vdd /dev/vde
+mdadm: array /dev/md/a started.
+[exit 0]
+
+$ mdadm --create /dev/md/b --level=5 --raid-devices=4 --chunk=64 --metadata=1.2 --bitmap=internal /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+mdadm: array /dev/md/b started.
+[exit 0]
+
+$ mdadm --create /dev/md/o --level=0 --raid-devices=2 --chunk=192 --metadata=1.2 /dev/md/a /dev/md/b
+mdadm: array /dev/md/o started.
+[exit 0]
+
+$ mkfs.ext4 -q /dev/md/o
+[exit 0]
+
+$ mkfs.xfs -f -q /dev/md/o
+[exit 0]
+
+$ xfs_info /dev/md/o | grep -E "sunit|bsize"
+data     =                       bsize=4096   blocks=489344, imaxpct=25
+         =                       sunit=48     swidth=96 blks
+naming   =version 2              bsize=4096   ascii-ci=0, ftype=1
+log      =internal log           bsize=4096   blocks=16416, version=2
+         =                       sectsz=512   sunit=48 blks, lazy-count=1
+[exit 0]
+
+mdadm: stopped /dev/md/o
+mdadm: stopped /dev/md/a
+mdadm: stopped /dev/md/b
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdd /dev/vde mirror /dev/vdf /dev/vdg
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups zpool status -P -p t
+  pool: t
+ state: ONLINE
+config:
+
+	NAME           STATE     READ WRITE CKSUM
+	t              ONLINE       0     0     0
+	  mirror-0     ONLINE       0     0     0
+	    /dev/vdd1  ONLINE       0     0     0
+	    /dev/vde1  ONLINE       0     0     0
+	  mirror-1     ONLINE       0     0     0
+	    /dev/vdf1  ONLINE       0     0     0
+	    /dev/vdg1  ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups zfs list -H -p
+t	405504	469356544	98304	none
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups zpool get -H -p -o property,value guid,health t
+guid	16639097898910786599
+health	ONLINE
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups zpool import -d /dev
+cannot discover pools: permission denied
+[exit 1]
+
+$ zfs version
+zfs-2.2.2-0ubuntu9.5
+zfs-kmod-2.4.1-1ubuntu5.1
+[exit 0]
+
+
+=================== ZFS MODULE STATE
+$ ls -d /sys/module/zfs; modinfo -F version zfs
+/sys/module/zfs
+2.4.1-1ubuntu5.1
+[exit 0]
+
+$ zfs version
+zfs-2.2.2-0ubuntu9.5
+zfs-kmod-2.4.1-1ubuntu5.1
+[exit 0]
+
+$ zpool list
+no pools available
+[exit 0]
+
+$ zpool status
+no pools available
+[exit 0]
+
+$ modprobe zfs
+[exit 0]
+
+$ cat /sys/module/zfs/version
+2.4.1-1ubuntu5.1
+[exit 0]
+
+$ zfs version
+zfs-2.2.2-0ubuntu9.5
+zfs-kmod-2.4.1-1ubuntu5.1
+[exit 0]
+
+
+=================== DRY RUN
+$ zpool create -n -o ashift=12 -O mountpoint=none t raidz2 /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+invalid vdev specification
+use '-f' to override the following errors:
+/dev/vde1 contains a filesystem of type 'linux_raid_member'
+/dev/vdf1 contains a filesystem of type 'linux_raid_member'
+[exit 1]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups zpool create -n -o ashift=12 -O mountpoint=none t raidz2 /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+would create 't' with the following layout:
+
+	t
+	  raidz2
+	    vdb
+	    vdc
+	    vdd
+	    vde
+	    vdf
+	    vdg
+	    vdh
+	    vdi
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups zpool list
+no pools available
+[exit 0]
+
+
+=================== LAYOUTS
+$ zpool create -o ashift=12 -O mountpoint=none t /dev/vdb /dev/vdc
+[exit 0]
+
+$ zpool list -v -H -p t
+t	603979776	487424	603492352	-	-	2	0	1.00	ONLINE	-
+	vdb	325058560	180224	301809664	-	-	1	0	-	ONLINE
+	vdc	325058560	307200	301682688	-	-	3	0	-	ONLINE
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc /dev/vdd
+[exit 0]
+
+$ zpool list -v -H -p t
+t	301989888	487424	301502464	-	-	5	0	1.00	ONLINE	-
+	mirror-0	301989888	487424	301502464	-	-	5	0	-	ONLINE
+	vdb	325058560	-	-	-	-	-	-	-	ONLINE
+	vdc	325058560	-	-	-	-	-	-	-	ONLINE
+	vdd	325058560	-	-	-	-	-	-	-	ONLINE
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc mirror /dev/vdd /dev/vde mirror /dev/vdf /dev/vdg mirror /dev/vdh /dev/vdi
+[exit 0]
+
+$ zpool status -P t
+  pool: t
+ state: ONLINE
+config:
+
+	NAME           STATE     READ WRITE CKSUM
+	t              ONLINE       0     0     0
+	  mirror-0     ONLINE       0     0     0
+	    /dev/vdb1  ONLINE       0     0     0
+	    /dev/vdc1  ONLINE       0     0     0
+	  mirror-1     ONLINE       0     0     0
+	    /dev/vdd1  ONLINE       0     0     0
+	    /dev/vde1  ONLINE       0     0     0
+	  mirror-2     ONLINE       0     0     0
+	    /dev/vdf1  ONLINE       0     0     0
+	    /dev/vdg1  ONLINE       0     0     0
+	  mirror-3     ONLINE       0     0     0
+	    /dev/vdh1  ONLINE       0     0     0
+	    /dev/vdi1  ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zpool list -v -H -p -P t
+t	1207959552	512000	1207447552	-	-	0	0	1.00	ONLINE	-
+	mirror-0	301989888	188416	301801472	-	-	1	0	-	ONLINE
+	/dev/vdb1	325058560	-	-	-	-	-	-	-	ONLINE
+	/dev/vdc1	325058560	-	-	-	-	-	-	-	ONLINE
+	mirror-1	301989888	135168	301854720	-	-	1	0	-	ONLINE
+	/dev/vdd1	325058560	-	-	-	-	-	-	-	ONLINE
+	/dev/vde1	325058560	-	-	-	-	-	-	-	ONLINE
+	mirror-2	301989888	0	301989888	-	-	0	0	-	ONLINE
+	/dev/vdf1	325058560	-	-	-	-	-	-	-	ONLINE
+	/dev/vdg1	325058560	-	-	-	-	-	-	-	ONLINE
+	mirror-3	301989888	188416	301801472	-	-	1	0	-	ONLINE
+	/dev/vdh1	325058560	-	-	-	-	-	-	-	ONLINE
+	/dev/vdi1	325058560	-	-	-	-	-	-	-	ONLINE
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t raidz1 /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+[exit 0]
+
+$ zpool list -H -p -o name,size,alloc,free,health t
+t	2415919104	974848	2414944256	ONLINE
+[exit 0]
+
+$ zfs list -H -p -o name,used,avail t
+t	662016	1898833408
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t raidz2 /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+[exit 0]
+
+$ zpool list -H -p -o name,size,alloc,free,health t
+t	2415919104	1462272	2414456832	ONLINE
+[exit 0]
+
+$ zfs list -H -p -o name,used,avail t
+t	838656	1582511104
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t raidz3 /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+[exit 0]
+
+$ zpool list -H -p -o name,size,alloc,free,health t
+t	2415919104	1949696	2413969408	ONLINE
+[exit 0]
+
+$ zfs list -H -p -o name,used,avail t
+t	897024	1242714112
+[exit 0]
+
+--- striped raidz1 (RAID50 analog) / raidz2 (RAID60 analog)
+$ zpool create -o ashift=12 -O mountpoint=none t raidz1 /dev/vdb /dev/vdc /dev/vdd raidz1 /dev/vde /dev/vdf /dev/vdg
+[exit 0]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+config:
+
+	NAME        STATE     READ WRITE CKSUM
+	t           ONLINE       0     0     0
+	  raidz1-0  ONLINE       0     0     0
+	    vdb     ONLINE       0     0     0
+	    vdc     ONLINE       0     0     0
+	    vdd     ONLINE       0     0     0
+	  raidz1-1  ONLINE       0     0     0
+	    vde     ONLINE       0     0     0
+	    vdf     ONLINE       0     0     0
+	    vdg     ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t raidz2 /dev/vdb /dev/vdc /dev/vdd /dev/vde raidz2 /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+[exit 0]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+config:
+
+	NAME        STATE     READ WRITE CKSUM
+	t           ONLINE       0     0     0
+	  raidz2-0  ONLINE       0     0     0
+	    vdb     ONLINE       0     0     0
+	    vdc     ONLINE       0     0     0
+	    vdd     ONLINE       0     0     0
+	    vde     ONLINE       0     0     0
+	  raidz2-1  ONLINE       0     0     0
+	    vdf     ONLINE       0     0     0
+	    vdg     ONLINE       0     0     0
+	    vdh     ONLINE       0     0     0
+	    vdi     ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+--- draid
+$ zpool create -o ashift=12 -O mountpoint=none t draid2:4d:8c:1s /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+[exit 0]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+config:
+
+	NAME                 STATE     READ WRITE CKSUM
+	t                    ONLINE       0     0     0
+	  draid2:4d:8c:1s-0  ONLINE       0     0     0
+	    vdb              ONLINE       0     0     0
+	    vdc              ONLINE       0     0     0
+	    vdd              ONLINE       0     0     0
+	    vde              ONLINE       0     0     0
+	    vdf              ONLINE       0     0     0
+	    vdg              ONLINE       0     0     0
+	    vdh              ONLINE       0     0     0
+	    vdi              ONLINE       0     0     0
+	spares
+	  draid2-0-0         AVAIL   
+
+errors: No known data errors
+[exit 0]
+
+--- mismatched replication refused without -f
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc raidz1 /dev/vdd /dev/vde /dev/vdf
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t raidz1 /dev/vdb /dev/vdc /dev/vdd raidz1 /dev/vde /dev/vdf /dev/vdg /dev/vdh
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc raidz2 /dev/vdd /dev/vde /dev/vdf /dev/vdg
+invalid vdev specification
+use '-f' to override the following errors:
+mismatched replication level: raidz and mirror vdevs with different redundancy, 2 vs. 1 (2-way) are present
+[exit 1]
+
+--- in-use/foreign signature refused without -f
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc
+invalid vdev specification
+use '-f' to override the following errors:
+/dev/vdb contains a filesystem of type 'ext4'
+[exit 1]
+
+--- support classes
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc mirror /dev/vdd /dev/vde log mirror /dev/vdf /dev/vdg special mirror /dev/vdh /dev/vdi cache /dev/vdj spare /dev/vdk
+[exit 0]
+
+$ zpool status -P t
+  pool: t
+ state: ONLINE
+config:
+
+	NAME           STATE     READ WRITE CKSUM
+	t              ONLINE       0     0     0
+	  mirror-0     ONLINE       0     0     0
+	    /dev/vdb1  ONLINE       0     0     0
+	    /dev/vdc1  ONLINE       0     0     0
+	  mirror-1     ONLINE       0     0     0
+	    /dev/vdd1  ONLINE       0     0     0
+	    /dev/vde1  ONLINE       0     0     0
+	special	
+	  mirror-3     ONLINE       0     0     0
+	    /dev/vdh1  ONLINE       0     0     0
+	    /dev/vdi1  ONLINE       0     0     0
+	logs	
+	  mirror-2     ONLINE       0     0     0
+	    /dev/vdf1  ONLINE       0     0     0
+	    /dev/vdg1  ONLINE       0     0     0
+	cache
+	  /dev/vdj1    ONLINE       0     0     0
+	spares
+	  /dev/vdk1    AVAIL   
+
+errors: No known data errors
+[exit 0]
+
+$ zpool list -v -H -p t
+t	905969664	561152	905408512	-	-	0	0	1.00	ONLINE	-
+	mirror-0	301989888	0	301989888	-	-	0	0	-	ONLINE
+	vdb	325058560	-	-	-	-	-	-	-	ONLINE
+	vdc	325058560	-	-	-	-	-	-	-	ONLINE
+	mirror-1	301989888	0	301989888	-	-	0	0	-	ONLINE
+	vdd	325058560	-	-	-	-	-	-	-	ONLINE
+	vde	325058560	-	-	-	-	-	-	-	ONLINE
+special         -      -      -        -         -      -      -      -         -
+	mirror-3	301989888	561152	301428736	-	-	5	0	-	ONLINE
+	vdh	325058560	-	-	-	-	-	-	-	ONLINE
+	vdi	325058560	-	-	-	-	-	-	-	ONLINE
+logs            -      -      -        -         -      -      -      -         -
+	mirror-2	301989888	0	301989888	-	-	0	0	-	ONLINE
+	vdf	325058560	-	-	-	-	-	-	-	ONLINE
+	vdg	325058560	-	-	-	-	-	-	-	ONLINE
+cache           -      -      -        -         -      -      -      -         -
+	vdj	325058560	16384	320319488	-	-	0	0	-	ONLINE
+spare           -      -      -        -         -      -      -      -         -
+	vdk	325058560	-	-	-	-	-	-	-	AVAIL
+[exit 0]
+
+--- special without redundancy
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc special /dev/vdd
+invalid vdev specification
+use '-f' to override the following errors:
+mismatched replication level: both mirror and disk vdevs are present
+[exit 1]
+
+
+=================== LIFECYCLE
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc
+[exit 0]
+
+$ zfs create -o mountpoint=/mnt/t -o compression=lz4 t/data
+[exit 0]
+
+$ zpool add -n t mirror /dev/vdd /dev/vde
+would update 't' to the following configuration:
+
+	t
+	  mirror-0
+	    vdb
+	    vdc
+	  mirror
+	    vdd
+	    vde
+[exit 0]
+
+$ zpool add t mirror /dev/vdd /dev/vde
+[exit 0]
+
+$ zpool add t /dev/vdf
+invalid vdev specification
+use '-f' to override the following errors:
+mismatched replication level: pool uses mirror and new vdev is disk
+[exit 1]
+
+$ zpool attach t vdb /dev/vdf
+[exit 0]
+
+$ zpool wait -t resilver t
+[exit 0]
+
+$ zpool detach t vdf
+[exit 0]
+
+$ zpool offline t vdb
+[exit 0]
+
+$ zpool status -x t
+  pool: t
+ state: DEGRADED
+status: One or more devices has been taken offline by the administrator.
+	Sufficient replicas exist for the pool to continue functioning in a
+	degraded state.
+action: Online the device using 'zpool online' or replace the device with
+	'zpool replace'.
+  scan: resilvered 31.0M in 00:00:00 with 0 errors on Sun Dec 27 13:59:07 2026
+config:
+
+	NAME        STATE     READ WRITE CKSUM
+	t           DEGRADED     0     0     0
+	  mirror-0  DEGRADED     0     0     0
+	    vdb     OFFLINE      0     0     0
+	    vdc     ONLINE       0     0     0
+	  mirror-1  ONLINE       0     0     0
+	    vdd     ONLINE       0     0     0
+	    vde     ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zpool online t vdb
+[exit 0]
+
+$ zpool replace t vdc /dev/vdg
+[exit 0]
+
+$ zpool wait -t resilver t
+[exit 0]
+
+$ zpool wait -t replace t
+[exit 0]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+  scan: resilvered 30.9M in 00:00:00 with 0 errors on Sun Dec 27 13:59:10 2026
+config:
+
+	NAME        STATE     READ WRITE CKSUM
+	t           ONLINE       0     0     0
+	  mirror-0  ONLINE       0     0     0
+	    vdb     ONLINE       0     0     0
+	    vdg     ONLINE       0     0     0
+	  mirror-1  ONLINE       0     0     0
+	    vdd     ONLINE       0     0     0
+	    vde     ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zpool scrub t
+[exit 0]
+
+$ zpool scrub -p t
+[exit 0]
+
+$ zpool scrub t
+[exit 0]
+
+$ zpool wait -t scrub t
+[exit 0]
+
+$ zpool trim t
+[exit 0]
+
+$ zpool initialize t
+[exit 0]
+
+$ zpool wait -t initialize t
+[exit 0]
+
+$ zpool checkpoint t
+[exit 0]
+
+$ zpool get -H -p checkpoint t
+t	checkpoint	172032	-
+[exit 0]
+
+$ zpool checkpoint -d t
+[exit 0]
+
+$ zpool remove -n t mirror-1
+Memory that will be used after removing mirror-1: 1.71K
+[exit 0]
+
+$ zpool remove t mirror-1
+[exit 0]
+
+$ zpool wait -t remove t
+[exit 0]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+  scan: scrub repaired 0B in 00:00:01 with 0 errors on Sun Dec 27 13:59:12 2026
+remove: Removal of vdev 1 copied 376K in 0h0m, completed on Sun Dec 27 13:59:17 2026
+	768 memory used for removed device mappings
+config:
+
+	NAME          STATE     READ WRITE CKSUM
+	t             ONLINE       0     0     0
+	  mirror-0    ONLINE       0     0     0
+	    vdb       ONLINE       0     0     0
+	    vdg       ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zfs snapshot -r t@a
+[exit 0]
+
+$ zfs hold keep t/data@a
+[exit 0]
+
+$ zfs destroy t/data@a
+cannot destroy snapshot t/data@a: dataset is busy
+[exit 1]
+
+$ zfs release keep t/data@a
+[exit 0]
+
+$ zfs bookmark t/data@a t/data#a
+[exit 0]
+
+$ zfs clone t/data@a t/clone
+[exit 0]
+
+$ zfs promote t/clone
+[exit 0]
+
+$ zfs list -H -p -t all -o name,used,avail,refer,mountpoint
+t	32415744	135356416	98304	none
+t@a	0	-	98304	-
+t/clone	31580160	135356416	31580160	none
+t/clone@a	0	-	31580160	-
+t/clone#a	-	-	31580160	-
+t/data	0	135356416	31580160	/mnt/t
+[exit 0]
+
+$ zfs send -n -v -P t/clone@a
+full	t/clone@a	31557872
+size	31557872
+[exit 0]
+
+$ zfs send t/clone@a | zfs receive -u t/recv
+[exit 0]
+
+$ zfs destroy -n -v -p -r t/recv
+destroy	t/recv@a
+destroy	t/recv
+[exit 0]
+
+$ zfs destroy -r t/recv
+[exit 0]
+
+$ zfs rollback t/clone@a
+[exit 0]
+
+$ zfs get -H -p -o property,value,source compression,recordsize,mountpoint,used t/data
+compression	lz4	local
+recordsize	131072	default
+mountpoint	/mnt/t	local
+used	0	-
+[exit 0]
+
+$ echo passw0rd-x | zfs create -o encryption=on -o keyformat=passphrase -o keylocation=prompt t/enc
+[exit 0]
+
+$ zpool upgrade
+This system supports ZFS pool feature flags.
+
+All pools are formatted using feature flags.
+
+Every feature flags pool has all supported and requested features enabled.
+[exit 0]
+
+$ zpool upgrade -v | tail -5
+ 28  Multiple vdev replacements
+
+For more information on a particular version, including supported releases,
+see the ZFS Administration Guide.
+
+[exit 0]
+
+$ zpool get -H -p -o property,value ashift,guid,health,capacity,fragmentation t
+ashift	12
+guid	16015839789166890580
+health	ONLINE
+capacity	10
+fragmentation	21
+[exit 0]
+
+$ zpool export t
+[exit 0]
+
+$ zpool import -d /dev
+   pool: t
+     id: 16015839789166890580
+  state: ONLINE
+ action: The pool can be imported using its name or numeric identifier.
+ config:
+
+	t             ONLINE
+	  mirror-0    ONLINE
+	    vdb       ONLINE
+	    vdg       ONLINE
+	  indirect-1  ONLINE
+[exit 0]
+
+$ zpool import -N -d /dev 16015839789166890580
+[exit 0]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+  scan: scrub repaired 0B in 00:00:01 with 0 errors on Sun Dec 27 13:59:12 2026
+remove: Removal of vdev 1 copied 376K in 0h0m, completed on Sun Dec 27 13:59:17 2026
+	768 memory used for removed device mappings
+config:
+
+	NAME          STATE     READ WRITE CKSUM
+	t             ONLINE       0     0     0
+	  mirror-0    ONLINE       0     0     0
+	    vdb       ONLINE       0     0     0
+	    vdg       ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zpool split t t2
+[exit 0]
+
+$ zpool destroy t
+[exit 0]
+
+$ zpool import -D -d /dev
+   pool: t
+     id: 16015839789166890580
+  state: ONLINE (DESTROYED)
+ action: The pool can be imported using its name or numeric identifier.
+ config:
+
+	t             ONLINE
+	  vdb         ONLINE
+	  indirect-1  ONLINE
+[exit 0]
+
+
+=================== RAIDZ EXPANSION
+$ zpool create -o ashift=12 -O mountpoint=none t raidz1 /dev/vdb /dev/vdc /dev/vdd
+[exit 0]
+
+$ zpool attach t raidz1-0 /dev/vde
+cannot attach /dev/vde to raidz1-0: can only attach to mirrors and top-level disks
+[exit 255]
+
+$ zpool wait -t raidz_expand t
+invalid activity 'raidz_expand'
+usage:
+	wait [-Hp] [-T d|u] [-t <activity>[,...]] <pool> [interval]
+[exit 2]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+config:
+
+	NAME        STATE     READ WRITE CKSUM
+	t           ONLINE       0     0     0
+	  raidz1-0  ONLINE       0     0     0
+	    vdb     ONLINE       0     0     0
+	    vdc     ONLINE       0     0     0
+	    vdd     ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+
+=================== JSON
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc mirror /dev/vdd /dev/vde
+[exit 0]
+
+$ zpool status -j --json-int t
+invalid option 'j'
+usage:
+	status [-c [script1,script2,...]] [-igLpPstvxD]  [-T d|u] [pool] ... 
+	    [interval [count]]
+[exit 2]
+
+$ zpool list -j --json-int -v t
+invalid option 'j'
+usage:
+	list [-gHLpPv] [-o property[,...]] [-T d|u] [pool] ... 
+	    [interval [count]]
+
+the following properties are supported:
+
+	PROPERTY             EDIT   VALUES
+
+	allocated              NO   <size>
+	bcloneratio            NO   <1.00x or higher if cloned>
+	bclonesaved            NO   <size>
+	bcloneused             NO   <size>
+	capacity               NO   <size>
+	checkpoint             NO   <size>
+	dedupratio             NO   <1.00x or higher if deduped>
+	expandsize             NO   <size>
+	fragmentation          NO   <percent>
+	free                   NO   <size>
+	freeing                NO   <size>
+	guid                   NO   <guid>
+	health                 NO   <state>
+	leaked                 NO   <size>
+	load_guid              NO   <load_guid>
+	size                   NO   <size>
+	altroot               YES   <path>
+	ashift                YES   <ashift, 9-16, or 0=default>
+	autoexpand            YES   on | off
+	autoreplace           YES   on | off
+	autotrim              YES   on | off
+	bootfs                YES   <filesystem>
+	cachefile             YES   <file> | none
+	comment               YES   <comment-string>
+	compatibility         YES   <file[,file...]> | off | legacy
+	delegation            YES   on | off
+	failmode              YES   wait | continue | panic
+	listsnapshots         YES   on | off
+	multihost             YES   on | off
+	readonly              YES   on | off
+	version               YES   <version>
+	feature@...           YES   disabled | enabled | active
+
+The feature@ properties must be appended with a feature name.
+See zpool-features(7).
+[exit 2]
+
+$ zfs list -j --json-int
+invalid option 'j'
+usage:
+	list [-Hp] [-r|-d max] [-o property[,...]] [-s property]...
+	    [-S property]... [-t type[,...]] [filesystem|volume|snapshot] ...
+
+The following properties are supported:
+
+	PROPERTY       EDIT  INHERIT   VALUES
+
+	available        NO       NO   <size>
+	clones           NO       NO   <dataset>[,...]
+	compressratio    NO       NO   <1.00x or higher if compressed>
+	createtxg        NO       NO   <uint64>
+	creation         NO       NO   <date>
+	defer_destroy    NO       NO   yes | no
+	encryptionroot   NO       NO   <filesystem | volume>
+	filesystem_count  NO       NO   <count>
+	guid             NO       NO   <uint64>
+	keystatus        NO       NO   none | unavailable | available
+	logicalreferenced  NO       NO   <size>
+	logicalused      NO       NO   <size>
+	mounted          NO       NO   yes | no
+	objsetid         NO       NO   <uint64>
+	origin           NO       NO   <snapshot>
+	receive_resume_token  NO       NO   <string token>
+	redact_snaps     NO       NO   <snapshot>[,...]
+	refcompressratio  NO       NO   <1.00x or higher if compressed>
+	referenced       NO       NO   <size>
+	snapshot_count   NO       NO   <count>
+	snapshots_changed  NO       NO   <date>
+	type             NO       NO   filesystem | volume | snapshot | bookmark
+	used             NO       NO   <size>
+	usedbychildren   NO       NO   <size>
+	usedbydataset    NO       NO   <size>
+	usedbyrefreservation  NO       NO   <size>
+	usedbysnapshots  NO       NO   <size>
+	userrefs         NO       NO   <count>
+	written          NO       NO   <size>
+	aclinherit      YES      YES   discard | noallow | restricted | passthrough | passthrough-x
+	aclmode         YES      YES   discard | groupmask | passthrough | restricted
+	acltype         YES      YES   off | nfsv4 | posix
+	atime           YES      YES   on | off
+	canmount        YES       NO   on | off | noauto
+	casesensitivity  NO      YES   sensitive | insensitive | mixed
+	checksum        YES      YES   on | off | fletcher2 | fletcher4 | sha256 | sha512 | skein | edonr | blake3
+	compression     YES      YES   on | off | lzjb | gzip | gzip-[1-9] | zle | lz4 | zstd | zstd-[1-19] | zstd-fast | zstd-fast-[1-10,20,30,40,50,60,70,80,90,100,500,1000]
+	context         YES       NO   <selinux context>
+	copies          YES      YES   1 | 2 | 3
+	dedup           YES      YES   on | off | verify | sha256[,verify] | sha512[,verify] | skein[,verify] | edonr,verify | blake3[,verify]
+	defcontext      YES       NO   <selinux defcontext>
+	devices         YES      YES   on | off
+	dnodesize       YES      YES   legacy | auto | 1k | 2k | 4k | 8k | 16k
+	encryption       NO      YES   on | off | aes-128-ccm | aes-192-ccm | aes-256-ccm | aes-128-gcm | aes-192-gcm | aes-256-gcm
+	exec            YES      YES   on | off
+	filesystem_limit YES       NO   <count> | none
+	fscontext       YES       NO   <selinux fscontext>
+	keyformat        NO       NO   none | raw | hex | passphrase
+	keylocation     YES       NO   prompt | <file URI> | <https URL> | <http URL>
+	logbias         YES      YES   latency | throughput
+	mlslabel        YES      YES   <sensitivity label>
+	mountpoint      YES      YES   <path> | legacy | none
+	nbmand          YES      YES   on | off
+	normalization    NO      YES   none | formC | formD | formKC | formKD
+	overlay         YES      YES   on | off
+	pbkdf2iters      NO       NO   <iters>
+	primarycache    YES      YES   all | none | metadata
+	quota           YES       NO   <size> | none
+	readonly        YES      YES   on | off
+	recordsize      YES      YES   512 to 1M, power of 2
+	redundant_metadata YES      YES   all | most | some | none
+	refquota        YES       NO   <size> | none
+	refreservation  YES       NO   <size> | none
+	relatime        YES      YES   on | off
+	reservation     YES       NO   <size> | none
+	rootcontext     YES       NO   <selinux rootcontext>
+	secondarycache  YES      YES   all | none | metadata
+	setuid          YES      YES   on | off
+	sharenfs        YES      YES   on | off | NFS share options
+	sharesmb        YES      YES   on | off | SMB share options
+	snapdev         YES      YES   hidden | visible
+	snapdir         YES      YES   hidden | visible
+	snapshot_limit  YES       NO   <count> | none
+	special_small_blocks YES      YES   zero or 512 to 1M, power of 2
+	sync            YES      YES   standard | always | disabled
+	utf8only         NO      YES   on | off
+	version         YES       NO   1 | 2 | 3 | 4 | 5 | current
+	volblocksize     NO      YES   512 to 128k, power of 2
+	volmode         YES      YES   default | full | geom | dev | none
+	volsize         YES       NO   <size>
+	vscan           YES      YES   on | off
+	xattr           YES      YES   on | off | dir | sa
+	zoned           YES      YES   on | off
+	userused@...     NO       NO   <size>
+	groupused@...    NO       NO   <size>
+	projectused@...  NO       NO   <size>
+	userobjused@...  NO       NO   <size>
+	groupobjused@...  NO       NO   <size>
+	projectobjused@...  NO       NO   <size>
+	userquota@...   YES       NO   <size> | none
+	groupquota@...  YES       NO   <size> | none
+	projectquota@... YES       NO   <size> | none
+	userobjquota@... YES       NO   <size> | none
+	groupobjquota@... YES       NO   <size> | none
+	projectobjquota@... YES       NO   <size> | none
+	written@<snap>   NO       NO   <size>
+	written#<bookmark>  NO       NO   <size>
+
+Sizes are specified in bytes with standard units such as K, M, G, etc.
+
+User-defined properties can be specified by using a name containing a colon (:).
+
+The {user|group|project}[obj]{used|quota}@ properties must be appended with
+a user|group|project specifier of one of these forms:
+    POSIX name      (eg: "matt")
+    POSIX id        (eg: "126829")
+    SMB name@domain (eg: "matt@sun")
+    SMB SID         (eg: "S-1-234-567-89")
+[exit 2]
+

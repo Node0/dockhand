@@ -1,0 +1,165 @@
+
+=================== UNPRIVILEGED READS
+$ uname -r
+5.15.0-217-generic
+[exit 0]
+
+mdadm: array /dev/md/u started.
+$ setpriv --reuid=65534 --regid=65534 --clear-groups mdadm --detail /dev/md127
+mdadm: must be super-user to perform this action
+[exit 1]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups mdadm --detail --export /dev/md127
+mdadm: must be super-user to perform this action
+[exit 1]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups udevadm info -q property -n /dev/md127
+DEVPATH=/devices/virtual/block/md127
+DEVNAME=/dev/md127
+DEVTYPE=disk
+DISKSEQ=26
+MAJOR=9
+MINOR=127
+SUBSYSTEM=block
+USEC_INITIALIZED=13809818
+ID_IGNORE_DISKSEQ=1
+MD_LEVEL=raid1
+MD_DEVICES=2
+MD_METADATA=1.2
+MD_UUID=df305cae:d64c5cb7:e6f2bf6b:b5f81e40
+MD_DEVNAME=u
+MD_NAME=gpu-lab:u
+SYSTEMD_WANTS=mdmonitor.service
+DEVLINKS=/dev/disk/by-id/md-uuid-df305cae:d64c5cb7:e6f2bf6b:b5f81e40 /dev/disk/by-id/md-name-gpu-lab:u /dev/md/u
+TAGS=:systemd:
+CURRENT_TAGS=:systemd:
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups sh -c 'cd /sys/block/md127/md; for f in level raid_disks degraded array_state sync_action metadata_version chunk_size layout uuid consistency_policy component_size; do echo $f=$(cat $f 2>&1); done; for d in dev-*; do echo $d $(cat $d/state) slot=$(cat $d/slot); done'
+level=raid1
+raid_disks=2
+degraded=0
+array_state=clean
+sync_action=idle
+metadata_version=1.2
+chunk_size=0
+layout=0
+uuid=df305cae-d64c-5cb7-e6f2-bf6bb5f81e40
+consistency_policy=bitmap
+component_size=326656
+dev-vdb in_sync slot=0
+dev-vdc in_sync slot=1
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups lsblk -J -b -o NAME,TYPE,SIZE,FSTYPE,SERIAL,WWN /dev/md127 /dev/vdb
+{
+   "blockdevices": [
+      {
+         "name": "md127",
+         "type": "raid1",
+         "size": 334495744,
+         "fstype": null,
+         "serial": null,
+         "wwn": null
+      },{
+         "name": "vdb",
+         "type": "disk",
+         "size": 335544320,
+         "fstype": "linux_raid_member",
+         "serial": "LAB-01",
+         "wwn": null,
+         "children": [
+            {
+               "name": "md127",
+               "type": "raid1",
+               "size": 334495744,
+               "fstype": null,
+               "serial": null,
+               "wwn": null
+            }
+         ]
+      }
+   ]
+}
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups blkid -p /dev/vdb
+blkid: error: /dev/vdb: Permission denied
+[exit 2]
+
+$ ls -l /dev/md127 /dev/vdb /dev/zfs
+ls: cannot access '/dev/zfs': No such file or directory
+brw-rw---- 1 root disk   9, 127 Dec 27 13:54 /dev/md127
+brw------- 1 root root 252,  16 Dec 27 13:54 /dev/vdb
+[exit 2]
+
+mdadm: stopped /dev/md/u
+
+=================== NON-POWER-OF-TWO OUTER CHUNK
+$ mdadm --create /dev/md/a --level=5 --raid-devices=4 --chunk=64 --metadata=1.2 --bitmap=internal /dev/vdb /dev/vdc /dev/vdd /dev/vde
+mdadm: array /dev/md/a started.
+[exit 0]
+
+$ mdadm --create /dev/md/b --level=5 --raid-devices=4 --chunk=64 --metadata=1.2 --bitmap=internal /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+mdadm: array /dev/md/b started.
+[exit 0]
+
+$ mdadm --create /dev/md/o --level=0 --raid-devices=2 --chunk=192 --metadata=1.2 /dev/md/a /dev/md/b
+mdadm: array /dev/md/o started.
+[exit 0]
+
+$ mkfs.ext4 -q /dev/md/o
+[exit 0]
+
+$ mkfs.xfs -f -q /dev/md/o
+[exit 0]
+
+$ xfs_info /dev/md/o | grep -E "sunit|bsize"
+data     =                       bsize=4096   blocks=489344, imaxpct=25
+         =                       sunit=48     swidth=96 blks
+naming   =version 2              bsize=4096   ascii-ci=0, ftype=1
+log      =internal log           bsize=4096   blocks=16416, version=2
+         =                       sectsz=512   sunit=48 blks, lazy-count=1
+[exit 0]
+
+mdadm: stopped /dev/md/o
+mdadm: stopped /dev/md/a
+mdadm: stopped /dev/md/b
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdd /dev/vde mirror /dev/vdf /dev/vdg
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups zpool status -P -p t
+  pool: t
+ state: ONLINE
+config:
+
+	NAME           STATE     READ WRITE CKSUM
+	t              ONLINE       0     0     0
+	  mirror-0     ONLINE       0     0     0
+	    /dev/vdd1  ONLINE       0     0     0
+	    /dev/vde1  ONLINE       0     0     0
+	  mirror-1     ONLINE       0     0     0
+	    /dev/vdf1  ONLINE       0     0     0
+	    /dev/vdg1  ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups zfs list -H -p
+t	380928	469381120	98304	none
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups zpool get -H -p -o property,value guid,health t
+guid	4201303211735074430
+health	ONLINE
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups zpool import -d /dev
+cannot discover pools: permission denied
+[exit 1]
+
+$ zfs version
+zfs-2.1.5-1ubuntu6~22.04.7
+zfs-kmod-2.1.5-1ubuntu6~22.04.7
+[exit 0]
+

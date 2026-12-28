@@ -1,0 +1,30 @@
+### storage.cfg
+dir: local
+	path /var/lib/vz
+	content iso,backup
+
+zfspool: tank-guests
+	pool tank/guests
+	content images,rootdir
+	mountpoint /tank/guests
+
+cifs: nas
+	server REDACTED
+	share REDACTED
+	username REDACTED
+
+### mapping/pci.cfg
+nvme-pass
+	map id=144d:a80a,node=NODE,path=0000:01:00.0
+
+### qemu-server/102.conf
+scsi0: tank-guests:vm-102-disk-0,size=64M,serial=REDACTED
+scsi1: /dev/disk/by-id/virtio-SERIAL-14,size=320M
+hostpci0: 0000:01:00,pcie=1
+[SNAPSHOT-1]
+scsi0: tank-guests:vm-102-disk-0
+
+### lxc/101.conf
+rootfs: tank-guests:subvol-101-disk-0,size=64M
+mp0: /tank/guests/data,mp=/data
+

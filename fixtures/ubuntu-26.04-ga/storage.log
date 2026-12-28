@@ -1,0 +1,1478 @@
+
+=================== VERSIONS
+$ uname -r
+7.0.0-56-generic
+[exit 0]
+
+$ mdadm --version
+mdadm - v4.5 - 2025-12-16 - Ubuntu 4.5-5ubuntu1.1
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : 
+unused devices: <none>
+[exit 0]
+
+$ for m in linear raid0 raid1 raid10 raid456 multipath faulty; do modprobe -n -q $m && echo "$m available" || echo "$m MISSING"; done
+linear available
+raid0 available
+raid1 available
+raid10 available
+raid456 available
+multipath MISSING
+faulty MISSING
+[exit 0]
+
+
+=================== RAID1 closed stdin, no --run, no --bitmap
+$ mdadm --create /dev/md/t1 --level=1 --raid-devices=2 --metadata=1.2 /dev/vdb /dev/vdc
+To optimize recovery speed, it is recommended to enable write-intent bitmap, do you want to enable it now? [y/N]? mdadm: array /dev/md/t1 started.
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid1] 
+md127 : active raid1 vdc[1] vdb[0]
+      326656 blocks super 1.2 [2/2] [UU]
+      [=============>.......]  resync = 65.7% (215424/326656) finish=0.0min speed=215424K/sec
+      
+unused devices: <none>
+[exit 0]
+
+
+=================== RAID1 closed stdin, explicit bitmap
+$ mdadm --create /dev/md/t1 --level=1 --raid-devices=2 --metadata=1.2 --bitmap=internal /dev/vdb /dev/vdc
+mdadm: array /dev/md/t1 started.
+[exit 0]
+
+
+=================== RAID1 with --run --bitmap=internal
+$ mdadm --create /dev/md/t1 --run --level=1 --raid-devices=2 --metadata=1.2 --bitmap=internal --homehost=any --name=t1 /dev/vdb /dev/vdc
+mdadm: array /dev/md/t1 started.
+[exit 0]
+
+$ mdadm --detail /dev/md/t1
+/dev/md/t1:
+           Version : 1.2
+     Creation Time : Sun Dec 27 13:33:58 2026
+        Raid Level : raid1
+        Array Size : 326656 (319.00 MiB 334.50 MB)
+     Used Dev Size : 326656 (319.00 MiB 334.50 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+     Intent Bitmap : Internal
+
+       Update Time : Sun Dec 27 13:34:00 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+Consistency Policy : bitmap
+
+              Name : any:t1
+              UUID : 26b751b6:16b26f0f:8eb12e39:ab03db2c
+            Events : 17
+
+    Number   Major   Minor   RaidDevice State
+       0     253       16        0      active sync   /dev/vdb
+       1     253       32        1      active sync   /dev/vdc
+[exit 0]
+
+$ mdadm --detail --export /dev/md/t1
+MD_LEVEL=raid1
+MD_DEVICES=2
+MD_METADATA=1.2
+MD_UUID=26b751b6:16b26f0f:8eb12e39:ab03db2c
+MD_DEVNAME=t1
+MD_RESHAPE_ACTIVE=False
+MD_NAME=any:t1
+MD_DEVICE_dev_vdc_ROLE=1
+MD_DEVICE_dev_vdc_DEV=/dev/vdc
+MD_DEVICE_dev_vdb_ROLE=0
+MD_DEVICE_dev_vdb_DEV=/dev/vdb
+[exit 0]
+
+$ mdadm --examine --export /dev/vdb
+MD_LEVEL=raid1
+MD_DEVICES=2
+MD_NAME=any:t1
+MD_ARRAY_SIZE=334.50MB
+MD_UUID=26b751b6:16b26f0f:8eb12e39:ab03db2c
+MD_UPDATE_TIME=1798378440
+MD_DEV_UUID=466d0907:f57061d1:04fbd57c:037c371d
+MD_EVENTS=17
+[exit 0]
+
+
+=================== RAID1 lifecycle: fail/remove/add/replace/write-mostly/grow to 3
+$ mdadm /dev/md/t1 --fail /dev/vdc
+[exit 0]
+
+$ mdadm --detail --test /dev/md/t1
+/dev/md/t1:
+           Version : 1.2
+     Creation Time : Sun Dec 27 13:33:58 2026
+        Raid Level : raid1
+        Array Size : 326656 (319.00 MiB 334.50 MB)
+     Used Dev Size : 326656 (319.00 MiB 334.50 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+     Intent Bitmap : Internal
+
+       Update Time : Sun Dec 27 13:34:02 2026
+             State : clean, degraded 
+    Active Devices : 1
+   Working Devices : 1
+    Failed Devices : 1
+     Spare Devices : 0
+
+Consistency Policy : bitmap
+
+              Name : any:t1
+              UUID : 26b751b6:16b26f0f:8eb12e39:ab03db2c
+            Events : 19
+
+    Number   Major   Minor   RaidDevice State
+       0     253       16        0      active sync   /dev/vdb
+       -       0        0        1      removed
+
+       1     253       32        -      faulty   /dev/vdc
+[exit 1]
+
+$ mdadm /dev/md/t1 --remove /dev/vdc
+mdadm: hot removed /dev/vdc from /dev/md/t1
+[exit 0]
+
+$ mdadm /dev/md/t1 --re-add /dev/vdc
+mdadm: re-added /dev/vdc
+[exit 0]
+
+$ mdadm /dev/md/t1 --add-spare /dev/vdd
+mdadm: added /dev/vdd
+[exit 0]
+
+$ mdadm /dev/md/t1 --replace /dev/vdb --with /dev/vdd
+mdadm: Marked /dev/vdb (device 0 in /dev/md/t1) for replacement
+mdadm: Marked /dev/vdd in /dev/md/t1 as replacement for device 0
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid1] 
+md127 : active raid1 vdd[2] vdc[1] vdb[0](F)
+      326656 blocks super 1.2 [2/2] [UU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+
+$ mdadm --grow /dev/md/t1 --raid-devices=3 --add /dev/vde
+mdadm: added /dev/vde
+raid_disks for /dev/md/t1 set to 3
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid1] 
+md127 : active raid1 vde[3] vdd[2] vdc[1] vdb[0](F)
+      326656 blocks super 1.2 [3/3] [UUU]
+      bitmap: 0/1 pages [0KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+
+$ mdadm /dev/md/t1 --add --write-mostly /dev/vdf
+mdadm: added /dev/vdf
+[exit 0]
+
+$ n=$(basename $(readlink -f /dev/md/t1)); echo check > /sys/block/$n/md/sync_action; cat /sys/block/$n/md/sync_action /sys/block/$n/md/mismatch_cnt
+check
+0
+[exit 0]
+
+$ mdadm --stop /dev/md/t1
+mdadm: stopped /dev/md/t1
+[exit 0]
+
+
+=================== Existing signature: ext4 on member, no --run
+$ mdadm --create /dev/md/t0 --level=0 --raid-devices=2 --chunk=512 /dev/vdb /dev/vdc
+mdadm: /dev/vdb appears to contain an ext2fs file system
+mdadm: size=327680K  mtime=Thu Jan  1 00:00:00 1970
+Continue creating array [y/N]? mdadm: create aborted.
+[exit 1]
+
+$ mdadm --create /dev/md/t0 --run --level=0 --raid-devices=2 --chunk=512 /dev/vdb /dev/vdc
+mdadm: /dev/vdb appears to contain an ext2fs file system
+mdadm: size=327680K  mtime=Thu Jan  1 00:00:00 1970
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/t0 started.
+[exit 0]
+
+
+=================== RAID0 x3
+$ mdadm --create /dev/md/t0 --level=0 --raid-devices=3 --chunk=512 --metadata=1.2 /dev/vdb /dev/vdc /dev/vdd
+mdadm: array /dev/md/t0 started.
+[exit 0]
+
+$ mdadm --detail --export /dev/md/t0
+MD_LEVEL=raid0
+MD_DEVICES=3
+MD_METADATA=1.2
+MD_UUID=b542a1be:520d3aad:c411f116:57a6b702
+MD_DEVNAME=t0
+MD_RESHAPE_ACTIVE=False
+MD_NAME=gpu-lab:t0
+MD_DEVICE_dev_vdc_ROLE=1
+MD_DEVICE_dev_vdc_DEV=/dev/vdc
+MD_DEVICE_dev_vdd_ROLE=2
+MD_DEVICE_dev_vdd_DEV=/dev/vdd
+MD_DEVICE_dev_vdb_ROLE=0
+MD_DEVICE_dev_vdb_DEV=/dev/vdb
+[exit 0]
+
+$ mdadm --grow /dev/md/t0 --raid-devices=4 --add /dev/vde
+mdadm: level of /dev/md/t0 changed to raid4
+mdadm: added /dev/vde
+mdadm: Need to backup 6144K of critical section..
+[exit 0]
+
+mdadm: failed to write '0' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '3072' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '9216' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '0' to '/sys/block/md127/md//sync_min' (Device or resource busy)
+mdadm: wait 5 seconds to give kernel space to finish job
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] 
+md127 : active raid4 vde[4] vdd[2] vdc[1] vdb[0]
+      1302528 blocks super 1.2 level 4, 512k chunk, algorithm 5 [5/4] [UUUU_]
+      
+unused devices: <none>
+[exit 0]
+
+mdadm: level of md127 changed to raid0
+
+=================== LINEAR
+$ mdadm --create /dev/md/tl --level=linear --raid-devices=2 /dev/vdb /dev/vdc
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/tl started.
+[exit 0]
+
+
+=================== RAID10 n2 on 5
+$ mdadm --create /dev/md/t10 --run --level=10 --layout=n2 --raid-devices=5 --bitmap=internal /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/t10 started.
+[exit 0]
+
+$ mdadm --detail /dev/md/t10 | grep -E 'Level|Layout|Array Size|Chunk'
+        Raid Level : raid10
+        Array Size : 814080 (795.00 MiB 833.62 MB)
+            Layout : near=2
+        Chunk Size : 512K
+[exit 0]
+
+
+=================== RAID10 f2 on 5
+$ mdadm --create /dev/md/t10 --run --level=10 --layout=f2 --raid-devices=5 --bitmap=internal /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/t10 started.
+[exit 0]
+
+$ mdadm --detail /dev/md/t10 | grep -E 'Level|Layout|Array Size|Chunk'
+        Raid Level : raid10
+        Array Size : 814080 (795.00 MiB 833.62 MB)
+            Layout : far=2
+        Chunk Size : 512K
+[exit 0]
+
+
+=================== RAID10 o2 on 5
+$ mdadm --create /dev/md/t10 --run --level=10 --layout=o2 --raid-devices=5 --bitmap=internal /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/t10 started.
+[exit 0]
+
+$ mdadm --detail /dev/md/t10 | grep -E 'Level|Layout|Array Size|Chunk'
+        Raid Level : raid10
+        Array Size : 814080 (795.00 MiB 833.62 MB)
+            Layout : offset=2
+        Chunk Size : 512K
+[exit 0]
+
+
+=================== RAID10 n3 on 5
+$ mdadm --create /dev/md/t10 --run --level=10 --layout=n3 --raid-devices=5 --bitmap=internal /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/t10 started.
+[exit 0]
+
+$ mdadm --detail /dev/md/t10 | grep -E 'Level|Layout|Array Size|Chunk'
+        Raid Level : raid10
+        Array Size : 542720 (530.00 MiB 555.75 MB)
+            Layout : near=3
+        Chunk Size : 512K
+[exit 0]
+
+
+=================== RAID4 / RAID5 ppl / RAID5 journal
+$ mdadm --create /dev/md/t4 --run --level=4 --raid-devices=3 --bitmap=internal /dev/vdb /dev/vdc /dev/vdd
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/t4 started.
+[exit 0]
+
+$ mdadm --create /dev/md/t5 --run --level=5 --raid-devices=3 --consistency-policy=ppl /dev/vdb /dev/vdc /dev/vdd
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/t5 started.
+[exit 0]
+
+$ mdadm --detail /dev/md/t5 | grep -i -E 'consist|layout'
+            Layout : left-symmetric
+Consistency Policy : ppl
+[exit 0]
+
+$ mdadm --create /dev/md/t5 --run --level=5 --raid-devices=3 --write-journal /dev/vde /dev/vdb /dev/vdc /dev/vdd
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/t5 started.
+[exit 0]
+
+$ mdadm --detail /dev/md/t5 | tail -14
+Consistency Policy : journal
+
+    Rebuild Status : 19% complete
+
+              Name : gpu-lab:t5  (local to host gpu-lab)
+              UUID : 788f96e7:39c97c54:b7248233:efa23017
+            Events : 6
+
+    Number   Major   Minor   RaidDevice State
+       1     253       16        0      active sync   /dev/vdb
+       4     253       32        1      spare rebuilding   /dev/vdc
+       3     253       48        2      active sync   /dev/vdd
+
+       0     253       64        -      journal   /dev/vde
+[exit 0]
+
+
+=================== RAID5 grow 3->4, then to RAID6 5, size/name
+$ mdadm --create /dev/md/g --run --level=5 --raid-devices=3 --chunk=64 --bitmap=internal /dev/vdb /dev/vdc /dev/vdd
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/g started.
+[exit 0]
+
+$ mdadm /dev/md/g --add /dev/vde
+mdadm: added /dev/vde
+[exit 0]
+
+$ mdadm --grow /dev/md/g --raid-devices=4
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] [raid10] [linear] 
+md127 : active raid5 vde[4] vdd[3] vdc[1] vdb[0]
+      979968 blocks super 1.2 level 5, 64k chunk, algorithm 2 [4/4] [UUUU]
+      bitmap: 0/1 pages [0KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+
+$ mdadm /dev/md/g --add /dev/vdf
+mdadm: added /dev/vdf
+[exit 0]
+
+$ mdadm --grow /dev/md/g --level=6 --raid-devices=5 --backup-file=/tmp/bk
+mdadm: level of /dev/md/g changed to raid6
+[exit 0]
+
+mdadm: failed to write '0' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '16384' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '32768' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '49152' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '65536' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '81920' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '98304' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '114688' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '131072' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '147456' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '163840' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '180224' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '196608' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '212992' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+mdadm: failed to write '229376' to '/sys/block/md127/md//sync_max' (Device or resource busy)
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] [raid10] [linear] 
+md127 : active raid6 vdf[5] vde[4] vdd[3] vdc[1] vdb[0]
+      979968 blocks super 1.2 level 6, 64k chunk, algorithm 2 [5/5] [UUUUU]
+      bitmap: 0/1 pages [0KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+
+$ mdadm --grow /dev/md/g --bitmap=none
+[exit 0]
+
+$ mdadm --grow /dev/md/g --bitmap=internal
+[exit 0]
+
+
+=================== RAID 50 = 2 x RAID5(3) under RAID0
+$ mdadm --create /dev/md/fifty-l0 --run --level=5 --raid-devices=3 --chunk=64 --bitmap=internal --metadata=1.2 /dev/vdb /dev/vdc /dev/vdd
+mdadm: array /dev/md/fifty-l0 started.
+[exit 0]
+
+$ mdadm --create /dev/md/fifty-l1 --run --level=5 --raid-devices=3 --chunk=64 --bitmap=internal --metadata=1.2 /dev/vde /dev/vdf /dev/vdg
+mdadm: array /dev/md/fifty-l1 started.
+[exit 0]
+
+$ mdadm --create /dev/md/fifty --level=0 --raid-devices=2 --chunk=128 --metadata=1.2 /dev/md/fifty-l0 /dev/md/fifty-l1
+mdadm: array /dev/md/fifty started.
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] [raid10] [linear] 
+md125 : active raid0 md126[1] md127[0]
+      1304576 blocks super 1.2 128k chunks
+      
+md126 : active raid5 vdg[3] vdf[1] vde[0]
+      653312 blocks super 1.2 level 5, 64k chunk, algorithm 2 [3/3] [UUU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+md127 : active raid5 vdd[3] vdc[1] vdb[0]
+      653312 blocks super 1.2 level 5, 64k chunk, algorithm 2 [3/3] [UUU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+
+$ mdadm --detail /dev/md/fifty
+/dev/md/fifty:
+           Version : 1.2
+     Creation Time : Sun Dec 27 13:36:23 2026
+        Raid Level : raid0
+        Array Size : 1304576 (1274.00 MiB 1335.89 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sun Dec 27 13:36:23 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+            Layout : original
+        Chunk Size : 128K
+
+Consistency Policy : none
+
+              Name : gpu-lab:fifty  (local to host gpu-lab)
+              UUID : b133a67f:17669cea:3e4010b2:e20827a5
+            Events : 0
+
+    Number   Major   Minor   RaidDevice State
+       0       9      127        0      active sync   /dev/md/fifty-l0
+       1       9      126        1      active sync   /dev/md/fifty-l1
+[exit 0]
+
+$ mdadm --detail --export /dev/md/fifty
+MD_LEVEL=raid0
+MD_DEVICES=2
+MD_METADATA=1.2
+MD_UUID=b133a67f:17669cea:3e4010b2:e20827a5
+MD_DEVNAME=fifty
+MD_RESHAPE_ACTIVE=False
+MD_NAME=gpu-lab:fifty
+MD_DEVICE_dev_md126_ROLE=1
+MD_DEVICE_dev_md126_DEV=/dev/md/fifty-l1
+MD_DEVICE_dev_md127_ROLE=0
+MD_DEVICE_dev_md127_DEV=/dev/md/fifty-l0
+[exit 0]
+
+$ lsblk -s -o NAME,TYPE,SIZE /dev/md/fifty
+NAME    TYPE   SIZE
+md125   raid0  1.2G
+|-md126 raid5  638M
+| |-vde disk   320M
+| |-vdf disk   320M
+| `-vdg disk   320M
+`-md127 raid5  638M
+  |-vdb disk   320M
+  |-vdc disk   320M
+  `-vdd disk   320M
+[exit 0]
+
+$ ls -l /dev/md/
+total 0
+lrwxrwxrwx 1 root root 8 Dec 27 13:36 fifty -> ../md125
+lrwxrwxrwx 1 root root 8 Dec 27 13:36 fifty-l0 -> ../md127
+lrwxrwxrwx 1 root root 8 Dec 27 13:36 fifty-l1 -> ../md126
+[exit 0]
+
+$ for x in l0 l1; do n=$(basename $(readlink -f /dev/md/fifty-$x)); echo $x $n; ls /sys/block/$n/holders; done; n=$(basename $(readlink -f /dev/md/fifty)); ls /sys/block/$n/slaves; cat /sys/block/$n/queue/optimal_io_size
+l0 md127
+md125
+l1 md126
+md125
+md126  md127
+262144
+[exit 0]
+
+$ mkfs.ext4 -L t50 /dev/md/fifty
+mke2fs 1.47.2 (1-Jan-2025)
+Creating filesystem with 326144 4k blocks and 81600 inodes
+Filesystem UUID: a76ad535-b629-4c5a-8b68-3cfc0d9184d8
+Superblock backups stored on blocks: 
+	32768, 98304, 163840, 229376, 294912
+
+Allocating group tables:  0/10     done                            
+Writing inode tables:  0/10     done                            
+Creating journal (8192 blocks): done
+Writing superblocks and filesystem accounting information:  0/10     done
+
+[exit 0]
+
+$ dumpe2fs -h /dev/md/fifty 2>/dev/null | grep -i raid
+RAID stride:              32
+RAID stripe width:        64
+[exit 0]
+
+
+=================== stop inner first must fail; correct order; reassemble by uuid
+$ mdadm --stop /dev/md/fifty-l0
+mdadm: Cannot get exclusive access to /dev/md/fifty-l0:Perhaps a running process, mounted filesystem or active volume group?
+[exit 1]
+
+$ mdadm --stop /dev/md/fifty
+mdadm: stopped /dev/md/fifty
+[exit 0]
+
+$ mdadm --stop /dev/md/fifty-l0
+mdadm: stopped /dev/md/fifty-l0
+[exit 0]
+
+$ mdadm --stop /dev/md/fifty-l1
+mdadm: stopped /dev/md/fifty-l1
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] [raid10] [linear] 
+unused devices: <none>
+[exit 0]
+
+$ mdadm --assemble /dev/md/fifty --uuid=b133a67f:17669cea:3e4010b2:e20827a5 /dev/md/fifty-l0 /dev/md/fifty-l1
+mdadm: cannot open device /dev/md/fifty-l0: No such file or directory
+mdadm: cannot open device /dev/md/fifty-l1: No such file or directory
+[exit 2]
+
+$ mdadm --assemble /dev/md/fifty-l0 --uuid=fd36f2df:60eba601:622592db:0d3f52b2 /dev/vdb /dev/vdc /dev/vdd
+mdadm: /dev/md/fifty-l0 has been started with 3 drives.
+[exit 0]
+
+$ mdadm --assemble /dev/md/fifty-l1 --uuid=fc902c44:5eb2f60f:330e4b15:c4254202 /dev/vde /dev/vdf /dev/vdg
+mdadm: /dev/md/fifty-l1 has been started with 3 drives.
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] [raid10] [linear] 
+md125 : active raid5 vde[0] vdg[3] vdf[1]
+      653312 blocks super 1.2 level 5, 64k chunk, algorithm 2 [3/3] [UUU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+md126 : active raid0 md125[1] md127[0]
+      1304576 blocks super 1.2 128k chunks
+      
+md127 : active raid5 vdb[0] vdd[3] vdc[1]
+      653312 blocks super 1.2 level 5, 64k chunk, algorithm 2 [3/3] [UUU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+
+$ mdadm --assemble /dev/md/fifty --uuid=b133a67f:17669cea:3e4010b2:e20827a5 /dev/md/fifty-l0 /dev/md/fifty-l1
+mdadm: /dev/md/fifty-l0 is busy - skipping
+mdadm: /dev/md/fifty-l1 is busy - skipping
+[exit 2]
+
+$ mount /dev/md/fifty /mnt
+[exit 0]
+
+
+=================== RAID50 leg loses one, then two members
+$ mdadm /dev/md/fifty-l0 --fail /dev/vdb
+[exit 0]
+
+$ mdadm --detail --test /dev/md/fifty
+/dev/md/fifty:
+           Version : 1.2
+     Creation Time : Sun Dec 27 13:36:23 2026
+        Raid Level : raid0
+        Array Size : 1304576 (1274.00 MiB 1335.89 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sun Dec 27 13:36:23 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+            Layout : original
+        Chunk Size : 128K
+
+Consistency Policy : none
+
+              Name : gpu-lab:fifty  (local to host gpu-lab)
+              UUID : b133a67f:17669cea:3e4010b2:e20827a5
+            Events : 0
+
+    Number   Major   Minor   RaidDevice State
+       0       9      127        0      active sync   /dev/md/fifty-l0
+       1       9      125        1      active sync   /dev/md/fifty-l1
+[exit 0]
+
+$ mdadm --detail --test /dev/md/fifty-l0
+/dev/md/fifty-l0:
+           Version : 1.2
+     Creation Time : Sun Dec 27 13:36:19 2026
+        Raid Level : raid5
+        Array Size : 653312 (638.00 MiB 668.99 MB)
+     Used Dev Size : 326656 (319.00 MiB 334.50 MB)
+      Raid Devices : 3
+     Total Devices : 3
+       Persistence : Superblock is persistent
+
+     Intent Bitmap : Internal
+
+       Update Time : Sun Dec 27 13:36:41 2026
+             State : clean, degraded 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 1
+     Spare Devices : 0
+
+            Layout : left-symmetric
+        Chunk Size : 64K
+
+Consistency Policy : bitmap
+
+              Name : gpu-lab:fifty-l0  (local to host gpu-lab)
+              UUID : fd36f2df:60eba601:622592db:0d3f52b2
+            Events : 23
+
+    Number   Major   Minor   RaidDevice State
+       -       0        0        0      removed
+       1     253       32        1      active sync   /dev/vdc
+       3     253       48        2      active sync   /dev/vdd
+
+       0     253       16        -      faulty   /dev/vdb
+[exit 1]
+
+$ mdadm /dev/md/fifty-l0 --fail /dev/vdc
+mdadm: Cannot remove /dev/vdc from /dev/md/fifty-l0, array will be failed.
+[exit 1]
+
+$ mdadm --detail --test /dev/md/fifty-l0
+/dev/md/fifty-l0:
+           Version : 1.2
+     Creation Time : Sun Dec 27 13:36:19 2026
+        Raid Level : raid5
+        Array Size : 653312 (638.00 MiB 668.99 MB)
+     Used Dev Size : 326656 (319.00 MiB 334.50 MB)
+      Raid Devices : 3
+     Total Devices : 3
+       Persistence : Superblock is persistent
+
+     Intent Bitmap : Internal
+
+       Update Time : Sun Dec 27 13:36:41 2026
+             State : clean, degraded 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 1
+     Spare Devices : 0
+
+            Layout : left-symmetric
+        Chunk Size : 64K
+
+Consistency Policy : bitmap
+
+              Name : gpu-lab:fifty-l0  (local to host gpu-lab)
+              UUID : fd36f2df:60eba601:622592db:0d3f52b2
+            Events : 23
+
+    Number   Major   Minor   RaidDevice State
+       -       0        0        0      removed
+       1     253       32        1      active sync   /dev/vdc
+       3     253       48        2      active sync   /dev/vdd
+
+       0     253       16        -      faulty   /dev/vdb
+[exit 1]
+
+$ mdadm --detail --test /dev/md/fifty
+/dev/md/fifty:
+           Version : 1.2
+     Creation Time : Sun Dec 27 13:36:23 2026
+        Raid Level : raid0
+        Array Size : 1304576 (1274.00 MiB 1335.89 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sun Dec 27 13:36:23 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+            Layout : original
+        Chunk Size : 128K
+
+Consistency Policy : none
+
+              Name : gpu-lab:fifty  (local to host gpu-lab)
+              UUID : b133a67f:17669cea:3e4010b2:e20827a5
+            Events : 0
+
+    Number   Major   Minor   RaidDevice State
+       0       9      127        0      active sync   /dev/md/fifty-l0
+       1       9      125        1      active sync   /dev/md/fifty-l1
+[exit 0]
+
+$ cat /proc/mdstat; dd if=/dev/md/fifty of=/dev/null bs=1M count=50 iflag=direct
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] [raid10] [linear] 
+md125 : active raid5 vde[0] vdg[3] vdf[1]
+      653312 blocks super 1.2 level 5, 64k chunk, algorithm 2 [3/3] [UUU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+md126 : active raid0 md125[1] md127[0]
+      1304576 blocks super 1.2 128k chunks
+      
+md127 : active raid5 vdb[0](F) vdd[3] vdc[1]
+      653312 blocks super 1.2 level 5, 64k chunk, algorithm 2 [3/2] [_UU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+unused devices: <none>
+dd: IO error: Invalid input
+[exit 1]
+
+mdadm: stopped /dev/md/fifty
+mdadm: stopped /dev/md/fifty-l0
+mdadm: stopped /dev/md/fifty-l1
+
+=================== RAID 60 = 2 x RAID6(4) under RAID0
+$ mdadm --create /dev/md/sixty-l0 --run --level=6 --raid-devices=4 --chunk=64 --bitmap=internal /dev/vdb /dev/vdc /dev/vdd /dev/vde
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/sixty-l0 started.
+[exit 0]
+
+$ mdadm --create /dev/md/sixty-l1 --run --level=6 --raid-devices=4 --chunk=64 --bitmap=internal /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/sixty-l1 started.
+[exit 0]
+
+$ mdadm --create /dev/md/sixty --level=0 --raid-devices=2 --chunk=128 /dev/md/sixty-l0 /dev/md/sixty-l1
+mdadm: /dev/md/sixty-l1 appears to be part of a raid array:
+       level=raid0 devices=2 ctime=Sun Dec 27 13:36:23 2026
+Continue creating array [y/N]? mdadm: create aborted.
+[exit 1]
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] [raid10] [linear] 
+md125 : inactive md126[1](S)
+      652288 blocks super 1.2
+       
+md126 : active raid6 vdi[3] vdh[2] vdg[1] vdf[0]
+      653312 blocks super 1.2 level 6, 64k chunk, algorithm 2 [4/4] [UUUU]
+      [======>..............]  resync = 31.4% (103020/326656) finish=0.1min speed=34340K/sec
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+md127 : active raid6 vde[3] vdd[2] vdc[1] vdb[0]
+      653312 blocks super 1.2 level 6, 64k chunk, algorithm 2 [4/4] [UUUU]
+      [=============>.......]  resync = 66.5% (217788/326656) finish=0.0min speed=43557K/sec
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+
+
+=================== mdadm as non-root
+$ setpriv --reuid=65534 --regid=65534 --clear-groups mdadm --detail /dev/md0
+mdadm: must be super-user to perform this action
+[exit 1]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups mdadm --examine /dev/vdb
+mdadm: cannot open /dev/vdb: Permission denied
+[exit 1]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] [raid10] [linear] 
+unused devices: <none>
+[exit 0]
+
+
+=================== ZFS MODULE STATE
+$ ls -d /sys/module/zfs; modinfo -F version zfs
+ls: cannot access '/sys/module/zfs': No such file or directory
+modinfo: ERROR: Module zfs not found.
+[exit 1]
+
+$ zfs version
+The ZFS modules cannot be auto-loaded.
+Try running 'modprobe zfs' as root to manually load them.
+[exit 1]
+
+$ zpool list
+The ZFS modules cannot be auto-loaded.
+Try running 'modprobe zfs' as root to manually load them.
+[exit 1]
+
+$ zpool status
+The ZFS modules cannot be auto-loaded.
+Try running 'modprobe zfs' as root to manually load them.
+[exit 1]
+
+(module package now installed)
+$ modprobe zfs
+[exit 0]
+
+$ cat /sys/module/zfs/version
+2.4.1-1ubuntu5.1
+[exit 0]
+
+$ zfs version
+zfs-2.4.1-1ubuntu5.1
+zfs-kmod-2.4.1-1ubuntu5.1
+[exit 0]
+
+
+=================== DRY RUN
+$ zpool create -n -o ashift=12 -O mountpoint=none t raidz2 /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+would create 't' with the following layout:
+
+	t
+	  raidz2
+	    vdb
+	    vdc
+	    vdd
+	    vde
+	    vdf
+	    vdg
+	    vdh
+	    vdi
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups zpool create -n -o ashift=12 -O mountpoint=none t raidz2 /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+would create 't' with the following layout:
+
+	t
+	  raidz2
+	    vdb
+	    vdc
+	    vdd
+	    vde
+	    vdf
+	    vdg
+	    vdh
+	    vdi
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups zpool list
+no pools available
+[exit 0]
+
+
+=================== LAYOUTS
+$ zpool create -o ashift=12 -O mountpoint=none t /dev/vdb /dev/vdc
+[exit 0]
+
+$ zpool list -v -H -p t
+t	603979776	499712	603480064	-	-	2	0	1.00	ONLINE	-
+	vdb	325058560	184320	301805568	-	-	1	0	-	ONLINE	-
+	vdc	325058560	315392	301674496	-	-	3	0	-	ONLINE	-
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc /dev/vdd
+[exit 0]
+
+$ zpool list -v -H -p t
+t	301989888	438272	301551616	-	-	5	0	1.00	ONLINE	-
+	mirror-0	301989888	438272	301551616	-	-	5	0	-	ONLINE	-
+	vdb	325058560	-	-	-	-	-	-	-	ONLINE	-
+	vdc	325058560	-	-	-	-	-	-	-	ONLINE	-
+	vdd	325058560	-	-	-	-	-	-	-	ONLINE	-
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc mirror /dev/vdd /dev/vde mirror /dev/vdf /dev/vdg mirror /dev/vdh /dev/vdi
+[exit 0]
+
+$ zpool status -P t
+  pool: t
+ state: ONLINE
+config:
+
+	NAME           STATE     READ WRITE CKSUM
+	t              ONLINE       0     0     0
+	  mirror-0     ONLINE       0     0     0
+	    /dev/vdb1  ONLINE       0     0     0
+	    /dev/vdc1  ONLINE       0     0     0
+	  mirror-1     ONLINE       0     0     0
+	    /dev/vdd1  ONLINE       0     0     0
+	    /dev/vde1  ONLINE       0     0     0
+	  mirror-2     ONLINE       0     0     0
+	    /dev/vdf1  ONLINE       0     0     0
+	    /dev/vdg1  ONLINE       0     0     0
+	  mirror-3     ONLINE       0     0     0
+	    /dev/vdh1  ONLINE       0     0     0
+	    /dev/vdi1  ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zpool list -v -H -p -P t
+t	1207959552	499712	1207459840	-	-	0	0	1.00	ONLINE	-
+	mirror-0	301989888	184320	301805568	-	-	1	0	-	ONLINE	-
+	/dev/vdb1	325058560	-	-	-	-	-	-	-	ONLINE	-
+	/dev/vdc1	325058560	-	-	-	-	-	-	-	ONLINE	-
+	mirror-1	301989888	131072	301858816	-	-	1	0	-	ONLINE	-
+	/dev/vdd1	325058560	-	-	-	-	-	-	-	ONLINE	-
+	/dev/vde1	325058560	-	-	-	-	-	-	-	ONLINE	-
+	mirror-2	301989888	0	301989888	-	-	0	0	-	ONLINE	-
+	/dev/vdf1	325058560	-	-	-	-	-	-	-	ONLINE	-
+	/dev/vdg1	325058560	-	-	-	-	-	-	-	ONLINE	-
+	mirror-3	301989888	184320	301805568	-	-	1	0	-	ONLINE	-
+	/dev/vdh1	325058560	-	-	-	-	-	-	-	ONLINE	-
+	/dev/vdi1	325058560	-	-	-	-	-	-	-	ONLINE	-
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t raidz1 /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+[exit 0]
+
+$ zpool list -H -p -o name,size,alloc,free,health t
+t	2415919104	950272	2414968832	ONLINE
+[exit 0]
+
+$ zfs list -H -p -o name,used,avail t
+t	641328	1898854096
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t raidz2 /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+[exit 0]
+
+$ zpool list -H -p -o name,size,alloc,free,health t
+t	2415919104	1499136	2414419968	ONLINE
+[exit 0]
+
+$ zfs list -H -p -o name,used,avail t
+t	838656	1582511104
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t raidz3 /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+[exit 0]
+
+$ zpool list -H -p -o name,size,alloc,free,health t
+t	2415919104	1998848	2413920256	ONLINE
+[exit 0]
+
+$ zfs list -H -p -o name,used,avail t
+t	897024	1242714112
+[exit 0]
+
+--- striped raidz1 (RAID50 analog) / raidz2 (RAID60 analog)
+$ zpool create -o ashift=12 -O mountpoint=none t raidz1 /dev/vdb /dev/vdc /dev/vdd raidz1 /dev/vde /dev/vdf /dev/vdg
+[exit 0]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+config:
+
+	NAME        STATE     READ WRITE CKSUM
+	t           ONLINE       0     0     0
+	  raidz1-0  ONLINE       0     0     0
+	    vdb     ONLINE       0     0     0
+	    vdc     ONLINE       0     0     0
+	    vdd     ONLINE       0     0     0
+	  raidz1-1  ONLINE       0     0     0
+	    vde     ONLINE       0     0     0
+	    vdf     ONLINE       0     0     0
+	    vdg     ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t raidz2 /dev/vdb /dev/vdc /dev/vdd /dev/vde raidz2 /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+[exit 0]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+config:
+
+	NAME        STATE     READ WRITE CKSUM
+	t           ONLINE       0     0     0
+	  raidz2-0  ONLINE       0     0     0
+	    vdb     ONLINE       0     0     0
+	    vdc     ONLINE       0     0     0
+	    vdd     ONLINE       0     0     0
+	    vde     ONLINE       0     0     0
+	  raidz2-1  ONLINE       0     0     0
+	    vdf     ONLINE       0     0     0
+	    vdg     ONLINE       0     0     0
+	    vdh     ONLINE       0     0     0
+	    vdi     ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+--- draid
+$ zpool create -o ashift=12 -O mountpoint=none t draid2:4d:8c:1s /dev/vdb /dev/vdc /dev/vdd /dev/vde /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+[exit 0]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+config:
+
+	NAME                 STATE     READ WRITE CKSUM
+	t                    ONLINE       0     0     0
+	  draid2:4d:8c:1s-0  ONLINE       0     0     0
+	    vdb              ONLINE       0     0     0
+	    vdc              ONLINE       0     0     0
+	    vdd              ONLINE       0     0     0
+	    vde              ONLINE       0     0     0
+	    vdf              ONLINE       0     0     0
+	    vdg              ONLINE       0     0     0
+	    vdh              ONLINE       0     0     0
+	    vdi              ONLINE       0     0     0
+	spares
+	  draid2-0-0         AVAIL   
+
+errors: No known data errors
+[exit 0]
+
+--- mismatched replication refused without -f
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc raidz1 /dev/vdd /dev/vde /dev/vdf
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t raidz1 /dev/vdb /dev/vdc /dev/vdd raidz1 /dev/vde /dev/vdf /dev/vdg /dev/vdh
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc raidz2 /dev/vdd /dev/vde /dev/vdf /dev/vdg
+invalid vdev specification
+use '-f' to override the following errors:
+mismatched replication level: raidz and mirror vdevs with different redundancy, 2 vs. 1 (2-way) are present
+[exit 1]
+
+--- in-use/foreign signature refused without -f
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc
+invalid vdev specification
+use '-f' to override the following errors:
+/dev/vdb contains a filesystem of type 'ext4'
+[exit 1]
+
+--- support classes
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc mirror /dev/vdd /dev/vde log mirror /dev/vdf /dev/vdg special mirror /dev/vdh /dev/vdi cache /dev/vdj spare /dev/vdk
+[exit 0]
+
+$ zpool status -P t
+  pool: t
+ state: ONLINE
+config:
+
+	NAME           STATE     READ WRITE CKSUM
+	t              ONLINE       0     0     0
+	  mirror-0     ONLINE       0     0     0
+	    /dev/vdb1  ONLINE       0     0     0
+	    /dev/vdc1  ONLINE       0     0     0
+	  mirror-1     ONLINE       0     0     0
+	    /dev/vdd1  ONLINE       0     0     0
+	    /dev/vde1  ONLINE       0     0     0
+	special	
+	  mirror-3     ONLINE       0     0     0
+	    /dev/vdh1  ONLINE       0     0     0
+	    /dev/vdi1  ONLINE       0     0     0
+	logs	
+	  mirror-2     ONLINE       0     0     0
+	    /dev/vdf1  ONLINE       0     0     0
+	    /dev/vdg1  ONLINE       0     0     0
+	cache
+	  /dev/vdj1    ONLINE       0     0     0
+	spares
+	  /dev/vdk1    AVAIL   
+
+errors: No known data errors
+[exit 0]
+
+$ zpool list -v -H -p t
+t	905969664	561152	905408512	-	-	0	0	1.00	ONLINE	-
+	mirror-0	301989888	0	301989888	-	-	0	0	-	ONLINE	-
+	vdb	325058560	-	-	-	-	-	-	-	ONLINE	-
+	vdc	325058560	-	-	-	-	-	-	-	ONLINE	-
+	mirror-1	301989888	0	301989888	-	-	0	0	-	ONLINE	-
+	vdd	325058560	-	-	-	-	-	-	-	ONLINE	-
+	vde	325058560	-	-	-	-	-	-	-	ONLINE	-
+special             -       -          -        -         -      -      -      -         -        -
+	mirror-3	301989888	561152	301428736	-	-	5	0	-	ONLINE	-
+	vdh	325058560	-	-	-	-	-	-	-	ONLINE	-
+	vdi	325058560	-	-	-	-	-	-	-	ONLINE	-
+logs                -       -          -        -         -      -      -      -         -        -
+	mirror-2	301989888	0	301989888	-	-	0	0	-	ONLINE	-
+	vdf	325058560	-	-	-	-	-	-	-	ONLINE	-
+	vdg	325058560	-	-	-	-	-	-	-	ONLINE	-
+cache               -       -          -        -         -      -      -      -         -        -
+	vdj	325058560	8192	320327680	-	-	0	0	-	ONLINE	-
+spare               -       -          -        -         -      -      -      -         -        -
+	vdk	325058560	-	-	-	-	-	-	-	AVAIL	-
+[exit 0]
+
+--- special without redundancy
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc special /dev/vdd
+invalid vdev specification
+use '-f' to override the following errors:
+mismatched replication level: both mirror and disk vdevs are present
+[exit 1]
+
+
+=================== LIFECYCLE
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc
+[exit 0]
+
+$ zfs create -o mountpoint=/mnt/t -o compression=lz4 t/data
+[exit 0]
+
+$ zpool add -n t mirror /dev/vdd /dev/vde
+would update 't' to the following configuration:
+
+	t
+	  mirror-0
+	    vdb
+	    vdc
+	  mirror
+	    vdd
+	    vde
+[exit 0]
+
+$ zpool add t mirror /dev/vdd /dev/vde
+[exit 0]
+
+$ zpool add t /dev/vdf
+invalid vdev specification
+use '-f' to override the following errors:
+mismatched replication level: pool uses mirror and new vdev is disk
+[exit 1]
+
+$ zpool attach t vdb /dev/vdf
+[exit 0]
+
+$ zpool wait -t resilver t
+[exit 0]
+
+$ zpool detach t vdf
+[exit 0]
+
+$ zpool offline t vdb
+[exit 0]
+
+$ zpool status -x t
+  pool: t
+ state: DEGRADED
+status: One or more devices has been taken offline by the administrator.
+	Sufficient replicas exist for the pool to continue functioning in a
+	degraded state.
+action: Online the device using 'zpool online' or replace the device with
+	'zpool replace'.
+  scan: resilvered 31.0M in 00:00:00 with 0 errors on Sun Dec 27 13:41:43 2026
+config:
+
+	NAME        STATE     READ WRITE CKSUM
+	t           DEGRADED     0     0     0
+	  mirror-0  DEGRADED     0     0     0
+	    vdb     OFFLINE      0     0     0
+	    vdc     ONLINE       0     0     0
+	  mirror-1  ONLINE       0     0     0
+	    vdd     ONLINE       0     0     0
+	    vde     ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zpool online t vdb
+[exit 0]
+
+$ zpool replace t vdc /dev/vdg
+[exit 0]
+
+$ zpool wait -t resilver t
+[exit 0]
+
+$ zpool wait -t replace t
+[exit 0]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+  scan: resilvered 30.9M in 00:00:00 with 0 errors on Sun Dec 27 13:41:49 2026
+config:
+
+	NAME        STATE     READ WRITE CKSUM
+	t           ONLINE       0     0     0
+	  mirror-0  ONLINE       0     0     0
+	    vdb     ONLINE       0     0     0
+	    vdg     ONLINE       0     0     0
+	  mirror-1  ONLINE       0     0     0
+	    vdd     ONLINE       0     0     0
+	    vde     ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zpool scrub t
+[exit 0]
+
+$ zpool scrub -p t
+[exit 0]
+
+$ zpool scrub t
+[exit 0]
+
+$ zpool wait -t scrub t
+[exit 0]
+
+$ zpool trim t
+[exit 0]
+
+$ zpool initialize t
+[exit 0]
+
+$ zpool wait -t initialize t
+[exit 0]
+
+$ zpool checkpoint t
+[exit 0]
+
+$ zpool get -H -p checkpoint t
+t	checkpoint	233472	-
+[exit 0]
+
+$ zpool checkpoint -d t
+[exit 0]
+
+$ zpool remove -n t mirror-1
+Memory that will be used after removing mirror-1: 1.64K
+[exit 0]
+
+$ zpool remove t mirror-1
+[exit 0]
+
+$ zpool wait -t remove t
+[exit 0]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+  scan: scrub repaired 0B in 00:00:01 with 0 errors on Sun Dec 27 13:41:52 2026
+remove: Removal of vdev 1 copied 300K in 0h0m, completed on Sun Dec 27 13:41:58 2026
+	648 memory used for removed device mappings
+config:
+
+	NAME          STATE     READ WRITE CKSUM
+	t             ONLINE       0     0     0
+	  mirror-0    ONLINE       0     0     0
+	    vdb       ONLINE       0     0     0
+	    vdg       ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zfs snapshot -r t@a
+[exit 0]
+
+$ zfs hold keep t/data@a
+[exit 0]
+
+$ zfs destroy t/data@a
+cannot destroy snapshot t/data@a: it's being held. Run 'zfs holds -r t/data@a' to see holders.
+[exit 1]
+
+$ zfs release keep t/data@a
+[exit 0]
+
+$ zfs bookmark t/data@a t/data#a
+[exit 0]
+
+$ zfs clone t/data@a t/clone
+[exit 0]
+
+$ zfs promote t/clone
+[exit 0]
+
+$ zfs list -H -p -t all -o name,used,avail,refer,mountpoint
+t	32428032	135344128	98304	none
+t@a	0	-	98304	-
+t/clone	31580160	135344128	31580160	none
+t/clone@a	0	-	31580160	-
+t/clone#a	-	-	31580160	-
+t/data	0	135344128	31580160	/mnt/t
+[exit 0]
+
+$ zfs send -n -v -P t/clone@a
+full	t/clone@a	31557872
+size	31557872
+[exit 0]
+
+$ zfs send t/clone@a | zfs receive -u t/recv
+[exit 0]
+
+$ zfs destroy -n -v -p -r t/recv
+destroy	t/recv@a
+destroy	t/recv
+[exit 0]
+
+$ zfs destroy -r t/recv
+[exit 0]
+
+$ zfs rollback t/clone@a
+[exit 0]
+
+$ zfs get -H -p -o property,value,source compression,recordsize,mountpoint,used t/data
+compression	lz4	local
+recordsize	131072	default
+mountpoint	/mnt/t	local
+used	0	-
+[exit 0]
+
+$ echo passw0rd-x | zfs create -o encryption=on -o keyformat=passphrase -o keylocation=prompt t/enc
+[exit 0]
+
+$ zpool upgrade
+This system supports ZFS pool feature flags.
+
+All pools are formatted using feature flags.
+
+Every feature flags pool has all supported and requested features enabled.
+[exit 0]
+
+$ zpool upgrade -v | tail -5
+ 28  Multiple vdev replacements
+
+For more information on a particular version, including supported releases,
+see the ZFS Administration Guide.
+
+[exit 0]
+
+$ zpool get -H -p -o property,value ashift,guid,health,capacity,fragmentation t
+ashift	12
+guid	10424842234189001852
+health	ONLINE
+capacity	10
+fragmentation	20
+[exit 0]
+
+$ zpool export t
+[exit 0]
+
+$ zpool import -d /dev
+  pool: t
+    id: 10424842234189001852
+ state: ONLINE
+action: The pool can be imported using its name or numeric identifier.
+config:
+
+	t             ONLINE
+	  mirror-0    ONLINE
+	    vdb       ONLINE
+	    vdg       ONLINE
+	  indirect-1  ONLINE
+[exit 0]
+
+$ zpool import -N -d /dev 10424842234189001852
+[exit 0]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+  scan: scrub repaired 0B in 00:00:01 with 0 errors on Sun Dec 27 13:41:52 2026
+remove: Removal of vdev 1 copied 300K in 0h0m, completed on Sun Dec 27 13:41:58 2026
+	648 memory used for removed device mappings
+config:
+
+	NAME          STATE     READ WRITE CKSUM
+	t             ONLINE       0     0     0
+	  mirror-0    ONLINE       0     0     0
+	    vdb       ONLINE       0     0     0
+	    vdg       ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zpool split t t2
+[exit 0]
+
+$ zpool destroy t
+[exit 0]
+
+$ zpool import -D -d /dev
+  pool: t
+    id: 10424842234189001852
+ state: ONLINE (DESTROYED)
+action: The pool can be imported using its name or numeric identifier.
+config:
+
+	t             ONLINE
+	  vdb         ONLINE
+	  indirect-1  ONLINE
+[exit 0]
+
+
+=================== RAIDZ EXPANSION
+$ zpool create -o ashift=12 -O mountpoint=none t raidz1 /dev/vdb /dev/vdc /dev/vdd
+[exit 0]
+
+$ zpool attach t raidz1-0 /dev/vde
+[exit 0]
+
+$ zpool wait -t raidz_expand t
+[exit 0]
+
+$ zpool status t
+  pool: t
+ state: ONLINE
+  scan: scrub repaired 0B in 00:00:01 with 0 errors on Sun Dec 27 13:42:32 2026
+expand: expanded raidz1-0 copied 1.34M in 00:00:02, on Sun Dec 27 13:42:31 2026
+config:
+
+	NAME        STATE     READ WRITE CKSUM
+	t           ONLINE       0     0     0
+	  raidz1-0  ONLINE       0     0     0
+	    vdb     ONLINE       0     0     0
+	    vdc     ONLINE       0     0     0
+	    vdd     ONLINE       0     0     0
+	    vde     ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+
+=================== JSON
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc mirror /dev/vdd /dev/vde
+[exit 0]
+
+$ zpool status -j --json-int t
+{"output_version":{"command":"zpool status","vers_major":0,"vers_minor":1},"pools":{"t":{"name":"t","state":"ONLINE","pool_guid":13247265441066763893,"txg":4,"spa_version":5000,"zpl_version":5,"vdevs":{"t":{"name":"t","vdev_type":"root","guid":13247265441066763893,"class":"normal","state":"ONLINE","alloc_space":487424,"total_space":603979776,"def_space":603979776,"read_errors":0,"write_errors":0,"checksum_errors":0,"vdevs":{"mirror-0":{"name":"mirror-0","vdev_type":"mirror","guid":9026782150143473323,"class":"normal","state":"ONLINE","alloc_space":180224,"total_space":301989888,"def_space":301989888,"rep_dev_size":301989888,"read_errors":0,"write_errors":0,"checksum_errors":0,"vdevs":{"vdb":{"name":"vdb","vdev_type":"disk","guid":5095188836898951675,"path":"/dev/vdb1","class":"normal","state":"ONLINE","rep_dev_size":325058560,"phys_space":325058560,"read_errors":0,"write_errors":0,"checksum_errors":0,"slow_ios":0},"vdc":{"name":"vdc","vdev_type":"disk","guid":12213691359220014427,"path":"/dev/vdc1","class":"normal","state":"ONLINE","rep_dev_size":325058560,"phys_space":325058560,"read_errors":0,"write_errors":0,"checksum_errors":0,"slow_ios":0}}},"mirror-1":{"name":"mirror-1","vdev_type":"mirror","guid":589033086760390243,"class":"normal","state":"ONLINE","alloc_space":307200,"total_space":301989888,"def_space":301989888,"rep_dev_size":301989888,"read_errors":0,"write_errors":0,"checksum_errors":0,"vdevs":{"vdd":{"name":"vdd","vdev_type":"disk","guid":14771948958643324860,"path":"/dev/vdd1","class":"normal","state":"ONLINE","rep_dev_size":325058560,"phys_space":325058560,"read_errors":0,"write_errors":0,"checksum_errors":0,"slow_ios":0},"vde":{"name":"vde","vdev_type":"disk","guid":7761152296281374802,"path":"/dev/vde1","class":"normal","state":"ONLINE","rep_dev_size":325058560,"phys_space":325058560,"read_errors":0,"write_errors":0,"checksum_errors":0,"slow_ios":0}}}}}},"error_count":0}}}
+[exit 0]
+
+$ zpool list -j --json-int -v t
+{"output_version":{"command":"zpool list","vers_major":0,"vers_minor":1},"pools":{"t":{"name":"t","type":"POOL","state":"ONLINE","pool_guid":13247265441066763893,"txg":4,"spa_version":5000,"zpl_version":5,"properties":{"size":{"value":603979776,"source":{"type":"NONE","data":"-"}},"allocated":{"value":487424,"source":{"type":"NONE","data":"-"}},"free":{"value":603492352,"source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":2,"source":{"type":"NONE","data":"-"}},"capacity":{"value":0,"source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"1.00","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"DEFAULT","data":"-"}}},"vdevs":{"mirror-0":{"name":"mirror-0","vdev_type":"mirror","guid":9026782150143473323,"class":"normal","state":"ONLINE","properties":{"size":{"value":301989888,"source":{"type":"NONE","data":"-"}},"allocated":{"value":180224,"source":{"type":"NONE","data":"-"}},"free":{"value":301809664,"source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":1,"source":{"type":"NONE","data":"-"}},"capacity":{"value":0,"source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"-","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"NONE","data":"-"}}},"vdevs":{"vdb":{"name":"vdb","vdev_type":"disk","guid":5095188836898951675,"path":"/dev/vdb1","class":"normal","state":"ONLINE","properties":{"size":{"value":325058560,"source":{"type":"NONE","data":"-"}},"allocated":{"value":"-","source":{"type":"NONE","data":"-"}},"free":{"value":"-","source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":"-","source":{"type":"NONE","data":"-"}},"capacity":{"value":"-","source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"-","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"NONE","data":"-"}}}},"vdc":{"name":"vdc","vdev_type":"disk","guid":12213691359220014427,"path":"/dev/vdc1","class":"normal","state":"ONLINE","properties":{"size":{"value":325058560,"source":{"type":"NONE","data":"-"}},"allocated":{"value":"-","source":{"type":"NONE","data":"-"}},"free":{"value":"-","source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":"-","source":{"type":"NONE","data":"-"}},"capacity":{"value":"-","source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"-","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"NONE","data":"-"}}}}}},"mirror-1":{"name":"mirror-1","vdev_type":"mirror","guid":589033086760390243,"class":"normal","state":"ONLINE","properties":{"size":{"value":301989888,"source":{"type":"NONE","data":"-"}},"allocated":{"value":307200,"source":{"type":"NONE","data":"-"}},"free":{"value":301682688,"source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":3,"source":{"type":"NONE","data":"-"}},"capacity":{"value":0,"source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"-","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"NONE","data":"-"}}},"vdevs":{"vdd":{"name":"vdd","vdev_type":"disk","guid":14771948958643324860,"path":"/dev/vdd1","class":"normal","state":"ONLINE","properties":{"size":{"value":325058560,"source":{"type":"NONE","data":"-"}},"allocated":{"value":"-","source":{"type":"NONE","data":"-"}},"free":{"value":"-","source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":"-","source":{"type":"NONE","data":"-"}},"capacity":{"value":"-","source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"-","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"NONE","data":"-"}}}},"vde":{"name":"vde","vdev_type":"disk","guid":7761152296281374802,"path":"/dev/vde1","class":"normal","state":"ONLINE","properties":{"size":{"value":325058560,"source":{"type":"NONE","data":"-"}},"allocated":{"value":"-","source":{"type":"NONE","data":"-"}},"free":{"value":"-","source":{"type":"NONE","data":"-"}},"checkpoint":{"value":"-","source":{"type":"NONE","data":"-"}},"expandsize":{"value":"-","source":{"type":"NONE","data":"-"}},"fragmentation":{"value":"-","source":{"type":"NONE","data":"-"}},"capacity":{"value":"-","source":{"type":"NONE","data":"-"}},"dedupratio":{"value":"-","source":{"type":"NONE","data":"-"}},"health":{"value":"ONLINE","source":{"type":"NONE","data":"-"}},"altroot":{"value":"-","source":{"type":"NONE","data":"-"}}}}}}}}}}
+[exit 0]
+
+$ zfs list -j --json-int
+{"output_version":{"command":"zfs list","vers_major":0,"vers_minor":1},"datasets":{"t":{"name":"t","type":"FILESYSTEM","pool":"t","createtxg":1,"properties":{"used":{"value":405504,"source":{"type":"NONE","data":"-"}},"available":{"value":469356544,"source":{"type":"NONE","data":"-"}},"referenced":{"value":98304,"source":{"type":"NONE","data":"-"}},"mountpoint":{"value":"none","source":{"type":"LOCAL","data":"-"}}}}}}
+[exit 0]
+

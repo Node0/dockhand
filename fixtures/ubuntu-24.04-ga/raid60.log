@@ -1,0 +1,141 @@
+
+=================== RAID 60 and RAID 1+0 on clean disks
+$ uname -r
+6.8.0-163-generic
+[exit 0]
+
+$ mdadm --version
+mdadm - v4.3 - 2024-02-15 - Ubuntu 4.3-1ubuntu2.1
+[exit 0]
+
+$ mdadm --create /dev/md/sixty-l0 --level=6 --raid-devices=4 --chunk=64 --metadata=1.2 --bitmap=internal /dev/vdb /dev/vdc /dev/vdd /dev/vde
+mdadm: array /dev/md/sixty-l0 started.
+[exit 0]
+
+$ mdadm --create /dev/md/sixty-l1 --level=6 --raid-devices=4 --chunk=64 --metadata=1.2 --bitmap=internal /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+mdadm: array /dev/md/sixty-l1 started.
+[exit 0]
+
+$ mdadm --create /dev/md/sixty --level=0 --raid-devices=2 --chunk=128 --metadata=1.2 /dev/md/sixty-l0 /dev/md/sixty-l1
+mdadm: array /dev/md/sixty started.
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid6] [raid5] [raid4] [raid0] 
+md125 : active raid0 md126[1] md127[0]
+      1304576 blocks super 1.2 128k chunks
+      
+md126 : active raid6 vdi[3] vdh[2] vdg[1] vdf[0]
+      653312 blocks super 1.2 level 6, 64k chunk, algorithm 2 [4/4] [UUUU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+md127 : active raid6 vde[3] vdd[2] vdc[1] vdb[0]
+      653312 blocks super 1.2 level 6, 64k chunk, algorithm 2 [4/4] [UUUU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+
+$ mdadm --detail --export /dev/md/sixty
+MD_LEVEL=raid0
+MD_DEVICES=2
+MD_METADATA=1.2
+MD_UUID=60bb08b6:06b13801:06021049:3d34549b
+MD_DEVNAME=sixty
+MD_NAME=gpu-lab:sixty
+MD_DEVICE_dev_md126_ROLE=1
+MD_DEVICE_dev_md126_DEV=/dev/md/sixty-l1
+MD_DEVICE_dev_md127_ROLE=0
+MD_DEVICE_dev_md127_DEV=/dev/md/sixty-l0
+[exit 0]
+
+$ mkfs.ext4 -q /dev/md/sixty
+[exit 0]
+
+$ mount /dev/md/sixty /mnt
+[exit 0]
+
+$ sha256sum /mnt/f | cut -c1-16
+1d8b3b81fddb2377
+[exit 0]
+
+
+=================== two failures in EACH leg (best case, 4 disks)
+$ mdadm /dev/md/sixty-l0 --fail /dev/vdb
+mdadm: set /dev/vdb faulty in /dev/md/sixty-l0
+[exit 0]
+
+$ mdadm /dev/md/sixty-l0 --fail /dev/vdc
+mdadm: set /dev/vdc faulty in /dev/md/sixty-l0
+[exit 0]
+
+$ mdadm /dev/md/sixty-l1 --fail /dev/vdf
+mdadm: set /dev/vdf faulty in /dev/md/sixty-l1
+[exit 0]
+
+$ mdadm /dev/md/sixty-l1 --fail /dev/vdg
+mdadm: set /dev/vdg faulty in /dev/md/sixty-l1
+[exit 0]
+
+$ echo 3 > /proc/sys/vm/drop_caches; sha256sum /mnt/f | cut -c1-16
+1d8b3b81fddb2377
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid6] [raid5] [raid4] [raid0] 
+md125 : active raid0 md126[1] md127[0]
+      1304576 blocks super 1.2 128k chunks
+      
+md126 : active raid6 vdi[3] vdh[2] vdg[1](F) vdf[0](F)
+      653312 blocks super 1.2 level 6, 64k chunk, algorithm 2 [4/2] [__UU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+md127 : active raid6 vde[3] vdd[2] vdc[1](F) vdb[0](F)
+      653312 blocks super 1.2 level 6, 64k chunk, algorithm 2 [4/2] [__UU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+
+$ mdadm --stop /dev/md/sixty
+mdadm: stopped /dev/md/sixty
+[exit 0]
+
+$ mdadm --stop /dev/md/sixty-l0
+mdadm: stopped /dev/md/sixty-l0
+[exit 0]
+
+$ mdadm --stop /dev/md/sixty-l1
+mdadm: stopped /dev/md/sixty-l1
+[exit 0]
+
+
+=================== RAID 1+0 nested
+$ mdadm --create /dev/md/ten-l0 --level=1 --raid-devices=2 --metadata=1.2 --bitmap=internal /dev/vdj /dev/vdk
+mdadm: array /dev/md/ten-l0 started.
+[exit 0]
+
+$ mdadm --create /dev/md/ten-l1 --level=1 --raid-devices=2 --metadata=1.2 --bitmap=internal /dev/vdl /dev/vdm
+mdadm: array /dev/md/ten-l1 started.
+[exit 0]
+
+$ mdadm --create /dev/md/ten --level=0 --raid-devices=2 --chunk=512 --metadata=1.2 /dev/md/ten-l0 /dev/md/ten-l1
+mdadm: array /dev/md/ten started.
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid6] [raid5] [raid4] [raid0] [raid1] 
+md125 : active raid0 md126[1] md127[0]
+      649216 blocks super 1.2 512k chunks
+      
+md126 : active raid1 vdm[1] vdl[0]
+      326656 blocks super 1.2 [2/2] [UU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+md127 : active raid1 vdk[1] vdj[0]
+      326656 blocks super 1.2 [2/2] [UU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+

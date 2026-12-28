@@ -1,0 +1,156 @@
+=================== PROXMOX COMMANDS RE-ENACTED
+$ uname -r
+7.0.0-56-generic
+[exit 0]
+
+$ zfs version
+zfs-2.4.1-1ubuntu5.1
+zfs-kmod-2.4.1-1ubuntu5.1
+[exit 0]
+
+$ zpool create -o ashift=12 -o compatibility=openzfs-2.1-linux -O mountpoint=none -O compression=lz4 tank mirror /dev/disk/by-id/virtio-LAB-01 /dev/disk/by-id/virtio-LAB-02
+[exit 0]
+
+--- container volume directly under a mountpoint=none root (S: zfs_create_subvol)
+$ zfs create -o acltype=posixacl -o xattr=sa -o refquota=65536k tank/subvol-100-disk-0
+[exit 0]
+
+$ zfs get -H -o property,value,source mountpoint,mounted tank/subvol-100-disk-0
+mountpoint	none	inherited from tank
+mounted	no	-
+[exit 0]
+
+$ zfs mount tank/subvol-100-disk-0
+cannot mount 'tank/subvol-100-disk-0': no mountpoint set
+[exit 1]
+
+--- same volume under a child dataset with a real mountpoint
+$ zfs create -o mountpoint=/tank/guests tank/guests
+[exit 0]
+
+$ zfs create -o acltype=posixacl -o xattr=sa -o refquota=65536k tank/guests/subvol-101-disk-0
+[exit 0]
+
+$ zfs get -H -o property,value,source mountpoint,mounted tank/guests/subvol-101-disk-0
+mountpoint	/tank/guests/subvol-101-disk-0	inherited from tank/guests
+mounted	yes	-
+[exit 0]
+
+--- VM disk is a zvol and works under either
+$ zfs create -s -V 64M tank/vm-102-disk-0
+[exit 0]
+
+$ ls -l /dev/zvol/tank/vm-102-disk-0
+lrwxrwxrwx 1 root root 9 Dec 27 23:37 /dev/zvol/tank/vm-102-disk-0 -> ../../zd0
+[exit 0]
+
+--- export while a zvol is open
+$ zpool export tank   (zvol held open by pid 258)
+still running after 40 s, state: D (disk sleep)
+[<0>] taskq_wait+0xad/0x120 [spl]
+[<0>] spa_export_common+0xfd/0x690 [zfs]
+[<0>] spa_export+0x1b/0x30 [zfs]
+[<0>] zfs_ioc_pool_export+0x36/0x50 [zfs]
+[<0>] zfsdev_ioctl_common+0x8e3/0x9d0 [zfs]
+[<0>] zfsdev_ioctl+0x54/0xe0 [zfs]
+[<0>] __x64_sys_ioctl+0xa3/0x100
+[<0>] x64_sys_call+0x103b/0x2390
+SIGTERM did not end it
+SIGKILL did not end it
+tank	ONLINE
+zpool list from another process: exit 0
+closing the zvol
+export ended with status 143 within 2s of the close
+pools now: 
+--- export, then the status loop's own commands
+$ zpool export tank
+[exit 0]
+
+$ zpool list -H -o name
+[exit 0]
+
+$ zpool import -d /dev/disk/by-id/ -o cachefile=none tank
+[exit 0]
+
+$ zfs mount -a
+[exit 0]
+
+$ zfs list -H -o name,mounted,mountpoint -r tank
+tank	no	none
+tank/guests	yes	/tank/guests
+tank/guests/subvol-101-disk-0	yes	/tank/guests/subvol-101-disk-0
+tank/subvol-100-disk-0	no	none
+tank/vm-102-disk-0	-	-
+[exit 0]
+
+--- unmount, then zfs mount -a; and with canmount=noauto
+$ zfs unmount tank/guests/subvol-101-disk-0
+[exit 0]
+
+$ zfs unmount tank/guests
+[exit 0]
+
+$ zfs mount -a
+[exit 0]
+
+$ zfs get -H -o value mounted tank/guests
+yes
+[exit 0]
+
+$ zfs set canmount=noauto tank/guests/subvol-101-disk-0
+[exit 0]
+
+$ zfs unmount tank/guests/subvol-101-disk-0
+[exit 0]
+
+$ zfs mount -a
+[exit 0]
+
+$ zfs get -H -o value mounted tank/guests/subvol-101-disk-0
+no
+[exit 0]
+
+
+=================== EXPANSION UNDER THE PORTABLE FEATURE SET
+$ zpool create -o ashift=12 -o compatibility=openzfs-2.1-linux -O mountpoint=none exp raidz1 /dev/vdd /dev/vde /dev/vdf
+[exit 0]
+
+$ zpool get -H -o property,value feature@raidz_expansion,compatibility exp
+feature@raidz_expansion	disabled
+compatibility	openzfs-2.1-linux
+[exit 0]
+
+$ zpool attach exp raidz1-0 /dev/vdg
+cannot attach /dev/vdg to raidz1-0: raidz_expansion feature must be enabled in order to attach a device to raidz
+[exit 255]
+
+$ zpool destroy exp
+[exit 0]
+
+
+=================== THREE-DISK STRIPE
+$ zpool create -o ashift=12 -o compatibility=openzfs-2.1-linux -O mountpoint=none -O compression=lz4 hot /dev/vdd /dev/vde /dev/vdf
+[exit 0]
+
+$ zpool status -P hot
+  pool: hot
+ state: ONLINE
+config:
+
+	NAME         STATE     READ WRITE CKSUM
+	hot          ONLINE       0     0     0
+	  /dev/vdd1  ONLINE       0     0     0
+	  /dev/vde1  ONLINE       0     0     0
+	  /dev/vdf1  ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+
+$ zfs create -o mountpoint=/srv/cache hot/cache
+[exit 0]
+
+$ zpool list -H -p -o name,size,free hot
+hot	905969664	905146368
+[exit 0]
+
+

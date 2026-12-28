@@ -1,0 +1,19 @@
+$ stat -f -c filesystem type of /etc/pve: %T /etc/pve
+filesystem type of /etc/pve: ext2/ext3
+[exit 0]
+
+$ stat -c %a %U %G %n /etc/pve /etc/pve/storage.cfg
+755 root root /etc/pve
+640 root root /etc/pve/storage.cfg
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups --no-new-privs sh -c cat /etc/pve/storage.cfg >/dev/null
+cat: /etc/pve/storage.cfg: Permission denied
+[exit 1]
+
+$ sh -c ls /run/qemu-server 2>/dev/null | grep -E "^[0-9]+\.pid$"
+[exit 1]
+
+$ sh -c ls /sys/fs/cgroup/lxc 2>/dev/null | grep -E "^[0-9]+$"
+[exit 1]
+

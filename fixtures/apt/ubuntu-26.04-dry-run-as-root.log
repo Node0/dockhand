@@ -1,0 +1,6 @@
+$ find / -xdev -newer /tmp/marker \( -type f -o -type d \) | head -30
+/var/log/apt
+/var/log/apt/eipp.log.xz
+/tmp
+/run
+[exit 0]

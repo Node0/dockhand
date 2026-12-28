@@ -1,0 +1,65 @@
+$ uname -r
+7.0.0-56-generic
+[exit 0]
+
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 26.04 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04 (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+[exit 0]
+
+$ dpkg-query -S /usr/lib/os-release
+base-files: /usr/lib/os-release
+[exit 0]
+
+$ pveversion
+pve-manager/9.3.1/lab-fake
+[exit 0]
+
+$ dpkg-query -W -f ${db:Status-Abbrev} ${Package} ${Version}\n pve-manager proxmox-ve proxmox-kernel-* proxmox-kernel-helper proxmox-default-kernel zfsutils-linux zfs-dkms zfs-zed mdadm sudo libc6 udev util-linux gdisk
+dpkg-query: no packages found matching pve-manager
+dpkg-query: no packages found matching proxmox-ve
+dpkg-query: no packages found matching proxmox-kernel-*
+dpkg-query: no packages found matching proxmox-kernel-helper
+dpkg-query: no packages found matching proxmox-default-kernel
+dpkg-query: no packages found matching zfs-dkms
+dpkg-query: no packages found matching sudo
+ii  gdisk 1.0.10-2build1
+ii  libc6 2.43-2ubuntu2
+ii  mdadm 4.5-5ubuntu1.1
+ii  udev 259.5-0ubuntu3
+ii  util-linux 2.41.3-3ubuntu2
+un  zfs-zed 
+ii  zfsutils-linux 2.4.1-1ubuntu5.1
+[exit 1]
+
+$ sh -c command -v sudo || echo "no sudo in PATH"
+no sudo in PATH
+[exit 0]
+
+$ cat /proc/sys/dev/tty/legacy_tiocsti
+0
+[exit 0]
+
+$ sh -c tr " " "\n" </proc/cmdline | grep -E "^(root|boot)="
+root=/dev/vda
+[exit 0]
+
+$ sh -c test -d /sys/firmware/efi && echo efi || echo bios
+bios
+[exit 0]
+
+$ cat /etc/kernel/proxmox-boot-uuids
+ABCD-1234
+[exit 0]
+

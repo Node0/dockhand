@@ -1,0 +1,126 @@
+$ dpkg-query -S /usr/lib/os-release
+base-files: /usr/lib/os-release
+[exit 0]
+
+$ apt-get -s install mdadm
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  busybox-initramfs cpio dhcpcd-base dracut-install finalrd
+  initramfs-tools-bin initramfs-tools-core klibc-utils kmod libklibc
+  systemd-hwe-hwdb udev
+Suggested packages:
+  libarchive-dev resolvconf | openresolv | systemd-resolved bash-completion
+  default-mta | mail-transport-agent
+The following NEW packages will be installed:
+  busybox-initramfs cpio dhcpcd-base dracut-install finalrd
+  initramfs-tools-bin initramfs-tools-core klibc-utils kmod libklibc mdadm
+  systemd-hwe-hwdb udev
+0 upgraded, 13 newly installed, 0 to remove and 34 not upgraded.
+Inst dhcpcd-base (1:10.0.6-1ubuntu3.2 Ubuntu:24.04/noble-updates [amd64])
+Inst kmod (31+20240202-2ubuntu7.2 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst udev (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Inst systemd-hwe-hwdb (255.1.7 Ubuntu:24.04/noble-updates [all])
+Inst cpio (2.15+dfsg-1ubuntu2.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst busybox-initramfs (1:1.36.1-6ubuntu3.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst dracut-install (060+5-1ubuntu3.4 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst finalrd (9build1 Ubuntu:24.04/noble [all])
+Inst initramfs-tools-bin (0.142ubuntu25.8 Ubuntu:24.04/noble-updates [amd64])
+Inst libklibc (2.0.13-4ubuntu0.2 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst klibc-utils (2.0.13-4ubuntu0.2 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst initramfs-tools-core (0.142ubuntu25.8 Ubuntu:24.04/noble-updates [all])
+Inst mdadm (4.3-1ubuntu2.1 Ubuntu:24.04/noble-updates [amd64])
+Conf dhcpcd-base (1:10.0.6-1ubuntu3.2 Ubuntu:24.04/noble-updates [amd64])
+Conf kmod (31+20240202-2ubuntu7.2 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf udev (255.4-1ubuntu8.19 Ubuntu:24.04/noble-updates [amd64])
+Conf systemd-hwe-hwdb (255.1.7 Ubuntu:24.04/noble-updates [all])
+Conf cpio (2.15+dfsg-1ubuntu2.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf busybox-initramfs (1:1.36.1-6ubuntu3.1 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf dracut-install (060+5-1ubuntu3.4 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf finalrd (9build1 Ubuntu:24.04/noble [all])
+Conf initramfs-tools-bin (0.142ubuntu25.8 Ubuntu:24.04/noble-updates [amd64])
+Conf libklibc (2.0.13-4ubuntu0.2 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf klibc-utils (2.0.13-4ubuntu0.2 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf initramfs-tools-core (0.142ubuntu25.8 Ubuntu:24.04/noble-updates [all])
+Conf mdadm (4.3-1ubuntu2.1 Ubuntu:24.04/noble-updates [amd64])
+[exit 0]
+
+$ apt-get -s install zfsutils-linux
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  libnvpair3linux libuutil3linux libzfs4linux libzpool5linux zfs-zed
+Suggested packages:
+  nfs-kernel-server samba-common-bin zfs-initramfs | zfs-dracut
+The following NEW packages will be installed:
+  libnvpair3linux libuutil3linux libzfs4linux libzpool5linux zfs-zed
+  zfsutils-linux
+0 upgraded, 6 newly installed, 0 to remove and 34 not upgraded.
+Inst libnvpair3linux (2.2.2-0ubuntu9.5 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libuutil3linux (2.2.2-0ubuntu9.5 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libzfs4linux (2.2.2-0ubuntu9.5 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst libzpool5linux (2.2.2-0ubuntu9.5 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst zfsutils-linux (2.2.2-0ubuntu9.5 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Inst zfs-zed (2.2.2-0ubuntu9.5 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libnvpair3linux (2.2.2-0ubuntu9.5 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libuutil3linux (2.2.2-0ubuntu9.5 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libzfs4linux (2.2.2-0ubuntu9.5 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf libzpool5linux (2.2.2-0ubuntu9.5 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf zfsutils-linux (2.2.2-0ubuntu9.5 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+Conf zfs-zed (2.2.2-0ubuntu9.5 Ubuntu:24.04/noble-updates, Ubuntu:24.04/noble-security [amd64])
+[exit 0]
+
+$ apt-get -s install no-such-package-x
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+E: Unable to locate package no-such-package-x
+[exit 100]
+
+$ apt-get -o Dir::State::Lists=/tmp/emptylists -s install mdadm
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+E: Unable to locate package mdadm
+[exit 100]
+
+$ apt-cache -o Dir::State::Lists=/tmp/emptylists show mdadm
+E: No packages found
+[exit 100]
+
+$ apt-cache show no-such-package-x
+E: No packages found
+[exit 100]
+
+$ apt-cache policy mdadm
+mdadm:
+  Installed: (none)
+  Candidate: 4.3-1ubuntu2.1
+  Version table:
+     4.3-1ubuntu2.1 500
+        500 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+     4.3-1ubuntu2 500
+        500 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages
+[exit 0]
+
+$ apt-cache policy no-such-package-x
+[exit 0]
+

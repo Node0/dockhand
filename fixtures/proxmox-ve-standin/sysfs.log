@@ -1,0 +1,229 @@
+$ sh -c for b in /sys/block/*; do printf "%s " "${b##*/}"; readlink -f "$b"; done
+loop0 /sys/devices/virtual/block/loop0
+loop1 /sys/devices/virtual/block/loop1
+loop2 /sys/devices/virtual/block/loop2
+loop3 /sys/devices/virtual/block/loop3
+loop4 /sys/devices/virtual/block/loop4
+loop5 /sys/devices/virtual/block/loop5
+loop6 /sys/devices/virtual/block/loop6
+loop7 /sys/devices/virtual/block/loop7
+md127 /sys/devices/virtual/block/md127
+sr0 /sys/devices/pci0000:00/0000:00:01.1/ata2/host1/target1:0:0/1:0:0:0/block/sr0
+vda /sys/devices/pci0000:00/0000:00:04.0/virtio0/block/vda
+vdb /sys/devices/pci0000:00/0000:00:05.0/virtio1/block/vdb
+vdc /sys/devices/pci0000:00/0000:00:06.0/virtio2/block/vdc
+vdd /sys/devices/pci0000:00/0000:00:07.0/virtio3/block/vdd
+vde /sys/devices/pci0000:00/0000:00:08.0/virtio4/block/vde
+vdf /sys/devices/pci0000:00/0000:00:09.0/virtio5/block/vdf
+vdg /sys/devices/pci0000:00/0000:00:0a.0/virtio6/block/vdg
+vdh /sys/devices/pci0000:00/0000:00:0b.0/virtio7/block/vdh
+vdi /sys/devices/pci0000:00/0000:00:0c.0/virtio8/block/vdi
+vdj /sys/devices/pci0000:00/0000:00:0d.0/virtio9/block/vdj
+vdk /sys/devices/pci0000:00/0000:00:0e.0/virtio10/block/vdk
+vdl /sys/devices/pci0000:00/0000:00:0f.0/virtio11/block/vdl
+vdm /sys/devices/pci0000:00/0000:00:10.0/virtio12/block/vdm
+zd0 /sys/devices/virtual/block/zd0
+[exit 0]
+
+$ sh -c cd /sys/class/block && for b in *; do for a in partition start size ro diskseq alignment_offset queue/logical_block_size queue/physical_block_size queue/optimal_io_size; do [ -r "$b/$a" ] && echo "$b $a $(cat "$b/$a")"; done; echo "$b holders $(ls "$b/holders" 2>/dev/null | tr "\n" " ")"; echo "$b slaves $(ls "$b/slaves" 2>/dev/null | tr "\n" " ")"; done
+loop0 size 0
+loop0 ro 0
+loop0 diskseq 1
+loop0 alignment_offset 0
+loop0 queue/logical_block_size 512
+loop0 queue/physical_block_size 512
+loop0 queue/optimal_io_size 0
+loop0 holders 
+loop0 slaves 
+loop1 size 0
+loop1 ro 0
+loop1 diskseq 2
+loop1 alignment_offset 0
+loop1 queue/logical_block_size 512
+loop1 queue/physical_block_size 512
+loop1 queue/optimal_io_size 0
+loop1 holders 
+loop1 slaves 
+loop2 size 0
+loop2 ro 0
+loop2 diskseq 3
+loop2 alignment_offset 0
+loop2 queue/logical_block_size 512
+loop2 queue/physical_block_size 512
+loop2 queue/optimal_io_size 0
+loop2 holders 
+loop2 slaves 
+loop3 size 0
+loop3 ro 0
+loop3 diskseq 4
+loop3 alignment_offset 0
+loop3 queue/logical_block_size 512
+loop3 queue/physical_block_size 512
+loop3 queue/optimal_io_size 0
+loop3 holders 
+loop3 slaves 
+loop4 size 0
+loop4 ro 0
+loop4 diskseq 5
+loop4 alignment_offset 0
+loop4 queue/logical_block_size 512
+loop4 queue/physical_block_size 512
+loop4 queue/optimal_io_size 0
+loop4 holders 
+loop4 slaves 
+loop5 size 0
+loop5 ro 0
+loop5 diskseq 6
+loop5 alignment_offset 0
+loop5 queue/logical_block_size 512
+loop5 queue/physical_block_size 512
+loop5 queue/optimal_io_size 0
+loop5 holders 
+loop5 slaves 
+loop6 size 0
+loop6 ro 0
+loop6 diskseq 7
+loop6 alignment_offset 0
+loop6 queue/logical_block_size 512
+loop6 queue/physical_block_size 512
+loop6 queue/optimal_io_size 0
+loop6 holders 
+loop6 slaves 
+loop7 size 0
+loop7 ro 0
+loop7 diskseq 8
+loop7 alignment_offset 0
+loop7 queue/logical_block_size 512
+loop7 queue/physical_block_size 512
+loop7 queue/optimal_io_size 0
+loop7 holders 
+loop7 slaves 
+md127 size 653312
+md127 ro 0
+md127 diskseq 26
+md127 alignment_offset 0
+md127 queue/logical_block_size 512
+md127 queue/physical_block_size 512
+md127 queue/optimal_io_size 0
+md127 holders 
+md127 slaves vdh vdi 
+sr0 size 2097151
+sr0 ro 1
+sr0 diskseq 23
+sr0 alignment_offset 0
+sr0 queue/logical_block_size 512
+sr0 queue/physical_block_size 512
+sr0 queue/optimal_io_size 0
+sr0 holders 
+sr0 slaves 
+vda size 8388608
+vda ro 0
+vda diskseq 9
+vda alignment_offset 0
+vda queue/logical_block_size 512
+vda queue/physical_block_size 512
+vda queue/optimal_io_size 0
+vda holders 
+vda slaves 
+vdb size 655360
+vdb ro 0
+vdb diskseq 10
+vdb alignment_offset 0
+vdb queue/logical_block_size 512
+vdb queue/physical_block_size 512
+vdb queue/optimal_io_size 0
+vdb holders 
+vdb slaves 
+vdb1 partition 1
+vdb1 start 2048
+vdb1 size 634880
+vdb1 ro 0
+vdb1 alignment_offset 0
+vdb1 holders 
+vdb1 slaves 
+vdb9 partition 9
+vdb9 start 636928
+vdb9 size 16384
+vdb9 ro 0
+vdb9 alignment_offset 0
+vdb9 holders 
+vdb9 slaves 
+vdc size 655360
+vdc ro 0
+vdc diskseq 11
+vdc alignment_offset 0
+vdc queue/logical_block_size 512
+vdc queue/physical_block_size 512
+vdc queue/optimal_io_size 0
+vdc holders 
+vdc slaves 
+vdc1 partition 1
+vdc1 start 2048
+vdc1 size 634880
+vdc1 ro 0
+vdc1 alignment_offset 0
+vdc1 holders 
+vdc1 slaves 
+vdc9 partition 9
+vdc9 start 636928
+vdc9 size 16384
+vdc9 ro 0
+vdc9 alignment_offset 0
+vdc9 holders 
+vdc9 slaves 
+vdd size 655360
+vdd ro 0
+vdd diskseq 12
+vdd alignment_offset 0
+vdd queue/logical_block_size 512
+vdd queue/physical_block_size 512
+vdd queue/optimal_io_size 0
+vdd holders 
+vdd slaves 
+vdd1 partition 1
+vdd1 start 2048
+vdd1 size 634880
+vdd1 ro 0
+vdd1 alignment_offset 0
+vdd1 holders 
+vdd1 slaves 
+vdd9 partition 9
+vdd9 start 636928
+vdd9 size 16384
+vdd9 ro 0
+vdd9 alignment_offset 0
+vdd9 holders 
+vdd9 slaves 
+vde size 655360
+vde ro 0
+vde diskseq 13
+vde alignment_offset 0
+vde queue/logical_block_size 512
+vde queue/physical_block_size 512
+vde queue/optimal_io_size 0
+vde holders 
+vde slaves 
+vde1 partition 1
+vde1 start 2048
+vde1 size 634880
+vde1 ro 0
+vde1 alignment_offset 0
+vde1 holders 
+vde1 slaves 
+vde9 partition 9
+vde9 start 636928
+vde9 size 16384
+vde9 ro 0
+vde9 alignment_offset 0
+vde9 holders 
+vde9 slaves 
+vdf size 655360
+vdf ro 0
+vdf diskseq 14
+vdf alignment_offset 0
+vdf queue/logical_block_size 512
+vdf queue/physical_block_size 512
+vdf queue/optimal_io_size 0
+vdf holders 
+[exit 124]
+

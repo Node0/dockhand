@@ -1,0 +1,228 @@
+$ sh -c grep -hE "^(deb|Types|URIs|Suites|Components|Enabled)" /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null
+deb http://archive.ubuntu.com/ubuntu resolute main universe
+deb http://archive.ubuntu.com/ubuntu resolute-updates main universe
+deb http://REDACTED@example.invalid/debian x main
+[exit 0]
+
+$ sh -c ls -l --time-style=long-iso /var/lib/apt/lists
+total 133212
+-rw-r--r-- 1 root root   137401 2026-12-27 07:44 archive.ubuntu.com_ubuntu_dists_resolute-updates_InRelease
+-rw-r--r-- 1 root root  5822992 2026-12-24 17:49 archive.ubuntu.com_ubuntu_dists_resolute-updates_main_binary-amd64_Packages
+-rw-r--r-- 1 root root  2928058 2026-12-22 12:36 archive.ubuntu.com_ubuntu_dists_resolute-updates_main_i18n_Translation-en
+-rw-r--r-- 1 root root  4717702 2026-12-24 17:49 archive.ubuntu.com_ubuntu_dists_resolute-updates_universe_binary-amd64_Packages
+-rw-r--r-- 1 root root  1584912 2026-12-21 12:06 archive.ubuntu.com_ubuntu_dists_resolute-updates_universe_i18n_Translation-en
+-rw-r--r-- 1 root root   135549 2026-04-23 17:07 archive.ubuntu.com_ubuntu_dists_resolute_InRelease
+-rw-r--r-- 1 root root  7581722 2026-04-23 14:34 archive.ubuntu.com_ubuntu_dists_resolute_main_binary-amd64_Packages
+-rw-r--r-- 1 root root  3269754 2026-04-22 13:19 archive.ubuntu.com_ubuntu_dists_resolute_main_i18n_Translation-en
+-rw-r--r-- 1 root root 76792699 2026-04-23 17:07 archive.ubuntu.com_ubuntu_dists_resolute_universe_binary-amd64_Packages
+-rw-r--r-- 1 root root 33408698 2026-04-23 15:19 archive.ubuntu.com_ubuntu_dists_resolute_universe_i18n_Translation-en
+drwxr-xr-x 2 _apt root     4096 2026-12-27 12:43 auxfiles
+-rw-r----- 1 root root        0 2026-12-27 12:43 lock
+drwx------ 2 _apt root     4096 2026-12-27 12:43 partial
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups --no-new-privs env HOME=/nonexistent apt-get -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache= -s install mdadm
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+mdadm is already the newest version (4.5-5ubuntu1.1).
+Solving dependencies...
+0 upgraded, 0 newly installed, 0 to remove and 65 not upgraded.
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups --no-new-privs env HOME=/nonexistent apt-get -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache= -s install zfsutils-linux
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+zfsutils-linux is already the newest version (2.4.1-1ubuntu5.1).
+Solving dependencies...
+0 upgraded, 0 newly installed, 0 to remove and 65 not upgraded.
+[exit 0]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups --no-new-privs env HOME=/nonexistent apt-get -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache= -s install zfs-dkms
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Solving dependencies...
+The following additional packages will be installed:
+  adduser binutils binutils-common binutils-x86-64-linux-gnu build-essential
+  bzip2 cpp cpp-15 cpp-15-x86-64-linux-gnu cpp-x86-64-linux-gnu dirmngr dkms
+  dpkg dpkg-dev fakeroot file g++ g++-15 g++-15-x86-64-linux-gnu
+  g++-x86-64-linux-gnu gcc gcc-15 gcc-15-base gcc-15-x86-64-linux-gnu
+  gcc-16-base gcc-x86-64-linux-gnu gnupg gnupg-l10n gnupg-utils gpg gpg-agent
+  gpg-wks-client gpgconf gpgsm libalgorithm-diff-perl
+  libalgorithm-diff-xs-perl libalgorithm-merge-perl libapparmor1 libasan8
+  libassuan9 libatomic1 libbinutils libbz2-1.0 libc-bin libc-dev-bin
+  libc-gconv-modules-extra libc6 libc6-dev libcc1-0 libcrypt-dev libctf-nobfd0
+  libctf0 libdpkg-perl libdw1t64 libelf1t64 libfakeroot libfile-fcntllock-perl
+  libgcc-15-dev libgcc-s1 libgdbm-compat4t64 libgdbm6t64 libgnutls30t64
+  libgomp1 libgprofng0 libhogweed6t64 libhwasan0 libidn2-0 libisl23 libitm1
+  libjansson4 libksba8 libldap-common libldap2 liblocale-gettext-perl liblsan0
+  liblzma5 libmagic-mgc libmagic1t64 libmpc3 libnettle8t64 libnpth0t64
+  libp11-kit0 libperl5.40 libquadmath0 libsasl2-2 libsasl2-modules
+  libsasl2-modules-db libsframe3 libstdc++-15-dev libstdc++6 libtasn1-6
+  libtsan2 libubsan1 libunistring5 linux-headers-7.0.0-56
+  linux-headers-7.0.0-56-generic linux-headers-generic linux-libc-dev
+  lsb-release lto-disabled-list make manpages manpages-dev patch perl
+  perl-base perl-modules-5.40 pinentry-curses rpcsvc-proto sudo sudo-common
+  sudo-rs xz-utils zfs-zed
+Suggested packages:
+  cron quota ecryptfs-utils binutils-doc gprofng-gui binutils-gold bzip2-doc
+  cpp-doc gcc-15-locales cpp-15-doc dbus-user-session libpam-systemd
+  pinentry-gnome3 tor menu debian-keyring debian-tag2upload-keyring
+  g++-multilib g++-15-multilib gcc-15-doc gcc-multilib autoconf automake
+  libtool flex bison gdb gcc-doc gcc-15-multilib gdb-x86-64-linux-gnu
+  gpg-wks-server parcimonie xloadimage scdaemon tpm2daemon libc-devtools
+  glibc-doc git bzr gdbm-l10n gnutls-bin libsasl2-modules-gssapi-mit
+  | libsasl2-modules-gssapi-heimdal libsasl2-modules-ldap libsasl2-modules-otp
+  libsasl2-modules-sql libstdc++-15-doc make-doc man-browser ed diffutils-doc
+  perl-doc libterm-readline-gnu-perl | libterm-readline-perl-perl
+  libtap-harness-archive-perl pinentry-doc debhelper
+Recommended packages:
+  linux-libc-dev
+The following NEW packages will be installed:
+  adduser binutils binutils-common binutils-x86-64-linux-gnu build-essential
+  bzip2 cpp cpp-15 cpp-15-x86-64-linux-gnu cpp-x86-64-linux-gnu dirmngr dkms
+  dpkg-dev fakeroot file g++ g++-15 g++-15-x86-64-linux-gnu
+  g++-x86-64-linux-gnu gcc gcc-15 gcc-15-base gcc-15-x86-64-linux-gnu
+  gcc-x86-64-linux-gnu gnupg gnupg-l10n gnupg-utils gpg gpg-agent
+  gpg-wks-client gpgconf gpgsm libalgorithm-diff-perl
+  libalgorithm-diff-xs-perl libalgorithm-merge-perl libapparmor1 libasan8
+  libassuan9 libbinutils libc-dev-bin libc6-dev libcc1-0 libcrypt-dev
+  libctf-nobfd0 libctf0 libdpkg-perl libdw1t64 libelf1t64 libfakeroot
+  libfile-fcntllock-perl libgcc-15-dev libgdbm-compat4t64 libgdbm6t64
+  libgnutls30t64 libgomp1 libgprofng0 libhogweed6t64 libhwasan0 libidn2-0
+  libisl23 libitm1 libjansson4 libksba8 libldap-common libldap2
+  liblocale-gettext-perl liblsan0 libmagic-mgc libmagic1t64 libmpc3
+  libnettle8t64 libnpth0t64 libp11-kit0 libperl5.40 libquadmath0 libsasl2-2
+  libsasl2-modules libsasl2-modules-db libsframe3 libstdc++-15-dev libtasn1-6
+  libtsan2 libubsan1 libunistring5 linux-headers-7.0.0-56
+  linux-headers-7.0.0-56-generic linux-headers-generic linux-libc-dev
+  lsb-release lto-disabled-list make manpages manpages-dev patch perl
+  perl-modules-5.40 pinentry-curses rpcsvc-proto sudo sudo-common sudo-rs
+  xz-utils zfs-dkms zfs-zed
+The following packages will be upgraded:
+  dpkg gcc-16-base libatomic1 libbz2-1.0 libc-bin libc-gconv-modules-extra
+  libc6 libgcc-s1 liblzma5 libstdc++6 perl-base
+11 upgraded, 104 newly installed, 0 to remove and 54 not upgraded.
+Inst dpkg [1.23.7ubuntu1] (1.23.7ubuntu1.1 Ubuntu:26.04/resolute-updates [amd64])
+Conf dpkg (1.23.7ubuntu1.1 Ubuntu:26.04/resolute-updates [amd64])
+Inst perl-base [5.40.1-7build1] (5.40.1-7ubuntu0.7 Ubuntu:26.04/resolute-updates [amd64])
+Conf perl-base (5.40.1-7ubuntu0.7 Ubuntu:26.04/resolute-updates [amd64])
+Inst libc-gconv-modules-extra [2.43-2ubuntu2] (2.43-2ubuntu2.9 Ubuntu:26.04/resolute-updates [amd64]) [libc6:amd64 ]
+Conf libc-gconv-modules-extra (2.43-2ubuntu2.9 Ubuntu:26.04/resolute-updates [amd64]) [libc6:amd64 ]
+Inst libc6 [2.43-2ubuntu2] (2.43-2ubuntu2.9 Ubuntu:26.04/resolute-updates [amd64])
+Conf libc6 (2.43-2ubuntu2.9 Ubuntu:26.04/resolute-updates [amd64])
+Inst gcc-16-base [16-20260322-1ubuntu1] (16-20260322-1ubuntu1.1 Ubuntu:26.04/resolute-updates [amd64]) [libstdc++6:amd64 libatomic1:amd64 libgcc-s1:amd64 ]
+Conf gcc-16-base (16-20260322-1ubuntu1.1 Ubuntu:26.04/resolute-updates [amd64]) [libstdc++6:amd64 libatomic1:amd64 libgcc-s1:amd64 ]
+Inst libgcc-s1 [16-20260322-1ubuntu1] (16-20260322-1ubuntu1.1 Ubuntu:26.04/resolute-updates [amd64]) [libstdc++6:amd64 libatomic1:amd64 ]
+Conf libgcc-s1 (16-20260322-1ubuntu1.1 Ubuntu:26.04/resolute-updates [amd64]) [libstdc++6:amd64 libatomic1:amd64 ]
+Inst libatomic1 [16-20260322-1ubuntu1] (16-20260322-1ubuntu1.1 Ubuntu:26.04/resolute-updates [amd64]) [libstdc++6:amd64 ]
+Inst libstdc++6 [16-20260322-1ubuntu1] (16-20260322-1ubuntu1.1 Ubuntu:26.04/resolute-updates [amd64])
+Conf libstdc++6 (16-20260322-1ubuntu1.1 Ubuntu:26.04/resolute-updates [amd64])
+Inst libc-bin [2.43-2ubuntu2] (2.43-2ubuntu2.9 Ubuntu:26.04/resolute-updates [amd64])
+Conf libc-bin (2.43-2ubuntu2.9 Ubuntu:26.04/resolute-updates [amd64])
+Inst liblocale-gettext-perl (1.07-8 Ubuntu:26.04/resolute [amd64])
+Inst sudo-common (1.2ubuntu Ubuntu:26.04/resolute [all])
+Inst libapparmor1 (5.0.2-0ubuntu1~26.04.1 Ubuntu:26.04/resolute-updates [amd64])
+Conf sudo-common (1.2ubuntu Ubuntu:26.04/resolute [all])
+Inst sudo (1.9.17p2-1ubuntu3.3 Ubuntu:26.04/resolute-updates [amd64])
+Inst libbz2-1.0 [1.0.8-6build2] (1.0.8-6ubuntu0.1 Ubuntu:26.04/resolute-updates [amd64])
+Conf libbz2-1.0 (1.0.8-6ubuntu0.1 Ubuntu:26.04/resolute-updates [amd64])
+Inst liblzma5 [5.8.3-1] (5.8.3-1ubuntu0.1 Ubuntu:26.04/resolute-updates [amd64])
+Conf liblzma5 (5.8.3-1ubuntu0.1 Ubuntu:26.04/resolute-updates [amd64])
+Inst adduser (3.153ubuntu1 Ubuntu:26.04/resolute [all])
+Conf adduser (3.153ubuntu1 Ubuntu:26.04/resolute [all])
+Inst libelf1t64 (0.194-4 Ubuntu:26.04/resolute [amd64])
+Inst libnettle8t64 (3.10.2-1 Ubuntu:26.04/resolute [amd64])
+Inst libhogweed6t64 (3.10.2-1 Ubuntu:26.04/resolute [amd64])
+Inst libunistring5 (1.3-2build1 Ubuntu:26.04/resolute [amd64])
+Inst libidn2-0 (2.3.8-4build1 Ubuntu:26.04/resolute [amd64])
+Inst libp11-kit0 (0.26.2-2 Ubuntu:26.04/resolute [amd64])
+Inst libtasn1-6 (4.21.0-2 Ubuntu:26.04/resolute [amd64])
+Inst libgnutls30t64 (3.8.12-2ubuntu1.1 Ubuntu:26.04/resolute-updates [amd64])
+Inst lsb-release (12.1-2build1 Ubuntu:26.04/resolute [all])
+Inst sudo-rs (0.2.13-0ubuntu1.3 Ubuntu:26.04/resolute-updates [amd64])
+Inst libmagic-mgc (1:5.46-5build2 Ubuntu:26.04/resolute [amd64])
+Inst libmagic1t64 (1:5.46-5build2 Ubuntu:26.04/resolute [amd64])
+Inst file (1:5.46-5build2 Ubuntu:26.04/resolute [amd64])
+Inst libgdbm6t64 (1.26-1build1 Ubuntu:26.04/resolute [amd64])
+Inst libjansson4 (2.14-2build4 Ubuntu:26.04/resolute [amd64])
+Inst manpages (6.17-1 Ubuntu:26.04/resolute [all])
+Inst xz-utils (5.8.3-1ubuntu0.1 Ubuntu:26.04/resolute-updates [amd64])
+Inst libsframe3 (2.46-3ubuntu2.2 Ubuntu:26.04/resolute-updates [amd64])
+Inst binutils-common (2.46-3ubuntu2.2 Ubuntu:26.04/resolute-updates [amd64])
+Inst libbinutils (2.46-3ubuntu2.2 Ubuntu:26.04/resolute-updates [amd64])
+Inst libgprofng0 (2.46-3ubuntu2.2 Ubuntu:26.04/resolute-updates [amd64])
+Inst libctf-nobfd0 (2.46-3ubuntu2.2 Ubuntu:26.04/resolute-updates [amd64])
+Inst libctf0 (2.46-3ubuntu2.2 Ubuntu:26.04/resolute-updates [amd64])
+Inst binutils-x86-64-linux-gnu (2.46-3ubuntu2.2 Ubuntu:26.04/resolute-updates [amd64])
+Inst binutils (2.46-3ubuntu2.2 Ubuntu:26.04/resolute-updates [amd64])
+Inst libc-dev-bin (2.43-2ubuntu2.9 Ubuntu:26.04/resolute-updates [amd64])
+Inst linux-libc-dev (7.0.0-56.56 Ubuntu:26.04/resolute-updates [amd64])
+Inst rpcsvc-proto (1.4.3-1build1 Ubuntu:26.04/resolute [amd64])
+Inst libc6-dev (2.43-2ubuntu2.9 Ubuntu:26.04/resolute-updates [amd64])
+Inst gcc-15-base (15.2.0-16ubuntu1 Ubuntu:26.04/resolute [amd64])
+Inst libisl23 (0.27-1build1 Ubuntu:26.04/resolute [amd64])
+[exit 124]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups --no-new-privs env HOME=/nonexistent apt-get -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache= -s install no-such-package-x
+NOTE: This is only a simulation!
+      apt-get needs root privileges for real execution.
+      Keep also in mind that locking is deactivated,
+      so don't depend on the relevance to the real current situation!
+Reading package lists...
+Building dependency tree...
+Reading state information...
+E: Unable to locate package no-such-package-x
+[exit 100]
+
+$ setpriv --reuid=65534 --regid=65534 --clear-groups --no-new-privs env HOME=/nonexistent apt-cache -o Dir::Cache::pkgcache= -o Dir::Cache::srcpkgcache= policy mdadm zfsutils-linux zfs-dkms sudo
+mdadm:
+  Installed: 4.5-5ubuntu1.1
+  Candidate: 4.5-5ubuntu1.1
+  Version table:
+ *** 4.5-5ubuntu1.1 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+        100 /var/lib/dpkg/status
+     4.5-5ubuntu1 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+zfsutils-linux:
+  Installed: 2.4.1-1ubuntu5.1
+  Candidate: 2.4.1-1ubuntu5.1
+  Version table:
+ *** 2.4.1-1ubuntu5.1 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+        100 /var/lib/dpkg/status
+     2.4.1-1ubuntu5 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+zfs-dkms:
+  Installed: (none)
+  Candidate: 2.4.1-1ubuntu5.1
+  Version table:
+     2.4.1-1ubuntu5.1 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 Packages
+     2.4.1-1ubuntu5 500
+        500 http://archive.ubuntu.com/ubuntu resolute/universe amd64 Packages
+sudo:
+  Installed: (none)
+  Candidate: 1.9.17p2-1ubuntu3.3
+  Version table:
+     1.9.17p2-1ubuntu3.3 500
+        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+     1.9.17p2-1ubuntu3 500
+        500 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages
+[exit 0]
+

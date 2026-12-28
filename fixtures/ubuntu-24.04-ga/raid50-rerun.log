@@ -1,0 +1,408 @@
+
+=================== VERSIONS
+$ uname -r
+6.8.0-163-generic
+[exit 0]
+
+$ mdadm --version
+mdadm - v4.3 - 2024-02-15 - Ubuntu 4.3-1ubuntu2.1
+[exit 0]
+
+$ mdadm --create /dev/md/t5 --run --level=5 --raid-devices=3 --consistency-policy=ppl /dev/vdb /dev/vdc /dev/vdd
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/t5 started.
+mdadm: timeout waiting for /dev/md/t5
+[exit 0]
+(link /dev/md/t5 absent at exit 0; present after 2s: yes)
+
+$ mdadm --detail /dev/md/t5 | grep -i -E 'consist|layout'
+            Layout : left-symmetric
+Consistency Policy : ppl
+[exit 0]
+
+$ mdadm --create /dev/md/t5 --run --level=5 --raid-devices=3 --write-journal /dev/vde /dev/vdb /dev/vdc /dev/vdd
+mdadm: Defaulting to version 1.2 metadata
+mdadm: array /dev/md/t5 started.
+[exit 0]
+
+$ mdadm --detail /dev/md/t5 | tail -14
+Consistency Policy : journal
+
+    Rebuild Status : 28% complete
+
+              Name : gpu-lab:t5  (local to host gpu-lab)
+              UUID : e02c818e:8963105b:938ba365:437dd4c8
+            Events : 7
+
+    Number   Major   Minor   RaidDevice State
+       1     253       16        0      active sync   /dev/vdb
+       4     253       32        1      spare rebuilding   /dev/vdc
+       3     253       48        2      active sync   /dev/vdd
+
+       0     253       64        -      journal   /dev/vde
+[exit 0]
+
+
+=================== RAID 50 = 2 x RAID5(3) under RAID0
+$ mdadm --create /dev/md/fifty-l0 --run --level=5 --raid-devices=3 --chunk=64 --bitmap=internal --metadata=1.2 /dev/vdb /dev/vdc /dev/vdd
+mdadm: array /dev/md/fifty-l0 started.
+[exit 0]
+
+$ mdadm --create /dev/md/fifty-l1 --run --level=5 --raid-devices=3 --chunk=64 --bitmap=internal --metadata=1.2 /dev/vde /dev/vdf /dev/vdg
+mdadm: array /dev/md/fifty-l1 started.
+[exit 0]
+
+$ mdadm --create /dev/md/fifty --level=0 --raid-devices=2 --chunk=128 --metadata=1.2 /dev/md/fifty-l0 /dev/md/fifty-l1
+mdadm: array /dev/md/fifty started.
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid6] [raid5] [raid4] [raid0] 
+md125 : active raid0 md126[1] md127[0]
+      1304576 blocks super 1.2 128k chunks
+      
+md126 : active raid5 vdg[3] vdf[1] vde[0]
+      653312 blocks super 1.2 level 5, 64k chunk, algorithm 2 [3/3] [UUU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+md127 : active raid5 vdd[3] vdc[1] vdb[0]
+      653312 blocks super 1.2 level 5, 64k chunk, algorithm 2 [3/3] [UUU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+
+$ mdadm --detail /dev/md/fifty
+/dev/md/fifty:
+           Version : 1.2
+     Creation Time : Sun Dec 27 13:32:32 2026
+        Raid Level : raid0
+        Array Size : 1304576 (1274.00 MiB 1335.89 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sun Dec 27 13:32:32 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+            Layout : original
+        Chunk Size : 128K
+
+Consistency Policy : none
+
+              Name : gpu-lab:fifty  (local to host gpu-lab)
+              UUID : 58f9ef9e:70d6e242:8f94d472:1be452fa
+            Events : 0
+
+    Number   Major   Minor   RaidDevice State
+       0       9      127        0      active sync   /dev/md/fifty-l0
+       1       9      126        1      active sync   /dev/md/fifty-l1
+[exit 0]
+
+$ mdadm --detail --export /dev/md/fifty
+MD_LEVEL=raid0
+MD_DEVICES=2
+MD_METADATA=1.2
+MD_UUID=58f9ef9e:70d6e242:8f94d472:1be452fa
+MD_DEVNAME=fifty
+MD_NAME=gpu-lab:fifty
+MD_DEVICE_dev_md126_ROLE=1
+MD_DEVICE_dev_md126_DEV=/dev/md/fifty-l1
+MD_DEVICE_dev_md127_ROLE=0
+MD_DEVICE_dev_md127_DEV=/dev/md/fifty-l0
+[exit 0]
+
+$ lsblk -s -o NAME,TYPE,SIZE /dev/md/fifty
+NAME    TYPE   SIZE
+md125   raid0  1.2G
+|-md126 raid5  638M
+| |-vde disk   320M
+| |-vdf disk   320M
+| `-vdg disk   320M
+`-md127 raid5  638M
+  |-vdb disk   320M
+  |-vdc disk   320M
+  `-vdd disk   320M
+[exit 0]
+
+$ ls -l /dev/md/
+total 0
+lrwxrwxrwx 1 root root 8 Dec 27 13:32 fifty -> ../md125
+lrwxrwxrwx 1 root root 8 Dec 27 13:32 fifty-l0 -> ../md127
+lrwxrwxrwx 1 root root 8 Dec 27 13:32 fifty-l1 -> ../md126
+[exit 0]
+
+$ for x in l0 l1; do n=$(basename $(readlink -f /dev/md/fifty-$x)); echo $x $n; ls /sys/block/$n/holders; done; n=$(basename $(readlink -f /dev/md/fifty)); ls /sys/block/$n/slaves; cat /sys/block/$n/queue/optimal_io_size
+l0 md127
+md125
+l1 md126
+md125
+md126  md127
+262144
+[exit 0]
+
+$ mkfs.ext4 -L t50 /dev/md/fifty
+mke2fs 1.47.0 (5-Feb-2023)
+Creating filesystem with 326144 4k blocks and 81600 inodes
+Filesystem UUID: 4929b4b6-7b07-4d98-9145-0081f1d8ee24
+Superblock backups stored on blocks: 
+	32768, 98304, 163840, 229376, 294912
+
+Allocating group tables:  0/10     done                            
+Writing inode tables:  0/10     done                            
+Creating journal (8192 blocks): done
+Writing superblocks and filesystem accounting information:  0/10     done
+
+[exit 0]
+
+$ dumpe2fs -h /dev/md/fifty 2>/dev/null | grep -i raid
+RAID stride:              32
+RAID stripe width:        64
+[exit 0]
+
+
+=================== stop inner first must fail; correct order; reassemble by uuid
+$ mdadm --stop /dev/md/fifty-l0
+mdadm: Cannot get exclusive access to /dev/md/fifty-l0:Perhaps a running process, mounted filesystem or active volume group?
+[exit 1]
+
+$ mdadm --stop /dev/md/fifty
+mdadm: stopped /dev/md/fifty
+[exit 0]
+
+$ mdadm --stop /dev/md/fifty-l0
+mdadm: stopped /dev/md/fifty-l0
+[exit 0]
+
+$ mdadm --stop /dev/md/fifty-l1
+mdadm: stopped /dev/md/fifty-l1
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid6] [raid5] [raid4] [raid0] 
+unused devices: <none>
+[exit 0]
+
+$ mdadm --assemble /dev/md/fifty --uuid=58f9ef9e:70d6e242:8f94d472:1be452fa /dev/md/fifty-l0 /dev/md/fifty-l1
+mdadm: cannot open device /dev/md/fifty-l0: No such file or directory
+mdadm: cannot open device /dev/md/fifty-l1: No such file or directory
+[exit 2]
+
+$ mdadm --assemble /dev/md/fifty-l0 --uuid=3bb187c5:e4df1b86:e49e82b0:d58a87d8 /dev/vdb /dev/vdc /dev/vdd
+mdadm: /dev/md/fifty-l0 has been started with 3 drives.
+[exit 0]
+
+$ mdadm --assemble /dev/md/fifty-l1 --uuid=f523847a:9d9e3003:89f45343:c07129a8 /dev/vde /dev/vdf /dev/vdg
+mdadm: /dev/md/fifty-l1 has been started with 3 drives.
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid6] [raid5] [raid4] [raid0] 
+md125 : active raid5 vde[0] vdg[3] vdf[1]
+      653312 blocks super 1.2 level 5, 64k chunk, algorithm 2 [3/3] [UUU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+md126 : active raid0 md125[1] md127[0]
+      1304576 blocks super 1.2 128k chunks
+      
+md127 : active raid5 vdb[0] vdd[3] vdc[1]
+      653312 blocks super 1.2 level 5, 64k chunk, algorithm 2 [3/3] [UUU]
+      bitmap: 0/1 pages [0KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+
+$ mdadm --assemble /dev/md/fifty --uuid=58f9ef9e:70d6e242:8f94d472:1be452fa /dev/md/fifty-l0 /dev/md/fifty-l1
+mdadm: /dev/md/fifty-l0 is busy - skipping
+mdadm: /dev/md/fifty-l1 is busy - skipping
+[exit 2]
+
+$ mount /dev/md/fifty /mnt
+[exit 0]
+
+
+=================== RAID50 leg loses one, then two members
+$ mdadm /dev/md/fifty-l0 --fail /dev/vdb
+mdadm: set /dev/vdb faulty in /dev/md/fifty-l0
+[exit 0]
+
+$ mdadm --detail --test /dev/md/fifty
+/dev/md/fifty:
+           Version : 1.2
+     Creation Time : Sun Dec 27 13:32:32 2026
+        Raid Level : raid0
+        Array Size : 1304576 (1274.00 MiB 1335.89 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sun Dec 27 13:32:32 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+            Layout : original
+        Chunk Size : 128K
+
+Consistency Policy : none
+
+              Name : gpu-lab:fifty  (local to host gpu-lab)
+              UUID : 58f9ef9e:70d6e242:8f94d472:1be452fa
+            Events : 0
+
+    Number   Major   Minor   RaidDevice State
+       0       9      127        0      active sync   /dev/md/fifty-l0
+       1       9      125        1      active sync   /dev/md/fifty-l1
+[exit 0]
+
+$ mdadm --detail --test /dev/md/fifty-l0
+/dev/md/fifty-l0:
+           Version : 1.2
+     Creation Time : Sun Dec 27 13:32:23 2026
+        Raid Level : raid5
+        Array Size : 653312 (638.00 MiB 668.99 MB)
+     Used Dev Size : 326656 (319.00 MiB 334.50 MB)
+      Raid Devices : 3
+     Total Devices : 3
+       Persistence : Superblock is persistent
+
+     Intent Bitmap : Internal
+
+       Update Time : Sun Dec 27 13:32:45 2026
+             State : clean, degraded 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 1
+     Spare Devices : 0
+
+            Layout : left-symmetric
+        Chunk Size : 64K
+
+Consistency Policy : bitmap
+
+              Name : gpu-lab:fifty-l0  (local to host gpu-lab)
+              UUID : 3bb187c5:e4df1b86:e49e82b0:d58a87d8
+            Events : 23
+
+    Number   Major   Minor   RaidDevice State
+       -       0        0        0      removed
+       1     253       32        1      active sync   /dev/vdc
+       3     253       48        2      active sync   /dev/vdd
+
+       0     253       16        -      faulty   /dev/vdb
+[exit 1]
+
+$ mdadm /dev/md/fifty-l0 --fail /dev/vdc
+mdadm: Cannot remove /dev/vdc from /dev/md/fifty-l0, array will be failed.
+[exit 1]
+
+$ mdadm --detail --test /dev/md/fifty-l0
+/dev/md/fifty-l0:
+           Version : 1.2
+     Creation Time : Sun Dec 27 13:32:23 2026
+        Raid Level : raid5
+        Array Size : 653312 (638.00 MiB 668.99 MB)
+     Used Dev Size : 326656 (319.00 MiB 334.50 MB)
+      Raid Devices : 3
+     Total Devices : 3
+       Persistence : Superblock is persistent
+
+     Intent Bitmap : Internal
+
+       Update Time : Sun Dec 27 13:32:45 2026
+             State : clean, degraded 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 1
+     Spare Devices : 0
+
+            Layout : left-symmetric
+        Chunk Size : 64K
+
+Consistency Policy : bitmap
+
+              Name : gpu-lab:fifty-l0  (local to host gpu-lab)
+              UUID : 3bb187c5:e4df1b86:e49e82b0:d58a87d8
+            Events : 23
+
+    Number   Major   Minor   RaidDevice State
+       -       0        0        0      removed
+       1     253       32        1      active sync   /dev/vdc
+       3     253       48        2      active sync   /dev/vdd
+
+       0     253       16        -      faulty   /dev/vdb
+[exit 1]
+
+$ mdadm --detail --test /dev/md/fifty
+/dev/md/fifty:
+           Version : 1.2
+     Creation Time : Sun Dec 27 13:32:32 2026
+        Raid Level : raid0
+        Array Size : 1304576 (1274.00 MiB 1335.89 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sun Dec 27 13:32:32 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+            Layout : original
+        Chunk Size : 128K
+
+Consistency Policy : none
+
+              Name : gpu-lab:fifty  (local to host gpu-lab)
+              UUID : 58f9ef9e:70d6e242:8f94d472:1be452fa
+            Events : 0
+
+    Number   Major   Minor   RaidDevice State
+       0       9      127        0      active sync   /dev/md/fifty-l0
+       1       9      125        1      active sync   /dev/md/fifty-l1
+[exit 0]
+
+$ cat /proc/mdstat; dd if=/dev/md/fifty of=/dev/null bs=1M count=50 iflag=direct
+Personalities : [raid6] [raid5] [raid4] [raid0] 
+md125 : active raid5 vde[0] vdg[3] vdf[1]
+      653312 blocks super 1.2 level 5, 64k chunk, algorithm 2 [3/3] [UUU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+md126 : active raid0 md125[1] md127[0]
+      1304576 blocks super 1.2 128k chunks
+      
+md127 : active raid5 vdb[0](F) vdd[3] vdc[1]
+      653312 blocks super 1.2 level 5, 64k chunk, algorithm 2 [3/2] [_UU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+unused devices: <none>
+50+0 records in
+50+0 records out
+52428800 bytes (52 MB, 50 MiB) copied, 0.714757 s, 73.4 MB/s
+[exit 0]
+
+mdadm: stopped /dev/md/fifty
+mdadm: stopped /dev/md/fifty-l0
+mdadm: stopped /dev/md/fifty-l1
+
+=================== REPLICATION MISMATCH
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc raidz1 /dev/vdd /dev/vde /dev/vdf
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t raidz1 /dev/vdb /dev/vdc /dev/vdd raidz1 /dev/vde /dev/vdf /dev/vdg /dev/vdh
+[exit 0]
+
+$ zpool create -o ashift=12 -O mountpoint=none t mirror /dev/vdb /dev/vdc raidz2 /dev/vdd /dev/vde /dev/vdf /dev/vdg
+invalid vdev specification
+use '-f' to override the following errors:
+mismatched replication level: raidz and mirror vdevs with different redundancy, 2 vs. 1 (2-way) are present
+[exit 1]
+

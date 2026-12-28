@@ -1,0 +1,78 @@
+$ sh -c ls -d /sys/module/zfs /sys/module/md_mod
+/sys/module/md_mod
+/sys/module/zfs
+[exit 0]
+
+$ modinfo -F filename zfs
+/lib/modules/7.0.0-56-generic/ubuntu/dkms/zfs/zfs.ko.zst
+[exit 0]
+
+$ modprobe -n -v zfs
+[exit 0]
+
+$ modinfo -F filename md_mod
+(builtin)
+[exit 0]
+
+$ modprobe -n -v md_mod
+[exit 0]
+
+$ modinfo -F filename raid0
+/lib/modules/7.0.0-56-generic/kernel/drivers/md/raid0.ko.zst
+[exit 0]
+
+$ modprobe -n -v raid0
+insmod /lib/modules/7.0.0-56-generic/kernel/drivers/md/raid0.ko.zst 
+[exit 0]
+
+$ modinfo -F filename raid1
+/lib/modules/7.0.0-56-generic/kernel/drivers/md/raid1.ko.zst
+[exit 0]
+
+$ modprobe -n -v raid1
+[exit 0]
+
+$ modinfo -F filename raid10
+/lib/modules/7.0.0-56-generic/kernel/drivers/md/raid10.ko.zst
+[exit 0]
+
+$ modprobe -n -v raid10
+insmod /lib/modules/7.0.0-56-generic/kernel/drivers/md/raid10.ko.zst 
+[exit 0]
+
+$ modinfo -F filename raid456
+/lib/modules/7.0.0-56-generic/kernel/drivers/md/raid456.ko.zst
+[exit 0]
+
+$ modprobe -n -v raid456
+insmod /lib/modules/7.0.0-56-generic/kernel/lib/raid6/raid6_pq.ko.zst 
+insmod /lib/modules/7.0.0-56-generic/kernel/crypto/xor.ko.zst 
+insmod /lib/modules/7.0.0-56-generic/kernel/crypto/async_tx/async_tx.ko.zst 
+insmod /lib/modules/7.0.0-56-generic/kernel/crypto/async_tx/async_xor.ko.zst 
+insmod /lib/modules/7.0.0-56-generic/kernel/crypto/async_tx/async_pq.ko.zst 
+insmod /lib/modules/7.0.0-56-generic/kernel/crypto/async_tx/async_memcpy.ko.zst 
+insmod /lib/modules/7.0.0-56-generic/kernel/crypto/async_tx/async_raid6_recov.ko.zst 
+insmod /lib/modules/7.0.0-56-generic/kernel/drivers/md/raid456.ko.zst 
+[exit 0]
+
+$ modinfo -F filename linear
+/lib/modules/7.0.0-56-generic/kernel/drivers/md/linear.ko.zst
+[exit 0]
+
+$ modprobe -n -v linear
+insmod /lib/modules/7.0.0-56-generic/kernel/drivers/md/linear.ko.zst 
+[exit 0]
+
+$ modinfo -F version zfs
+2.4.1-1ubuntu5.1
+[exit 0]
+
+$ cat /proc/mdstat
+Personalities : [raid1] 
+md127 : active raid1 vdi[1] vdh[0]
+      326656 blocks super 1.2 [2/2] [UU]
+      bitmap: 0/1 pages [0KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+
