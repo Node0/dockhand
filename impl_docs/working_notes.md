@@ -183,6 +183,8 @@ All are edits in `design_docs/Dockhand-spec.md`; `git diff 6c37a2e -- design_doc
 4. Section 12: three variant stages named (pve_lookalike_boot, pve_cluster_fs_down, pve_boot_4kn).
 5. Appendix of observations: E-28 and E-29 added, from the NVMe lab runs, and section 5 item 5 now names
    the phantom array that has to be stopped before `fs.clear_signature` can work.
+6. Section 4: arrows are not captive to the list (the user's request, 2026-12-28). Up from the
+   top row focuses the manager tabs; Left and Right choose a manager; Down returns.
 
 ## Unverified assumptions
 

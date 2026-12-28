@@ -33,4 +33,4 @@
   └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 
   Space Select    L Layouts    E Name    G Purpose    X Export    W Review pool                         Draft  6 disks
-  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit                             No host writes possible
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs            No host writes possible

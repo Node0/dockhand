@@ -45,6 +45,8 @@ pub enum Key {
     BackTab,
     Up,
     Down,
+    Left,
+    Right,
     Space,
     Backspace,
     PageUp,
@@ -148,6 +150,10 @@ pub struct Session {
     #[serde(skip)]
     pub dialog: Option<Dialog>,
     pub editing: Option<Field>,
+    /// Focus is on the manager tabs, not in the list. Up from the top row
+    /// goes there, Left and Right choose a manager, Down comes back.
+    #[serde(default)]
+    pub tab_focus: bool,
     #[serde(skip)]
     pub(crate) ask: Option<Ask>,
     /// Bounded, and cycles are refused.
@@ -189,6 +195,7 @@ impl Session {
             },
             dialog: None,
             editing: None,
+            tab_focus: false,
             ask: None,
             return_stack: Vec::new(),
             status: None,
@@ -255,8 +262,20 @@ impl Session {
                 // Never write on tab change: this only moves the view.
                 self.active = Manager::ALL[c as usize - '1' as usize];
             }
+            // The arrows are not captive to the list: Up from its top row
+            // reaches the tabs, and Down or Enter comes back.
+            Key::Up if self.tab_focus => {}
+            Key::Up if self.cursor() == 0 => self.tab_focus = true,
             Key::Up => *self.cursor_mut() = self.cursor().saturating_sub(1),
+            Key::Down | Key::Enter | Key::Esc if self.tab_focus => self.tab_focus = false,
             Key::Down => *self.cursor_mut() = (self.cursor() + 1).min(rows.saturating_sub(1)),
+            Key::Left | Key::Right if self.tab_focus => {
+                // Never write on tab change: this only moves the view. No wrap.
+                let at = Manager::ALL.iter().position(|m| *m == self.active).unwrap_or(0);
+                let to = if key == Key::Left { at.saturating_sub(1) } else { (at + 1).min(Manager::ALL.len() - 1) };
+                self.active = Manager::ALL[to];
+            }
+            Key::Left | Key::Right => self.say("Up from the top row reaches the manager tabs."),
             Key::Char('?') => self.dialog = Some(Dialog::Help),
             Key::Char('r' | 'R') => return Effect::Refresh,
             Key::Char('q' | 'Q') => {
@@ -267,6 +286,8 @@ impl Session {
                 }
             }
             Key::Esc => self.say("Nothing to back out of. Q quits."),
+            // A row that does not look focused must not be acted on.
+            _ if self.tab_focus => self.say("Left and Right choose a manager. Down enters its list."),
             other => return self.manager_key(inventory, other),
         }
         Effect::None

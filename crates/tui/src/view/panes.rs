@@ -86,13 +86,15 @@ fn list(screen: &mut Screen, session: &Session, rows: &[Row], x: u16, y: u16, wi
     let first = cursor.saturating_sub(visible.saturating_sub(1));
     for (line, row) in rows.iter().enumerate().skip(first).take(visible) {
         let row_y = y + 2 + (line - first) as u16;
-        let focused = line == cursor;
+        // While focus is on the tabs no row is highlighted; the cursor mark stays.
+        let at_cursor = line == cursor;
+        let focused = at_cursor && !session.tab_focus;
         if focused {
             screen.put(x + 1, row_y, &" ".repeat(usize::from(width) - 2), Tone::Focus);
         }
         let (symbol, tone) = mark(&row.state);
         let tone = if focused { Tone::Focus } else { tone };
-        screen.put(x + 1, row_y, if focused { "›" } else { " " }, tone);
+        screen.put(x + 1, row_y, if at_cursor { "›" } else { " " }, tone);
         screen.put(x + 2, row_y, symbol, tone);
         let cell_widths = [widths[0] - 1, widths[1] - 1, widths[2] - 1, last];
         for (i, cell) in row.cells.iter().enumerate() {

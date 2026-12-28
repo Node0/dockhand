@@ -33,4 +33,4 @@
   └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 
   E Edit form    F Format    M Mount    U Unmount    I Inspect                                         Waiting  1 step
-  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit                             No host writes possible
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs            No host writes possible

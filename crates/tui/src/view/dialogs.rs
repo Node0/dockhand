@@ -217,6 +217,7 @@ pub(super) fn draw(screen: &mut Screen, session: &Session, inventory: &Inventory
             for line in [
                 "1-4      choose a manager (outside text fields)",
                 "↑ ↓      move the cursor; it is independent of the selection",
+                "↑ at the top row moves to the manager tabs; ← → choose one, ↓ returns",
                 "Space    check or uncheck the row for the current draft",
                 "Enter    inspect the row, or follow the focused safe choice",
                 "W        review the current manager's draft; nothing is written before approval",

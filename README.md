@@ -22,7 +22,7 @@ installs it on first use. No system library and no C compiler are needed.
 
 ```sh
 cargo build --workspace                       # debug build
-cargo test --workspace                        # 231 tests; 2 more need root in a VM and are ignored
+cargo test --workspace                        # 235 tests; 2 more need root in a VM and are ignored
 cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo xtask all                               # the gates of spec section 11

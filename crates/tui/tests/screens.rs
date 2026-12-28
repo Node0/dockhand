@@ -1,7 +1,7 @@
 //! All nine screens from fixtures, as plain-text terminal buffers at 120x36
 //! and 80x24. Run with DOCKHAND_BLESS=1 to rewrite the snapshots after an
 //! intended change, then review the diff.
-use dockhand_core::session::Key::{self, Char, Down, Enter, Space, Tab};
+use dockhand_core::session::Key::{self, Char, Down, Enter, Right, Space, Tab, Up};
 use dockhand_providers::sim::{Driver, Stage};
 use dockhand_tui::{HeaderInfo, View};
 
@@ -216,4 +216,16 @@ fn resizing_changes_the_layout_and_never_hides_the_mode() {
     let review = render(&mut driver, 80, 24);
     assert!(review.contains("simulation preview"));
     let _ = Tab;
+}
+
+#[test]
+fn focus_on_the_manager_tabs_is_marked_in_text_and_no_row_is_highlighted() {
+    let mut driver = Driver::new(Stage::Blank);
+    keys(&mut driver, &[Up, Right, Right]);
+    let text = snapshot("10_tab_focus", &mut driver);
+    assert!(text.contains("◂[3  MDADM Manager]▸"), "the focused tab is marked without color");
+    assert!(text.contains("← → Choose a manager"));
+    keys(&mut driver, &[Down]);
+    let text = render(&mut driver, 120, 36);
+    assert!(text.contains("[3  MDADM Manager]") && !text.contains("◂["));
 }

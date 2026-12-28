@@ -33,4 +33,4 @@
   └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 
   N New extent    D Remove from draft    U Undo    W Review                                            Draft  0 staged
-  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit                          Read-only: writes disabled
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs         Read-only: writes disabled

@@ -50,8 +50,18 @@ pub(super) fn header_and_tabs(
         let active = session.active == manager;
         let pad = usize::from(slot - 1);
         // The active tab is also marked with brackets, not color alone.
-        let label = if active { format!("[{}]", text.trim_start()) } else { text };
-        screen.put(x, tab_row, &format!("{label:<pad$}"), if active { Tone::Inverse } else { Tone::Muted });
+        // With focus on the tabs, arrows mark the tab that Left and Right will move from.
+        let label = match (active, session.tab_focus) {
+            (true, true) => format!("◂[{}]▸", text.trim_start()),
+            (true, false) => format!("[{}]", text.trim_start()),
+            (false, _) => text,
+        };
+        let tone = match (active, session.tab_focus) {
+            (true, true) => Tone::Focus,
+            (true, false) => Tone::Inverse,
+            (false, _) => Tone::Muted,
+        };
+        screen.put(x, tab_row, &format!("{label:<pad$}"), tone);
     }
     tab_row + 2
 }
@@ -63,6 +73,9 @@ fn context_actions(session: &Session) -> &'static str {
             Field::FsMountpoint => "Type the mount path    Enter  Done    Esc  Done",
             Field::MdName | Field::ZfsName => "Type the name    Enter  Done    Esc  Done",
         };
+    }
+    if session.tab_focus {
+        return "← → Choose a manager    ↓ Enter its list";
     }
     match session.active {
         Manager::Partition => "N New extent    D Remove from draft    U Undo    W Review",
@@ -93,7 +106,7 @@ pub(super) fn footer(screen: &mut Screen, session: &Session, inventory: &Invento
     screen.put_fit(
         2,
         height - 1,
-        "1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit",
+        "1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs",
         width.saturating_sub(30),
         Tone::Muted,
     );

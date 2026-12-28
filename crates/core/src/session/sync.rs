@@ -21,6 +21,7 @@ impl Session {
             return;
         }
         self.active = manager;
+        self.tab_focus = false;
         let targets: &[StableId] = match remedy {
             Remedy::GoTo { targets, .. } => targets,
             _ => &[],
@@ -77,6 +78,7 @@ impl Session {
     pub(super) fn return_to_origin(&mut self, inventory: &Inventory) {
         let Some(point) = self.return_stack.pop() else { return };
         self.active = point.origin;
+        self.tab_focus = false;
         match point.predicate {
             Predicate::VerifiedLinuxRaidPartitions => {
                 // Same disks, same order, now as their verified partitions.
