@@ -42,10 +42,10 @@ pvesm set tank-guests --disable 0
 writes recorded: 0
 
 == Three blank disks to a mounted cache (1 mount at /srv/cache) ==
-52 keys: 3 Space ↓ Space ↓ Space W Enter W PgDn PgDn Tab Enter Enter 2 E h o t c a c h e Enter / s r v / c a c h e Enter F Enter W Tab Space Tab Enter Enter F Tab Enter Enter M Tab Enter Enter
+50 keys: 3 Space ↓ Space ↓ Space W Enter W Tab Enter Enter 2 E h o t c a c h e Enter / s r v / c a c h e Enter F Enter W Tab Space Tab Enter Enter F Tab Enter Enter M Tab Enter Enter
 
 == Eight blank disks to a RAID 60 (outer Some(("RAID 0", 2)), 2 RAID 6 legs) ==
-51 keys: 3 ↓ ↓ ↓ ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ L ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ Enter W Enter W PgDn PgDn PgDn PgDn PgDn PgDn Tab Enter Enter W PgDn Tab Enter Enter
+45 keys: 3 ↓ ↓ ↓ ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ L ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ Enter W Enter W PgDn Tab Enter Enter W Tab Enter Enter
 
 == Eight blank disks to a stripe of mirrors (pool tank, Some(4) mirror vdevs) ==
-30 keys: 4 ↓ ↓ ↓ ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ L ↓ ↓ Enter W PgDn Tab Enter Enter
+29 keys: 4 ↓ ↓ ↓ ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ L ↓ ↓ Enter W Tab Enter Enter

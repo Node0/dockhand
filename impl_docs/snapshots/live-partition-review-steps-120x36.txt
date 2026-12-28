@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   devhost  /  Ubuntu 24.04             ● LIVE READ-ONLY   inventory generation 1, fresh   MCP off   v0.3
+
+  ┌─ Partition Manager / review / steps and commands ────────────────────────────────────────────────────────────────┐
+  │                                                                                                                  │
+  │  # [Dockhand] plan 97c2  partition 3 blank disks for Linux RAID  generation 1                                    │
+  │  # [Dockhand] each disk is written separately and has its own outcome; a failure after one disk skips the rest   │
+  │                                                                                                                  │
+  │  # [Dockhand] step 1 of 6  gpt.initialize  destructive: nvme0n1                                                  │
+  │  # [Dockhand] does: write a new, empty GPT to blank disk nvme0n1                                                 │
+  │  # [Dockhand] why: 512 logical / 512 physical sectors, 4000797360 sectors in all; both GPT copies are reserved   │
+  │  # [Dockhand] verify: both GPT copies re-read with valid CRCs, protective MBR present                            │
+  │  (dockhand) gpt initialize /dev/disk/by-id/nvme-ORICO_SERIAL-3_1                                     │
+  │      disk-guid=B81EE372-C71E-4C89-B81E-E272C71EAAD6                                                              │
+  │    writes LBA 0 (protective MBR), 1 (header), 2-33 (entries)                                                     │
+  │    writes LBA 4000797327-4000797358 (backup entries), 4000797359 (backup header)                                 │
+  │                                                                                                                  │
+  │  # [Dockhand] step 2 of 6  gpt.add_partition  one_way: nvme0n1                                                   │
+  │  # [Dockhand] does: add one Linux RAID partition spanning the aligned usable region of nvme0n1                   │
+  │  # [Dockhand] why: starts at 1 MiB (LBA 2048), ends on a 1 MiB boundary (LBA 4000794623) leaving 1 MiB free so   │
+  │      a slightly smaller replacement still fits; 1.86 TiB                                                         │
+  │  # [Dockhand] verify: both GPT copies re-read with valid CRCs, kernel node nvme0n1p1 present                     │
+  │  (dockhand) gpt add /dev/disk/by-id/nvme-ORICO_SERIAL-3_1 number=1                                   │
+  │      type=A19D880F-05FC-4D3B-A006-743F0F84911E                                                                   │
+  │    first-lba=2048 last-lba=4000794623 name=Linux RAID guid=C1209A72-CC51-46FE-8120-9B72CC5188B1                  │
+  │    rewrites both entry arrays and both headers; no other sector changes                                          │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │  steps and commands, page 1 of 3                                                                                 │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │  PgDn PgUp  Pages    D or Esc  Back to the summary                                                               │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  N New extent    D Remove from draft    U Undo    W Review                                            Draft  3 staged
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs         Read-only: writes disabled

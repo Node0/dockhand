@@ -61,16 +61,26 @@ async fn dialog_keeps_focus_and_backtracking_preserves_the_form() {
 }
 
 #[tokio::test]
-async fn review_requires_every_page_and_defaults_to_cancel() {
+async fn review_opens_on_the_summary_defaults_to_cancel_and_keeps_the_steps_one_key_away() {
     let (mut app, driver) = app(Stage::Blank, 80, 24);
-    // Stage three disks and review at 80x24, where the plan needs several pages.
+    // Stage three disks and review at 80x24, where the summary needs more than one page.
     press(&mut app, &[C('n'), KeyCode::Down, C('n'), KeyCode::Down, C('n'), C('w')]).await;
-    assert!(text(&app).contains("simulation preview"));
-    assert!(text(&app).contains("page 1 of"));
-    // Apply before reading every page is refused.
+    let screen = text(&app);
+    assert!(screen.contains("simulation preview"));
+    assert!(screen.contains("What changes") && screen.contains("blank disk"), "the summary comes first");
+    assert!(!screen.contains("# [Dockhand] step"), "the step listing is not the first thing shown");
+    assert!(screen.contains("page 1 of"));
+    // Apply before the whole summary has been shown is refused.
     press(&mut app, &[KeyCode::Tab, KeyCode::Enter]).await;
-    assert!(text(&app).contains("Read every page of the plan first."));
+    assert!(text(&app).contains("Read every page of the summary first"));
     assert!(driver.borrow().host.writes().is_empty());
+    // D opens the exact steps and commands. Nothing can be applied from there.
+    press(&mut app, &[C('d')]).await;
+    let screen = text(&app);
+    assert!(screen.contains("steps and commands") && screen.contains("# [Dockhand] step 1 of 6"));
+    press(&mut app, &[KeyCode::Enter]).await;
+    assert!(driver.borrow().host.writes().is_empty(), "Enter in the step view only returns to the summary");
+    assert!(text(&app).contains("What changes") || text(&app).contains("page "));
     for _ in 0..12 {
         press(&mut app, &[KeyCode::PageDown]).await;
     }

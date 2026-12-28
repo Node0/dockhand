@@ -3,6 +3,7 @@ use crate::screen::{Screen, Tone, wrap};
 use dockhand_core::diagnostic::{Diagnostic, Severity};
 use dockhand_core::inventory::Inventory;
 use dockhand_core::layout::{Family, Verdict};
+use dockhand_core::plan::BriefTone;
 use dockhand_core::planner::human_bytes;
 use dockhand_core::remedy::Remedy;
 use dockhand_core::session::{Dialog, Mode, ReviewFocus, Session};
@@ -151,23 +152,44 @@ pub(super) fn draw(screen: &mut Screen, session: &Session, inventory: &Inventory
                 "↑↓  Move    Enter  Choose    Esc  Back".to_owned(),
             )
         }
-        Dialog::Review { plan, lines: plan_lines, page, seen, accepted, focus, .. } => {
+        Dialog::Review { lines: plan_lines, detail: Some(shown), .. } => {
+            // The step view: the exact record of every step and its command.
             let per_page = session.review_page_lines;
-            for line in plan_lines.iter().skip(page * per_page).take(per_page) {
+            let pages = plan_lines.len().div_ceil(per_page.max(1)).max(1);
+            for line in plan_lines.iter().skip(shown * per_page).take(per_page) {
                 let tone = if line.starts_with('#') { Tone::Muted } else { Tone::Active };
                 lines.push(Line(line.clone(), tone));
             }
             lines.push(blank());
+            lines.push(Line(format!("steps and commands, page {} of {pages}", shown + 1), Tone::Muted));
+            (
+                format!("{manager} / review / steps and commands"),
+                "PgDn PgUp  Pages    D or Esc  Back to the summary".to_owned(),
+            )
+        }
+        Dialog::Review { plan, summary, page, seen, accepted, focus, .. } => {
+            let per_page = session.review_page_lines;
+            for line in summary.iter().skip(page * per_page).take(per_page) {
+                let tone = match line.tone {
+                    BriefTone::Heading => Tone::Active,
+                    BriefTone::Text => Tone::Text,
+                    BriefTone::Warning => Tone::Warning,
+                };
+                lines.push(Line(line.text.clone(), tone));
+            }
+            lines.push(blank());
             let unseen = seen.iter().filter(|s| !**s).count();
-            lines.push(Line(
-                format!(
-                    "page {} of {}{}",
-                    page + 1,
-                    seen.len(),
-                    if unseen > 0 { format!("   {unseen} not read yet") } else { String::new() }
-                ),
-                Tone::Muted,
-            ));
+            if seen.len() > 1 {
+                lines.push(Line(
+                    format!(
+                        "page {} of {}{}",
+                        page + 1,
+                        seen.len(),
+                        if unseen > 0 { format!("   {unseen} not read yet: PgDn") } else { String::new() }
+                    ),
+                    Tone::Muted,
+                ));
+            }
             for (index, ack) in plan.acknowledgements.iter().enumerate() {
                 let focused = *focus == ReviewFocus::Acknowledge(index);
                 let mark = if accepted[index] { "[x]" } else { "[ ]" };
@@ -187,9 +209,10 @@ pub(super) fn draw(screen: &mut Screen, session: &Session, inventory: &Inventory
                 Tone::Active,
             ));
             let kind = if session.mode == Mode::Simulation { "simulation preview" } else { "review" };
+            let paging = if seen.len() > 1 { "PgDn PgUp  Pages    " } else { "" };
             (
                 format!("{manager} / {kind}"),
-                "PgDn PgUp  Pages    Tab  Focus    Space  Accept    Enter  Choose    Esc  Cancel".to_owned(),
+                format!("{paging}D  Steps and commands    Tab  Focus    Space  Accept    Enter  Choose    Esc  Cancel"),
             )
         }
         Dialog::Blocked { title, diagnostics } => {

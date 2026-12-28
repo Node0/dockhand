@@ -56,27 +56,29 @@ Tests that rewrite golden files or snapshots after an intended change:
 
 Measured by `cargo run -p dockhand-providers --example traces`, at 120x36.
 
-**Three blank disks to a mounted cache, 52 keys.**
+**Three blank disks to a mounted cache, 50 keys.**
 `3 Space ↓ Space ↓ Space W` asks for a RAID 0 of three blank disks; `Enter`
-follows the handoff to the Partition Manager; `W PgDn PgDn Tab Enter Enter`
+follows the handoff to the Partition Manager; `W Tab Enter Enter`
 reviews, applies, and returns. `2 E hotcache Enter /srv/cache Enter F Enter`
 drafts the format against the pending array and follows the handoff back.
 `W Tab Space Tab Enter Enter` reviews the array, accepts the RAID 0
 acknowledgement, applies, and returns. `F Tab Enter Enter` formats, and
 `M Tab Enter Enter` mounts.
 
-**Eight blank disks to a RAID 60, 51 keys.** `3`, `↓` four times, then
+**Eight blank disks to a RAID 60, 45 keys.** `3`, `↓` four times, then
 `Space ↓` eight times; `L`, `↓` eleven times, `Enter` picks RAID 60;
-`W Enter W`, `PgDn` six times, `Tab Enter Enter` partitions and returns;
-`W PgDn Tab Enter Enter` creates both legs and the outer array.
+`W Enter W PgDn Tab Enter Enter` partitions and returns;
+`W Tab Enter Enter` creates both legs and the outer array.
 
-**Eight blank disks to a stripe of mirrors, 30 keys.** `4`, `↓` four times,
-`Space ↓` eight times, `L ↓ ↓ Enter W PgDn Tab Enter Enter`.
+**Eight blank disks to a stripe of mirrors, 29 keys.** `4`, `↓` four times,
+`Space ↓` eight times, `L ↓ ↓ Enter W Tab Enter Enter`.
 
 Keys: `1`-`4` choose a manager, `Space` checks a row, `W` reviews, `L` compares
 layouts, `E` edits a name or the format form, `U` undoes, `R` rescans, `?`
-helps, `Q` quits. Confirmation defaults to Cancel, and every page of a plan
-must be read before Apply is accepted.
+helps, `Q` quits. `↑` from the top row reaches the manager tabs, where `←` `→`
+choose a manager and `↓` returns. A review opens on a summary of what changes;
+`D` shows every step and its exact command. Confirmation defaults to Cancel,
+and every page of the summary must be shown before Apply is accepted.
 
 ## Permission model
 

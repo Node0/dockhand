@@ -134,11 +134,12 @@ impl Session {
     pub fn refreshed(&mut self, inventory: &Inventory) {
         let dropped = self.drop_vanished(inventory);
         match self.dialog.take() {
-            Some(Dialog::Review { plan, raw, lines, page, seen, accepted, focus }) => {
+            Some(Dialog::Review { plan, raw, lines, brief, summary, page, seen, detail, accepted, focus }) => {
                 if plan.check_fresh(inventory).is_err() || plan.generation != inventory.generation {
                     self.say("The inventory changed. The approval expired and nothing was written. Review again.");
                 } else {
-                    self.dialog = Some(Dialog::Review { plan, raw, lines, page, seen, accepted, focus });
+                    self.dialog =
+                        Some(Dialog::Review { plan, raw, lines, brief, summary, page, seen, detail, accepted, focus });
                 }
             }
             Some(Dialog::MissingTool { provider, because, remedy, kept, details }) => {

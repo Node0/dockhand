@@ -87,7 +87,7 @@ impl Session {
             Err(why) => self.say(why),
             Ok(intent) => {
                 let outcome = Planner::plan(inventory, &intent);
-                self.planned(outcome, lowering);
+                self.planned(inventory, outcome, lowering);
             }
         }
         effect
@@ -149,11 +149,11 @@ impl Session {
     }
 
     /// Turns a planner outcome into the next screen.
-    fn planned(&mut self, outcome: PlanOutcome, lowering: &dyn Lowering) {
+    fn planned(&mut self, inventory: &Inventory, outcome: PlanOutcome, lowering: &dyn Lowering) {
         match outcome {
             PlanOutcome::Ready(plan) => {
                 let text = plan.render(lowering).text;
-                self.open_review(*plan, &text);
+                self.open_review(inventory, *plan, &text);
             }
             PlanOutcome::Needs { because, remedies } => {
                 let Some(remedy) = remedies.into_iter().next() else { return };

@@ -119,10 +119,17 @@ fn screen_06_review() {
     keys(&mut driver, &[Char('3'), Space, Down, Space, Down, Space, Char('w')]);
     let text = snapshot("06_review", &mut driver);
     assert!(text.contains("MDADM Manager / simulation preview"));
+    assert!(text.contains("What changes") && text.contains("array cache"), "the summary comes first");
     assert!(
-        text.contains("md.create  destructive: nvme0n1p1, nvme1n1p1, nvme2n1p1"),
-        "the hazard and its devices are named"
+        text.contains("Destructive to nvme0n1p1, nvme1n1p1, nvme2n1p1"),
+        "the hazard and its devices are named in the summary"
     );
+    // D shows the exact record, where the hazard and devices are named per step.
+    driver.press(Char('d'));
+    let steps = snapshot("06_review_steps", &mut driver);
+    assert!(steps.contains("md.create  destructive: nvme0n1p1, nvme1n1p1, nvme2n1p1"));
+    assert!(steps.contains("mdadm --create /dev/md/cache"));
+    driver.press(Char('d'));
     assert!(text.contains("[ Cancel ]"), "confirmation defaults to Cancel");
     assert!(text.contains("[ ] Losing one member destroys array \"cache\""));
     // Enter on Cancel writes nothing.

@@ -1,3 +1,4 @@
 /target
 *.swp
 .claude/settings.local.json
+design_docs/screenshot_annotations/

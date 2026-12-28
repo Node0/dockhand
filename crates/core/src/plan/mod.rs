@@ -1,8 +1,10 @@
 //! A plan is compiled output. The user states an intent, the planner lowers it
 //! to ordered steps, and each step says what it does, why that value was
 //! chosen, and how success will be verified. Nothing runs that was not displayed.
+mod brief;
 mod render;
 
+pub use brief::{BriefItem, BriefLine, BriefTone};
 pub use render::{Lowering, RenderedPlan};
 
 use crate::catalog::{OpId, Status};

@@ -1,7 +1,7 @@
      Running unittests src/main.rs (target/debug/build/dockhand/7b89d61f6f001963/out/dockhand-7b89d61f6f001963)
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/mcp_stdio.rs (target/debug/build/dockhand/b5e04e69d751f9a7/out/mcp_stdio-b5e04e69d751f9a7)
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
      Running unittests src/lib.rs (target/debug/build/dockhand-core/7f90ee07f12499a0/out/dockhand_core-7f90ee07f12499a0)
 test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/layout_planner.rs (target/debug/build/dockhand-core/f9494ae55e473f40/out/layout_planner-f9494ae55e473f40)
@@ -17,7 +17,7 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/live.rs (target/debug/build/dockhand-linux/a338f1609742020c/out/live-a338f1609742020c)
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
      Running tests/synthetic.rs (target/debug/build/dockhand-linux/ae814a96c88e0ae3/out/synthetic-ae814a96c88e0ae3)
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
      Running unittests src/lib.rs (target/debug/build/dockhand-mcp/491312c42b30bc07/out/dockhand_mcp-491312c42b30bc07)
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running unittests src/lib.rs (target/debug/build/dockhand-providers/05c776b50689c648/out/dockhand_providers-05c776b50689c648)
@@ -27,7 +27,7 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/golden_plans.rs (target/debug/build/dockhand-providers/2fe7e7d8de3f3864/out/golden_plans-2fe7e7d8de3f3864)
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/parse_md_detail.rs (target/debug/build/dockhand-providers/963b2947bf7eb561/out/parse_md_detail-963b2947bf7eb561)
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
      Running tests/parse_md_mdstat.rs (target/debug/build/dockhand-providers/c019c552ed9062e2/out/parse_md_mdstat-c019c552ed9062e2)
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
      Running tests/parse_md_sysfs.rs (target/debug/build/dockhand-providers/2292a77100ab3330/out/parse_md_sysfs-2292a77100ab3330)
@@ -35,7 +35,7 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/parse_zfs_facts.rs (target/debug/build/dockhand-providers/7b835372b2565cdb/out/parse_zfs_facts-7b835372b2565cdb)
 test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/parse_zfs_json.rs (target/debug/build/dockhand-providers/cb2667f6c06d7300/out/parse_zfs_json-cb2667f6c06d7300)
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
      Running tests/parse_zfs_status.rs (target/debug/build/dockhand-providers/657ac5ca5ed56ffd/out/parse_zfs_status-657ac5ca5ed56ffd)
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
      Running tests/sim_fixtures.rs (target/debug/build/dockhand-providers/1a3d35b48af4c44a/out/sim_fixtures-1a3d35b48af4c44a)
@@ -55,7 +55,7 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running unittests src/lib.rs (target/debug/build/dockhand-proxmox/fdf57ebd67f245a8/out/dockhand_proxmox-fdf57ebd67f245a8)
 test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/no_proxmox_tools.rs (target/debug/build/dockhand-proxmox/48efbe35dc839448/out/no_proxmox_tools-48efbe35dc839448)
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
      Running tests/no_secrets.rs (target/debug/build/dockhand-proxmox/f5648c6f7b7211b7/out/no_secrets-f5648c6f7b7211b7)
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/standin_capture.rs (target/debug/build/dockhand-proxmox/4d661a3c552e6c8b/out/standin_capture-4d661a3c552e6c8b)

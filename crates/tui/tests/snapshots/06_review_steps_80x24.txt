@@ -1,0 +1,24 @@
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04                         ● SIMULATION
+    1  Partition       2  Filesystem    [3  MDADM]           4  ZFS
+
+  ┌─ MDADM Manager / review / steps and commands ────────────────────────────┐
+  │                                                                          │
+  │  # [Dockhand] plan 6bd1  create RAID 0 "cache"  3 members  generation    │
+  │      42                                                                  │
+  │  # [Dockhand] usable 3 of 3 disks, survives no failure: one lost         │
+  │      member loses everything                                             │
+  │  # [Dockhand] acknowledge: Losing one member destroys array "cache".     │
+  │      Use it for replaceable data only.                                   │
+  │                                                                          │
+  │  # [Dockhand] step 1 of 1  md.create  destructive: nvme0n1p1,            │
+  │      nvme1n1p1, nvme2n1p1                                                │
+  │  # [Dockhand] does: create a RAID 0 across 3 members, in the slot        │
+  │                                                                          │
+  │  steps and commands, page 1 of 2                                         │
+  │                                                                          │
+  │                                                                          │
+  │  PgDn PgUp  Pages    D or Esc  Back to the summary                       │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  Space Select    L Layouts    E Name    U Undo…              Draft  3 members
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   …   No host writes possible

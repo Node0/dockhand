@@ -185,6 +185,11 @@ All are edits in `design_docs/Dockhand-spec.md`; `git diff 6c37a2e -- design_doc
    the phantom array that has to be stopped before `fs.clear_signature` can work.
 6. Section 4: arrows are not captive to the list (the user's request, 2026-12-28). Up from the
    top row focuses the manager tabs; Left and Right choose a manager; Down returns.
+7. Sections 4 and 10, the review page (the user's annotated screenshot, 2026-12-28): review opens
+   on a summary (each device now and afterwards, hazards with their devices, what is lost, what
+   comes next, what Apply does here); the rendered steps and commands moved behind `D`. **This
+   relaxes one rule:** Apply used to require every page of the rendered plan to have been shown;
+   it now requires every page of the summary. Core's budget goes from 7,500 to 7,900 for it.
 
 ## Unverified assumptions
 

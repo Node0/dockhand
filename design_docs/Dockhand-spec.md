@@ -105,7 +105,7 @@ The six PNGs in `design_docs/screens/` are independent simulated moments. The of
 | 03 MDADM | Checked rows show slot order. The cursor is independent of selection. The stripe preview follows slot order. |
 | 04 ZFS | Expand pool, then vdev, then leaf. Show raw pool allocation separately from dataset space. |
 | 05 Handoff | Offer navigation, explain missing state, preserve the originating form. |
-| 06 Review | Simulation preview. Live review must also offer full target details and a separate confirmation step. |
+| 06 Review | Opens on a summary in the user's terms: each device now and afterwards, each hazard with the devices it applies to, what is lost, what comes next, and what Apply does on this host. The rendered steps and commands are one key away (D). Live review must also offer full target details and a separate confirmation step. |
 | 07 Missing tool | New, text mock-up in section 6. Reuses the dialog of screen 05. |
 | 08 Layout picker | New, described in section 5. |
 | 09 In use by Proxmox | New, text mock-up in section 16. Reuses the dialog of screen 05. |
@@ -470,7 +470,7 @@ Use a Cargo workspace with a single installable dockhand executable. Keep the do
 
 | Component | Responsibility | Budget, production lines |
 |---|---|---|
-| core | Typed IDs, graph, catalog, intents, drafts, layout planner, safety decisions, plan rendering, reducer | 7,500 |
+| core | Typed IDs, graph, catalog, intents, drafts, layout planner, safety decisions, plan rendering, plan summary, reducer | 7,900 |
 | linux | sysfs, udev data files, mountinfo, swaps, host identity, low-level probes | 1,700 |
 | provision | Provider diagnosis, package manager adapters, grades, elevation display | 1,300 |
 | providers | Partition, filesystem, MD, ZFS: inspect, build argv, parse, verify. Separate simulation implementation | 3,500 |
@@ -482,7 +482,7 @@ Use a Cargo workspace with a single installable dockhand executable. Keep the do
 | dockhand | The single executable: mode dispatch, glue, and plain-text reports | 400 |
 | xtask | The gates in section 11 | 700 |
 
-The total is 20,700 lines, up from 18,400 as first written for 0.3 and 17,000 in 0.2. *Proposed after Phases 0 to 6, for the author's review:* core grew from 4,000 to 7,500 because the catalog is about 1,300 lines of typed data on its own, and because the reducer (four drafts, dialogs, the return stack) lives in core so that the terminal holds no state and the acceptance trace runs without a terminal; tui shrank from 3,500 to 1,500 for the same reason. provision, proxmox, and mcp each came in slightly over their first estimates. The `dockhand` row is new: the table had no place for the executable itself. The budgets exist so that any one component, with its tests, fits comfortably in a model's context. They are first estimates. Report actuals at each milestone. If a budget is wrong, change it here with a reason instead of quietly exceeding it. No source file should pass 500 lines.
+The total is 21,100 lines, up from 18,400 as first written for 0.3 and 17,000 in 0.2. *Proposed after Phases 0 to 6, for the author's review:* core grew from 4,000 to 7,500 because the catalog is about 1,300 lines of typed data on its own, and because the reducer (four drafts, dialogs, the return stack) lives in core so that the terminal holds no state and the acceptance trace runs without a terminal; tui shrank from 3,500 to 1,500 for the same reason. provision, proxmox, and mcp each came in slightly over their first estimates. The `dockhand` row is new: the table had no place for the executable itself. The budgets exist so that any one component, with its tests, fits comfortably in a model's context. They are first estimates. Report actuals at each milestone. If a budget is wrong, change it here with a reason instead of quietly exceeding it. No source file should pass 500 lines. Core then went from 7,500 to 7,900 for the review summary (below), which is derived from the plan and the inventory and so sits beside the renderer.
 
 Entry points are `dockhand` (live inspection only), `dockhand demo` (synthetic), `dockhand doctor` (provider diagnosis as plain text, no TUI), `dockhand catalog` (prints every operation and its status), `dockhand mcp` (stdio, read and plan), `dockhand mcp --demo`, and `dockhand tui --write` (explicit local authorization).
 
@@ -565,7 +565,7 @@ Construct commands as argument vectors with fixed root-owned executable paths, a
 
 ### The rendered plan
 
-The review page, the journal, `plan_preview` over MCP, and golden-file tests all use one renderer. Each step has four hint lines followed by the command.
+The review page's step view, the journal, `plan_preview` over MCP, and golden-file tests all use one renderer. Each step has four hint lines followed by the command. The review page opens on a summary derived from the same plan, not on this listing: the listing is the exact record, and the summary is what the user is asked to approve. Apply requires every page of the summary to have been shown and every acknowledgement accepted. It no longer requires paging through every step.
 
 ```
 # [Dockhand] plan 7f3a  create RAID 50 "fifty"  6 disks  generation 42

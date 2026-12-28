@@ -3,7 +3,7 @@ use super::{Effect, Key, Mode, Session};
 use crate::diagnostic::Diagnostic;
 use crate::inventory::Inventory;
 use crate::layout::{Family, LayoutPicker, LayoutRow, Verdict};
-use crate::plan::Plan;
+use crate::plan::{BriefItem, BriefLine, Plan};
 use crate::provider::Provider;
 use crate::remedy::{Manager, Predicate, Remedy};
 
@@ -41,14 +41,22 @@ pub enum Dialog {
         cursor: usize,
         disks: usize,
     },
-    /// Screen 06: the rendered plan, paged, with a separate confirmation.
+    /// Screen 06: what the plan changes, then a separate confirmation. The
+    /// rendered steps and commands are one key away.
     Review {
         plan: Box<Plan>,
         /// The rendered plan before wrapping, kept so it can be paged again.
         raw: String,
+        /// The rendered steps and commands, wrapped.
         lines: Vec<String>,
+        /// The summary before and after wrapping.
+        brief: Vec<BriefItem>,
+        summary: Vec<BriefLine>,
+        /// The summary page shown, and which summary pages have been shown.
         page: usize,
         seen: Vec<bool>,
+        /// `Some(page)` while the step view is open.
+        detail: Option<usize>,
         accepted: Vec<bool>,
         focus: ReviewFocus,
     },
@@ -98,26 +106,36 @@ impl Dialog {
 impl Session {
     /// Opens the review page for a ready plan. Rendering is done by the caller,
     /// which owns the argv lowering.
-    pub fn open_review(&mut self, plan: Plan, rendered: &str) {
+    pub fn open_review(&mut self, inventory: &Inventory, plan: Plan, rendered: &str) {
+        let here = match self.mode {
+            Mode::Simulation => "This is a simulation. Apply changes the simulated host only. No real disk is touched.",
+            Mode::LiveReadOnly => {
+                "This build cannot write to disks. Apply is disabled, and nothing here changes the host."
+            }
+        };
+        let returns_to = self.return_stack.last().map(|point| point.origin);
+        let brief = plan.brief(inventory, returns_to, here);
+        let summary = BriefItem::wrap(&brief, self.review_width);
         let lines = Dialog::wrap_plan(rendered, self.review_width);
-        let pages = Dialog::review_pages(&lines, self.review_page_lines);
-        let mut seen = vec![false; pages];
+        let mut seen = vec![false; summary.len().div_ceil(self.review_page_lines.max(1)).max(1)];
         seen[0] = true;
         let accepted = vec![false; plan.acknowledgements.len()];
-        let raw = rendered.to_owned();
         self.dialog = Some(Dialog::Review {
             plan: Box::new(plan),
-            raw,
+            raw: rendered.to_owned(),
             lines,
+            brief,
+            summary,
             page: 0,
             seen,
+            detail: None,
             accepted,
             focus: ReviewFocus::Cancel,
         });
     }
 
-    /// Tells the session how much of a plan one review page can show. When
-    /// that changes under an open review, the plan is paged again and every
+    /// Tells the session how much one review page can show. When that changes
+    /// under an open review, both views are paged again and every summary
     /// page must be visited again: what counts as read is what was shown.
     pub fn set_review_geometry(&mut self, width: usize, page_lines: usize) {
         if (width, page_lines) == (self.review_width, self.review_page_lines) {
@@ -125,11 +143,15 @@ impl Session {
         }
         self.review_width = width;
         self.review_page_lines = page_lines;
-        if let Some(Dialog::Review { raw, lines, page, seen, .. }) = &mut self.dialog {
+        if let Some(Dialog::Review { raw, lines, brief, summary, page, seen, detail, .. }) = &mut self.dialog {
             *lines = Dialog::wrap_plan(raw, width);
-            *seen = vec![false; Dialog::review_pages(lines, page_lines)];
+            *summary = BriefItem::wrap(brief, width);
+            *seen = vec![false; summary.len().div_ceil(page_lines.max(1)).max(1)];
             *page = 0;
             seen[0] = true;
+            if detail.is_some() {
+                *detail = Some(0);
+            }
         }
     }
 
@@ -210,51 +232,74 @@ impl Session {
                 self.dialog = Some(Dialog::LayoutPicker { family, rows, cursor, disks });
                 Effect::None
             }
-            Dialog::Review { plan, raw, lines, mut page, mut seen, mut accepted, mut focus } => {
+            Dialog::Review {
+                plan,
+                raw,
+                lines,
+                brief,
+                summary,
+                mut page,
+                mut seen,
+                mut detail,
+                mut accepted,
+                mut focus,
+            } => {
                 let pages = seen.len();
                 let order: Vec<ReviewFocus> = std::iter::once(ReviewFocus::Cancel)
                     .chain((0..accepted.len()).map(ReviewFocus::Acknowledge))
                     .chain([ReviewFocus::Apply])
                     .collect();
                 let at = order.iter().position(|f| *f == focus).unwrap_or(0);
-                match key {
-                    Key::Esc => {
-                        self.say("Review cancelled. Nothing was written.");
-                        return Effect::None;
+                let mut effect = Effect::None;
+                if let Some(shown) = detail {
+                    // The step view: the exact record. Esc returns to the summary.
+                    let detail_pages = Dialog::review_pages(&lines, self.review_page_lines);
+                    match key {
+                        Key::PageDown | Key::Down => detail = Some((shown + 1).min(detail_pages - 1)),
+                        Key::PageUp | Key::Up => detail = Some(shown.saturating_sub(1)),
+                        Key::Char('d' | 'D') | Key::Esc | Key::Enter => detail = None,
+                        Key::Char('r' | 'R') => effect = Effect::Refresh,
+                        _ => {}
                     }
-                    Key::Char('r' | 'R') => {
-                        // A rescan with relevant changes expires the approval.
-                        self.dialog = Some(Dialog::Review { plan, raw, lines, page, seen, accepted, focus });
-                        return Effect::Refresh;
-                    }
-                    Key::PageDown | Key::Down => page = (page + 1).min(pages - 1),
-                    Key::PageUp | Key::Up => page = page.saturating_sub(1),
-                    Key::Tab => focus = order[(at + 1) % order.len()],
-                    Key::BackTab => focus = order[(at + order.len() - 1) % order.len()],
-                    Key::Space => {
-                        if let ReviewFocus::Acknowledge(index) = focus {
-                            accepted[index] = !accepted[index];
-                        }
-                    }
-                    Key::Enter => match focus {
-                        ReviewFocus::Cancel => {
+                } else {
+                    match key {
+                        Key::Esc => {
                             self.say("Review cancelled. Nothing was written.");
                             return Effect::None;
                         }
-                        ReviewFocus::Acknowledge(index) => accepted[index] = !accepted[index],
-                        ReviewFocus::Apply => {
-                            if let Some(refusal) = self.apply_refusal(&plan, &seen, &accepted) {
-                                self.say(refusal);
-                            } else {
-                                return Effect::Apply(plan);
+                        // A rescan with relevant changes expires the approval.
+                        Key::Char('r' | 'R') => effect = Effect::Refresh,
+                        Key::Char('d' | 'D') => detail = Some(0),
+                        Key::PageDown | Key::Down => page = (page + 1).min(pages - 1),
+                        Key::PageUp | Key::Up => page = page.saturating_sub(1),
+                        Key::Tab => focus = order[(at + 1) % order.len()],
+                        Key::BackTab => focus = order[(at + order.len() - 1) % order.len()],
+                        Key::Space => {
+                            if let ReviewFocus::Acknowledge(index) = focus {
+                                accepted[index] = !accepted[index];
                             }
                         }
-                    },
-                    _ => {}
+                        Key::Enter => match focus {
+                            ReviewFocus::Cancel => {
+                                self.say("Review cancelled. Nothing was written.");
+                                return Effect::None;
+                            }
+                            ReviewFocus::Acknowledge(index) => accepted[index] = !accepted[index],
+                            ReviewFocus::Apply => {
+                                if let Some(refusal) = self.apply_refusal(&plan, &seen, &accepted) {
+                                    self.say(refusal);
+                                } else {
+                                    return Effect::Apply(plan);
+                                }
+                            }
+                        },
+                        _ => {}
+                    }
+                    seen[page] = true;
                 }
-                seen[page] = true;
-                self.dialog = Some(Dialog::Review { plan, raw, lines, page, seen, accepted, focus });
-                Effect::None
+                self.dialog =
+                    Some(Dialog::Review { plan, raw, lines, brief, summary, page, seen, detail, accepted, focus });
+                effect
             }
             Dialog::Blocked { title, diagnostics } => match key {
                 Key::Char('c' | 'C') => {
@@ -298,7 +343,7 @@ impl Session {
     /// Why Apply may not proceed yet, if anything.
     fn apply_refusal(&self, plan: &Plan, seen: &[bool], accepted: &[bool]) -> Option<String> {
         if seen.iter().any(|s| !s) {
-            return Some("Read every page of the plan first.".to_owned());
+            return Some("Read every page of the summary first: PgDn.".to_owned());
         }
         if accepted.iter().any(|a| !a) {
             return Some("Accept each acknowledgement first: Tab to it, then Space.".to_owned());
