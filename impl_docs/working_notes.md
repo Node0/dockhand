@@ -214,6 +214,13 @@ All are edits in `design_docs/Dockhand-spec.md`; `git diff 6c37a2e -- design_doc
 - No configuration file: protected identities, the mount root (`/srv`), and color mode are
   fixed or detected. Live mode protects no pool by name.
 - Screens 01 to 04 do not show running operations, and there is no background refresh.
+- **Reported by the user, 2026-12-28: the header's `(gen N)` is confusing.** It is the
+  inventory generation that plans are checked against, and it goes up by one on every `R`, so it
+  reads as a refresh counter nobody asked for. Requested instead: automatic refresh, with the
+  interval set on a configuration screen, a sensible default, 5 s as the fastest and 90 s as
+  the slowest (for the least load on a rebuilding array). To do: drop the generation from the
+  header and keep only the age; add the timer and the screen. The spec is silent on a refresh
+  interval, so this also needs a spec edit.
 - Several keys of section 4 are not bound yet (S scrub, D datasets, P properties, C pool
   builder as a separate mode). Export is on `X` and pool purpose on `G`, which the spec does not assign.
 - Package manager adapters other than apt return documentation only.
