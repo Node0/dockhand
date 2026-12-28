@@ -105,10 +105,7 @@ pub(super) fn draw(screen: &mut Screen, session: &Session, inventory: &Inventory
             )
         }
         Dialog::LayoutPicker { family, rows, cursor, disks } => {
-            lines.push(Line(
-                format!("{:<20} {:>11}  {:<24} {}", "LAYOUT", "USABLE", "SURVIVES", "REBUILD / WHY NOT"),
-                Tone::Muted,
-            ));
+            lines.push(Line(format!("  {:<38} {:>11}  {}", "LAYOUT", "USABLE", "SURVIVES"), Tone::Muted));
             for (index, row) in rows.iter().enumerate() {
                 let pointer = if index == *cursor { '›' } else { ' ' };
                 let line = match &row.verdict {
@@ -120,21 +117,33 @@ pub(super) fn draw(screen: &mut Screen, session: &Session, inventory: &Inventory
                         // The two survival numbers, always shown separately.
                         let survives = format!("{} for certain, {} at best", f.guaranteed, f.best_case);
                         Line(
-                            format!(
-                                "{pointer} {label:<18} {:>11}  {survives:<24} {}; grows: {}",
-                                human_bytes(f.usable_bytes),
-                                f.rebuild,
-                                f.growth
-                            ),
+                            format!("{pointer} {label:<38} {:>11}  {survives}", human_bytes(f.usable_bytes)),
                             if index == *cursor { Tone::Focus } else { Tone::Text },
                         )
                     }
-                    Verdict::Illegal { reason, nearest } => Line(
-                        format!("{pointer} {:<18} {:>11}  {reason}. {nearest}", row.label, "not here"),
+                    // Illegal rows stay visible, with the reason.
+                    Verdict::Illegal { reason, .. } => Line(
+                        format!("{pointer} {:<38} {:>11}  {reason}", row.label, "not here"),
                         if index == *cursor { Tone::Focus } else { Tone::Muted },
                     ),
                 };
                 lines.push(line);
+            }
+            lines.push(blank());
+            // The row under the cursor, in full.
+            match rows.get(*cursor).map(|r| &r.verdict) {
+                Some(Verdict::Legal(f)) => {
+                    lines.push(text(format!("Rebuild    {}", f.rebuild)));
+                    lines.push(text(format!("Grows by   {}", f.growth)));
+                    if let Some(note) = f.note {
+                        lines.push(Line(format!("Note       {note}"), Tone::Warning));
+                    }
+                }
+                Some(Verdict::Illegal { reason, nearest }) => {
+                    lines.push(Line(format!("Why not    {reason}"), Tone::Warning));
+                    lines.push(text(format!("Instead    {nearest}")));
+                }
+                None => {}
             }
             let kind = if *family == Family::Md { "Linux MD" } else { "OpenZFS" };
             (

@@ -1,0 +1,145 @@
+OPERATION                  HAZARD       STATUS     LAB  WHAT IT DOES
+md.list                    observe      planned    yes  List MD arrays from sysfs and udev.
+md.detail                  observe      planned    yes  Show one array's members, state, and geometry.
+md.examine                 observe      planned    yes  Read the MD superblock on one member.
+md.examine_bitmap          observe      planned         Read the write-intent bitmap on one member.
+md.examine_badblocks       observe      planned         List the bad block log of one member.
+md.query                   observe      planned         Say whether a device is an array or a member.
+md.platform                observe      planned         Report firmware RAID capabilities. Firmware RAID is reported only.
+md.readiness               observe      planned         Report whether the array will come back after a reboot, with the exact lines to add.
+md.monitor_once            observe      planned         Check every array once. The distribution's monitor service stays in charge.
+md.create                  destructive  simulated  yes  Create one array: linear, RAID 0, 1, 4, 5, 6, or 10. [every member]
+md.create_nested           destructive  simulated  yes  Create a two-layer array such as RAID 1+0, 0+1, 50, or 60: each leg, then the outer array. [every member]
+md.assemble                reversible   planned    yes  Assemble a stopped array by UUID from named members.
+md.assemble_readonly       reversible   planned         Assemble an array read-only, for inspection before trusting it.
+md.assemble_degraded       salvage      planned         Start an array with members missing. Shows what is missing.
+md.assemble_forced         salvage      planned         Assemble from members whose event counts disagree. Shows what would be discarded.
+md.stop                    reversible   planned    yes  Stop an idle array. The outer array before its legs.
+md.set_readonly            reversible   planned         Make an array read-only.
+md.set_readwrite           reversible   planned         Make a read-only array writable again.
+md.add_spare               destructive  planned    yes  Add a disk to an array as a spare. [the added disk only]
+md.re_add                  reversible   planned    yes  Return a recently removed member, using the bitmap for a short resync.
+md.fail                    reversible   planned    yes  Mark one member as failed. Blocked if the array would be lost.
+md.remove                  reversible   planned    yes  Remove a failed or spare member from an array.
+md.replace                 destructive  planned    yes  Copy a member onto a new disk while the old one stays in service. [the new disk only]
+md.set_write_mostly        reversible   planned         Mark a mirror member so reads prefer the others.
+md.set_failfast            reversible   planned         Make a mirror member fail fast on I/O errors.
+md.scrub_check             reversible   planned    yes  Read every stripe and count mismatches. Changes no data.
+md.scrub_stop              reversible   planned    yes  Stop a running check.
+md.scrub_repair            one_way      planned         Rewrite mismatched stripes. On RAID 1 it cannot know which copy was right.
+md.set_sync_speed          reversible   planned         Set the resync speed limits of one array.
+md.set_bitmap              reversible   planned    yes  Add or remove the internal write-intent bitmap.
+md.set_consistency         reversible   planned    yes  Choose resync or a partial parity log for a RAID 5.
+md.add_journal             destructive  planned    yes  Add a write journal device to a RAID 4, 5, or 6. [the journal disk]
+md.grow_members            one_way      planned    yes  Reshape an array onto more members.
+md.grow_size               one_way      planned         Use the extra space after every member was replaced by a larger one.
+md.shrink_members          destructive  planned         Reshape an array onto fewer members.
+md.set_array_size          destructive  planned         Reduce the size the array presents, before a shrink.
+md.change_level            one_way      planned    yes  Change the RAID level along the explicit transition table.
+md.change_chunk            one_way      planned         Change the chunk size by reshaping.
+md.change_layout           one_way      planned         Change the parity or copy layout by reshaping.
+md.resume_reshape          one_way      planned         Continue a reshape after an interruption.
+md.rename                  reversible   planned         Update the array's name or home host at assembly.
+md.zero_superblock         destructive  planned    yes  Erase the MD superblock on one member of a stopped array. [one stopped member at a time]
+zpool.list                 observe      simulated  yes  List pools with raw size, allocation, and health.
+zpool.status               observe      simulated  yes  Show a pool's vdev tree, leaf states, errors, and scan state.
+zpool.get                  observe      planned    yes  Read pool properties and feature flags.
+zpool.version              observe      planned    yes  Report the OpenZFS tools and module versions.
+zpool.iostat               observe      planned         Show I/O statistics per pool and vdev.
+zpool.history              observe      planned         Show the commands that changed a pool.
+zpool.events               observe      planned         Show the kernel's ZFS event log.
+zpool.import_scan          observe      planned    yes  Scan for pools that could be imported. Imports nothing.
+zpool.upgrade_report       observe      planned    yes  List the features a pool has and lacks. Changes nothing.
+zpool.create               destructive  simulated  yes  Create a pool from the planned vdevs and support devices. [every disk]
+zpool.add                  one_way      planned    yes  Add a vdev or support device to a pool. Permanent when the pool contains RAIDZ. [destructive to the added disks]
+zpool.attach               reversible   planned    yes  Turn a disk into a mirror, or widen a mirror. [destructive to the added disk]
+zpool.raidz_expand         one_way      planned         Widen a RAIDZ vdev by one disk. [destructive to the added disk]
+zpool.detach               reversible   planned    yes  Remove one side of a mirror. Blocked if the pool would be lost.
+zpool.replace              destructive  planned    yes  Rebuild one leaf onto a new disk. [the new disk only]
+zpool.offline              reversible   planned    yes  Take one leaf offline. Blocked if the pool would be lost.
+zpool.online               reversible   planned    yes  Bring an offline leaf back.
+zpool.clear                reversible   planned         Clear a pool's error counters, after showing them.
+zpool.reopen               reversible   planned         Reopen a pool's devices.
+zpool.remove               one_way      planned    yes  Evacuate and remove a vdev. Not for pools with top-level RAIDZ.
+zpool.split                one_way      planned    yes  Make a second pool from one side of every mirror.
+zpool.checkpoint           reversible   planned    yes  Record a pool-wide checkpoint to rewind to.
+zpool.checkpoint_discard   one_way      planned    yes  Discard the pool checkpoint.
+zpool.scrub                reversible   planned    yes  Read and verify every block in the pool.
+zpool.scrub_pause          reversible   planned    yes  Pause a running scrub.
+zpool.scrub_stop           reversible   planned         Stop a running scrub.
+zpool.resilver             reversible   planned         Restart a deferred resilver.
+zpool.trim                 reversible   planned    yes  Start, suspend, or cancel a TRIM of free space.
+zpool.initialize           reversible   planned    yes  Start, suspend, or cancel writing to free space only.
+zpool.set                  reversible   planned         Set an allowlisted pool property.
+zpool.upgrade              one_way      planned         Enable newer pool features. Repeats the portability question.
+zpool.reguid               one_way      planned         Give a pool a new GUID.
+zpool.sync                 reversible   planned         Force pending writes to disk.
+zpool.wait                 reversible   planned    yes  Wait for a pool activity to finish, tracking progress.
+zpool.prefetch             reversible   planned         Load pool metadata into memory.
+zpool.ddtprune             one_way      planned         Prune old single-reference entries from the dedup table.
+zpool.export               reversible   simulated  yes  Export a pool so another host can import it. Refused while a volume is open.
+zpool.import               reversible   planned    yes  Import a pool by GUID, without mounting.
+zpool.import_readonly      reversible   planned         Import a pool read-only by GUID.
+zpool.import_foreign       salvage      planned         Import a pool last used by another host. Shows that host and when.
+zpool.import_missing_log   salvage      planned         Import a pool whose log device is gone. Recent synchronous writes are lost.
+zpool.import_recover       salvage      planned         Import by discarding the last transactions, always after its dry run.
+zpool.import_rewind        destructive  planned         Import and rewind to the checkpoint. Everything after it is lost. [everything written after the checkpoint]
+zpool.import_destroyed     salvage      planned    yes  Find and import a pool that was destroyed.
+zpool.destroy              destructive  planned    yes  Destroy a pool. Lists datasets, snapshots, and mounts first.
+zpool.labelclear           destructive  planned    yes  Erase the ZFS label on one device. Never a member of an importable pool. [one device]
+zfs.list                   observe      simulated  yes  List datasets, volumes, and snapshots with their space.
+zfs.get                    observe      planned    yes  Read dataset properties, with local or inherited source.
+zfs.version                observe      planned    yes  Report the OpenZFS tools and module versions.
+zfs.wait                   observe      planned         Wait for a dataset's background deletion to finish.
+zfs.userspace              observe      planned         Show space used per user.
+zfs.groupspace             observe      planned         Show space used per group.
+zfs.projectspace           observe      planned         Show space used per project.
+zfs.holds                  observe      planned         List the holds on a snapshot.
+zfs.diff                   observe      planned         Show what changed between two snapshots.
+zfs.create                 reversible   simulated  yes  Create a filesystem dataset with a reviewed mountpoint.
+zfs.create_volume          reversible   planned         Create a volume of a fixed size.
+zfs.set                    reversible   planned         Set an allowlisted dataset property.
+zfs.inherit                reversible   planned         Return a dataset property to its inherited value.
+zfs.rename                 reversible   planned         Rename a dataset or snapshot.
+zfs.mount                  reversible   planned         Mount one dataset at its mountpoint.
+zfs.unmount                reversible   planned         Unmount one dataset.
+zfs.share                  reversible   planned         Share a dataset over NFS or SMB as its properties say.
+zfs.unshare                reversible   planned         Stop sharing a dataset.
+zfs.snapshot               reversible   planned    yes  Take a snapshot.
+zfs.bookmark               reversible   planned    yes  Bookmark a snapshot for later incremental sends.
+zfs.hold                   reversible   planned    yes  Place a hold so a snapshot cannot be destroyed.
+zfs.release                reversible   planned    yes  Release a hold on a snapshot.
+zfs.clone                  reversible   planned    yes  Create a writable dataset from a snapshot.
+zfs.promote                reversible   planned    yes  Make a clone independent of its origin.
+zfs.rollback               destructive  planned    yes  Return a dataset to a snapshot. Lists newer snapshots and data that would be lost. [everything written after the snapshot]
+zfs.send                   reversible   planned    yes  Send a snapshot stream to another local pool.
+zfs.receive                reversible   planned    yes  Receive a snapshot stream, including resume and abort.
+zfs.redact                 reversible   planned         Create a redaction bookmark for a redacted send.
+zfs.load_key               reversible   planned         Load an encryption key. The passphrase goes by pipe only.
+zfs.unload_key             reversible   planned         Unload an encryption key.
+zfs.change_key             reversible   planned         Change an encryption key. The passphrase goes by pipe only.
+zfs.allow                  reversible   planned         Delegate a permission on a dataset.
+zfs.unallow                reversible   planned         Remove a delegated permission.
+zfs.project                reversible   planned         Set or clear project IDs on directories.
+zfs.upgrade                one_way      planned         Upgrade a dataset's on-disk filesystem version.
+zfs.rewrite                one_way      planned         Rewrite existing files so new properties apply. Snapshots keep the old blocks.
+zfs.destroy                destructive  planned    yes  Destroy a dataset or snapshot, after a dry run. Recursion lists every victim.
+gpt.inspect                observe      simulated       Show a disk's partition table and free extents.
+gpt.initialize             destructive  simulated       Write a new, empty GPT to a blank disk. [blank disks only]
+gpt.add_partition          one_way      simulated       Add one partition into verified free space. Existing partitions are never moved or removed.
+gpt.clone_layout           destructive  planned         Copy a proposed layout onto other blank disks, with new GUIDs and a separate outcome per disk. [blank disks only]
+fs.inspect                 observe      simulated       Show signatures, UUID, label, capacity, use, owner, and mount options.
+fs.probe                   observe      planned         Probe one device for signatures directly. Without root, signatures are only as udev last recorded them.
+fs.format_ext4             destructive  simulated  yes  Create an ext4 filesystem on an empty partition or an assembled idle array.
+fs.format_xfs              destructive  planned    yes  Create an XFS filesystem on an empty partition or an assembled idle array.
+fs.mount                   reversible   simulated       Mount a filesystem for this session. It does not survive a reboot.
+fs.unmount                 reversible   planned         Unmount a filesystem. Never lazy or forced.
+fs.clear_signature         destructive  planned         Erase one signature: one device, one signature type, one offset. [one device, one signature type, one offset]
+pve.list_storage           observe      simulated       List registered Proxmox storage and what backs it.
+pve.list_consumers         observe      simulated       List guests, passed-through devices, and replication jobs that use local storage.
+pve.boot_report            observe      simulated       Report boot disks, boot partitions, and any listed partition that no longer exists.
+pve.show_registration      observe      simulated       Print the pvesm add line for a dataset. Never runs it.
+pve.replace_boot_disk      destructive  planned         Replace a disk in a redundant rpool so that the new disk can boot. [the new disk only]
+
+141 operations: 123 planned, 18 simulated, 0 lab_verified.
+LAB marks operations exercised in lab VMs with captured output. None is live: live writes need lab_verified on the running platform.

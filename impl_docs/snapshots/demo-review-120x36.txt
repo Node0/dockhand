@@ -16,12 +16,12 @@
   │  # [Dockhand] why: chunk 512K x 3 data members = 1.5M full stripe                                                │
   │  # [Dockhand] verify: array found by UUID, raid0, 3 slots in this order, state clean, size within 1%             │
   │  mdadm --create /dev/md/cache --level=0 --raid-devices=3 --chunk=512 \                                           │
-  │  --metadata=1.2 /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-A-part1 \                                                │
-  │  /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-B-part1 \                                                               │
-  │  /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-C-part1                                                                 │
+  │        --metadata=1.2 /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-A-part1 \                                          │
+  │        /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-B-part1 \                                                         │
+  │        /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-C-part1                                                           │
   │                                                                                                                  │
   │  page 1 of 1                                                                                                     │
-  │  [ ] Losing one member destroys array "cache". Use it for replaceable data only.                                 │
+  │    [ ] Losing one member destroys array "cache". Use it for replaceable data only.                               │
   │  [ Cancel ]      Apply in simulation                                                                             │
   │                                                                                                                  │
   │                                                                                                                  │

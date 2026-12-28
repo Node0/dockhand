@@ -1,0 +1,51 @@
+== Stale-device rejection ==
+reviewed: # [Dockhand] plan affd  partition 3 blank disks for Linux RAID  generation 41
+then: the drive in the nvme1n1 slot is replaced by one with serial LAB-NV-X
+phase: Expired
+✖ IDENTITY_CHANGED       disk-b changed after this plan was reviewed.
+                         The approval has expired. Review the plan again.
+  skipped   gpt.initialize  not started
+  skipped   gpt.add_partition  not started
+  skipped   gpt.initialize  not started
+  skipped   gpt.add_partition  not started
+  skipped   gpt.initialize  not started
+  skipped   gpt.add_partition  not started
+FAILURE: 2026-12-28T09:14:02Z - plan - ~~~ approval expired: disk-b changed after this plan was reviewed. ~~~
+writes recorded: 0
+
+== Blocked Proxmox export ==
+-- as found
+✖ PVE_STORAGE_ACTIVE     Pool tank backs Proxmox storage "tank-guests", used by VM 102 (running).
+                         Proxmox would import it again within seconds. Disable the storage first.
+✖ PVE_GUEST_USES         VM 102 is running and uses pool tank.
+                         Shut down VM 102 in Proxmox, then check again.
+✖ VOLUME_OPEN            Volume tank/guests/vm-102-disk-0 on pool tank is open.
+                         An export would wait in the kernel, beyond the reach of SIGKILL, until the volume is closed. Close it first.
+-- after `pvesm set tank-guests --disable 1` in another terminal
+✖ PVE_GUEST_USES         VM 102 is running and uses pool tank.
+                         Shut down VM 102 in Proxmox, then check again.
+✖ VOLUME_OPEN            Volume tank/guests/vm-102-disk-0 on pool tank is open.
+                         An export would wait in the kernel, beyond the reach of SIGKILL, until the volume is closed. Close it first.
+-- after VM 102 is shut down in Proxmox
+# [Dockhand] plan 8ae4  export pool tank  generation 62
+# [Dockhand] notice PVE_GUEST_USES: VM 102 will not start until the pool is back and enabled again.
+# [Dockhand] notice PVE_GUEST_USES: CT 101 will not start until the pool is back and enabled again.
+
+# [Dockhand] step 1 of 1  zpool.export  reversible: tank
+# [Dockhand] does: export pool tank so another host can import it
+# [Dockhand] why: no enabled storage, no running guest, and no open volume uses the pool, checked just before launch
+# [Dockhand] verify: pool GUID 14501776596005765913 is no longer imported; a timeout is reported as uncertain, never as nothing happened
+zpool export tank
+
+# [Dockhand] afterward: after importing the pool again, enable storage tank-guests  (from documentation, not checked here)
+pvesm set tank-guests --disable 0
+writes recorded: 0
+
+== Three blank disks to a mounted cache (1 mount at /srv/cache) ==
+52 keys: 3 Space ↓ Space ↓ Space W Enter W PgDn PgDn Tab Enter Enter 2 E h o t c a c h e Enter / s r v / c a c h e Enter F Enter W Tab Space Tab Enter Enter F Tab Enter Enter M Tab Enter Enter
+
+== Eight blank disks to a RAID 60 (outer Some(("RAID 0", 2)), 2 RAID 6 legs) ==
+51 keys: 3 ↓ ↓ ↓ ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ L ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ Enter W Enter W PgDn PgDn PgDn PgDn PgDn PgDn Tab Enter Enter W PgDn Tab Enter Enter
+
+== Eight blank disks to a stripe of mirrors (pool tank, Some(4) mirror vdevs) ==
+30 keys: 4 ↓ ↓ ↓ ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ Space ↓ L ↓ ↓ Enter W PgDn Tab Enter Enter

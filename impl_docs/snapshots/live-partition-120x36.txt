@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   devhost  /  Ubuntu 24.04                   ● LIVE READ-ONLY   inventory fresh (gen 1)   MCP off   v0.3
+
+
+  [1  Partition Manager]         2  Filesystem Manager        3  MDADM Manager             4  ZFS Manager
+
+  ┌─ Physical disks ──────────────────────────────────────────────────┐ ┌─ GPT layout ───────────────────────────────┐
+  │     DEVICE         SIZE       TABLE       ROLE           STATE    │ │ Path                /dev/disk/by-id/nvme-… │
+  │›[ ] nvme0n1        1.86 TiB   none        blank          free     │ │ Serial              SERIAL-3   │
+  │ [ ] nvme1n1        1.86 TiB   none        blank          free     │ │ Logical / physical  512 B / 512 B          │
+  │ [ ] nvme2n1        1.86 TiB   none        blank          free     │ │ GPT                 none • observed        │
+  │ [-] sda            1.82 TiB   GPT                        boot     │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  └───────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────┘
+
+  ┌─ Partition map  /  nvme0n1 ──────────────────────────────────────────────────────────────────────────────────────┐
+  │ No partitions. A blank disk offers an explicit GPT initialization: press N.                                      │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  N New extent    D Remove from draft    U Undo    W Review                                            Draft  0 staged
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit                          Read-only: writes disabled

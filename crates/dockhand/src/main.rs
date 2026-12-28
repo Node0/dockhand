@@ -18,6 +18,7 @@ dockhand demo       the same interface over synthetic disks; changes nothing
                     --stage <name>   start from a fixture stage (see --stages)
                     --stages         list the fixture stages
 dockhand doctor     provider diagnosis as plain text
+                    --stage <name>   the same for a fixture stage
 dockhand catalog    every operation and its status
 dockhand inventory  the live inventory as plain text
 dockhand mcp        MCP over stdio: inspect and propose only, live and read-only
@@ -112,6 +113,19 @@ fn run() -> anyhow::Result<ExitCode> {
     match args.first().map(String::as_str) {
         None => live(reader),
         Some("demo") => demo(&args[1..]),
+        Some("doctor") if args.iter().any(|a| a == "--stage") => {
+            let name = args.iter().position(|a| a == "--stage").and_then(|at| args.get(at + 1));
+            match name.and_then(|n| Stage::from_name(n)) {
+                Some(stage) => {
+                    print!("{}", frontends::providers_text(&stage.inventory()));
+                    Ok(ExitCode::SUCCESS)
+                }
+                None => {
+                    eprintln!("Unknown stage. Run `dockhand demo --stages` for the list.");
+                    Ok(ExitCode::from(2))
+                }
+            }
+        }
         Some("doctor") => {
             print!("{}", Diagnosis::probe(&LiveHost::new()).doctor_text());
             Ok(ExitCode::SUCCESS)

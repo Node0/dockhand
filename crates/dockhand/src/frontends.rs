@@ -93,3 +93,64 @@ pub fn inventory_text(inventory: &Inventory) -> String {
     }
     out
 }
+
+/// Provider diagnosis for a fixture stage, in the shape of `dockhand doctor`.
+pub fn providers_text(inventory: &Inventory) -> String {
+    let elevation = match inventory.host.elevation {
+        dockhand_core::host::Elevation::AlreadyRoot => "root",
+        dockhand_core::host::Elevation::SudoPresent => "an ordinary user. sudo is installed",
+        dockhand_core::host::Elevation::NoSudo => "an ordinary user. sudo is not installed",
+    };
+    let mut out = format!(
+        "Dockhand doctor (fixture)\n\nHost         {}\nKernel       {}\nStarted as   {elevation}\n",
+        inventory.host.product.display_name(),
+        inventory.host.kernel_release
+    );
+    for status in &inventory.providers {
+        use dockhand_core::provider::ProviderState;
+        let state = match &status.state {
+            ProviderState::Ready { tool, module: Some(module) } => format!("ready. Tools {tool}, module {module}"),
+            ProviderState::Ready { tool, module: None } => format!("ready. Version {tool}"),
+            ProviderState::ToolMissing { .. } => "not installed".to_owned(),
+            ProviderState::ModuleNotLoaded => "module on disk, not loaded".to_owned(),
+            ProviderState::ModuleAbsent { kernel } => {
+                format!("tools installed, but kernel {kernel} has no module on disk")
+            }
+            ProviderState::VersionSkew { tool, module } => {
+                format!("ready. Tools {tool} and module {module} differ (a notice, not a blocker)")
+            }
+            ProviderState::EnvironmentBlocked { reason } => format!("blocked: {reason}"),
+            ProviderState::Unknown { .. } => "unknown".to_owned(),
+        };
+        out.push_str(&format!("\n{}\n  State      {state}\n", status.provider.display_name()));
+        let Some(remedy) = &status.remedy else { continue };
+        if let dockhand_core::remedy::Remedy::RunCommand { grade, evidence, .. } = remedy {
+            if let (Some(package), Some(version)) = (&evidence.package, &evidence.version) {
+                out.push_str(&format!(
+                    "  Package    {package} {version} from {}\n",
+                    evidence.repository.as_deref().unwrap_or("?")
+                ));
+            }
+            out.push_str(&format!(
+                "  {}: {} new packages, {} removed\n",
+                grade.wording("apt"),
+                evidence.new_packages,
+                evidence.removed.len()
+            ));
+            for notice in &evidence.notices {
+                out.push_str(&format!("  Note       {notice}\n"));
+            }
+        }
+        if let Some(shown) = remedy.displayed_command(inventory.host.elevation) {
+            out.push_str(&format!(
+                "\n  {}\n\n  {}\n",
+                shown.lead_in.unwrap_or("Run this in another terminal:"),
+                shown.line
+            ));
+        }
+    }
+    if let Some(block) = inventory.pve_write_block() {
+        out.push_str(&format!("\nProxmox configuration\n  {}\n", block.render().replace('\n', "\n  ")));
+    }
+    out
+}

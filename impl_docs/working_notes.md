@@ -89,3 +89,138 @@ namespaces are blocked by AppArmor, so the root path could not be run at all.
   the token can read the repository but not write its contents. Commits stay local.
 - The seed's hard limits forbid storage mutations on the development host; the owner has since
   allowed tests on the three NVMe drives. Without sudo that permission cannot be used yet.
+
+## Phase 1. Vocabulary
+
+Typed IDs, `Host`/`Product`/`KernelOrigin`/`Elevation`/`Privilege`, `ProviderState`, `Remedy`,
+`Grade`, `Diagnostic`, the layout types, the Proxmox consumer types, the root reader's request
+list, and the 141-operation catalog from appendices A, B, E, and F. *Learned:* the catalog is
+about 1,300 lines of typed data by itself, which the 4,000-line core budget did not allow for;
+`OpId` is six family enums so each match stays exhaustive and no file passes 500 lines; a
+zpool keyword such as `cache` cannot name a pool, so the Proxmox cache pool in the fixtures is
+`hotcache`. Two diagnostic codes were added, INVALID_NAME and INVALID_GEOMETRY, because refused
+names, mount paths, chunk sizes, repeated parents, and mismatched sectors had no code.
+
+## Phase 2. Layout planner
+
+T-1 to T-5 pass. Survival is computed from a small shape tree and checked against exhaustive
+enumeration of every failure combination up to 12 disks (T-3). *Learned:* native RAID 10 with
+an odd member count, and the far and offset layouts, lose data on any two cyclically adjacent
+disks, so their best case is `n - ceil(n/2)`, not `n/2`; the Linux RAID extent leaves 1 MiB
+free at the end (last LBA 3,907,026,943 on the sample disk, matching the screens), which lets
+a slightly smaller replacement disk hold the same partition; the default dRAID geometry
+(`data = disks / 2`, one distributed spare) reproduces appendix D but is otherwise arbitrary.
+
+## Phase 3. Plan renderer
+
+One renderer, with eleven golden files: the six the guide names plus partitioning, format,
+mount, and export. *Learned:* a leg created earlier in the same plan has no kernel node yet,
+so it renders as `@name` with one header line saying it is resolved by UUID (E-4), rather than
+a guessed `/dev/md127` as in the spec's example; a displayed line (the `pvesm add` line) is
+never wrapped, so it can be selected; the plan suffix is an FNV hash for display only and must
+not be mistaken for the digest the executor will compare.
+
+## Phase 4. Terminal in simulation
+
+All nine screens render from fixtures at 120x36 and 80x24 (20 text snapshots), the section 7
+acceptance trace runs key by key, and its three repeats pass (replaced drive, mdadm missing,
+lookalike NVMe boot disk, before and after renumbering). The Proxmox stages cover the blocked
+export, the passed-through disk whose VM is stopped, the unreadable configuration, and both
+boot layouts. *Learned:* putting the reducer in core lets the same trace run without a
+terminal, under the Pilot, and in a real pseudo-terminal; the Pilot tests found three real
+bugs that the reducer tests had missed (a stray key closed a dialog, review pages overflowed
+at 80x24, and R was ignored during a review); fixture stages are built by replaying plans
+through the simulator, so a stage cannot drift from what the planner produces.
+
+## Phase 5. Provider diagnosis
+
+The apt adapter and `dockhand doctor` work live and read-only: T-20 to T-33, T-35, T-36, and
+T-50 to T-53 pass. *Learned:* the launcher takes a closed enum of probes, so a `Remedy` cannot
+reach it by construction (T-33); `zfs version` is not read-only when no module is loaded (it
+tries to load one), so the tool version then comes from `dpkg-query`; Dockhand never runs
+`apt update`, so it cannot see a refresh error, and the enterprise-repository notice (T-53) is
+derived from the apt sources and the lists directory instead; on this host the whole diagnosis
+takes about one second against a two-second deadline.
+
+## Phase 6. Live inventory and MCP
+
+Live read-only inventory, the `dockhand` executable, MCP over stdio (nine tools), the root
+reader, and the privilege split. *Learned:* this host's NVMe drives have no EUI or NGUID, so
+their identity derives from the serial; the USB bridge mangles the boot disk's model and WWN;
+`/proc/mdstat` brackets are device numbers, not slots; `mdadm --detail --export` cannot yield
+an array on its own (no state, size, or chunk), so sysfs and plain `--detail` are the sources;
+serde's `deny_unknown_fields` does not reject extra fields on unit variants of a tagged enum,
+so the root reader checks request keys by hand (T-71 caught a request carrying a path being
+answered); the 22.04 fixture has CRLF line endings from the serial console.
+
+## Gates and line counts (end of Phase 6)
+
+`cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, and
+`cargo test --workspace` are clean: 227 passed, 0 failed, 2 ignored.
+
+| Gate | Result |
+|---|---|
+| catalog-check | green: 141 operations match 141 appendix rows; 139 help verbs map to an entry or one of 36 exclusions |
+| hazard-check | green: 10 declared sites in 5 files, all catalog verb text or diagnosis probes |
+| remedy-check | green |
+| loc-check | green against the budgets proposed in spec section 9 (see below) |
+| doc-check | **red by design**: it checks appendix rows, diagnostic codes, stage names, and enum variants, and stays red until key hints and the text mock-ups are covered |
+
+Production lines (non-blank, non-comment, before the first test module): core 7,273, linux
+1,561, provision 1,264, providers 3,208, proxmox 714, runtime 335, tui 1,133, mcp 615,
+executor 530, dockhand 326, xtask 447. Total 17,406.
+
+## Changes proposed to the spec, for the author's review
+
+All are edits in `design_docs/Dockhand-spec.md`; `git diff 6c37a2e -- design_docs/Dockhand-spec.md` shows them.
+
+1. Section 9 budgets: core 4,000 to 7,500 and tui 3,500 to 1,500 (the reducer moved to core;
+   the catalog is large); provision 1,300; proxmox 750; mcp 650; a new `dockhand` row of 400.
+   Total 20,700.
+2. Section 10: INVALID_NAME and INVALID_GEOMETRY added to the code list.
+3. Section 11: an `observe` entry at `simulated` needs a fixture but no golden plan; doc-check
+   is described as partial.
+4. Section 12: three variant stages named (pve_lookalike_boot, pve_cluster_fs_down, pve_boot_4kn).
+
+## Unverified assumptions
+
+- **Nothing was run as root.** The privilege drop, the socket pair to a root half, T-70, and
+  T-73 are written and not run. Only the terminal filter was proven (as an ordinary user).
+- **Nothing was observed on Proxmox VE.** Every Proxmox stage is synthetic and every S-n fact
+  is still unconfirmed. `fixtures/proxmox-ve-9.3/` does not exist yet, so T-65 ran against the
+  stand-in only.
+- The static executable was run on Ubuntu 24.04 only. T-75 asks for every target.
+- The live ZFS path (running `zpool status -P` and friends) has never executed: this host has
+  no ZFS. Its parsers are tested against captures from 2.1.5, 2.2.2, and 2.4.1.
+- JSON keys for special, log, cache, and spare vdevs are from memory of OpenZFS source; no
+  capture contains them.
+- The Proxmox cluster filesystem type is assumed to be a `fuse` mount; the real string is unobserved.
+- GPT GUIDs in a plan are derived deterministically. A live writer must draw them from the
+  system's random source and show those, or the displayed plan would not match what is written.
+
+## Known gaps
+
+- No write executor, no journal, no approval phrase, no host writer lock. Live writes are
+  refused in every mode. `gptman` is not used yet because no GPT is written outside the simulator.
+- Live inventory does not read the filesystem signature of an MD device, so a formatted array
+  shows as having no filesystem until it is mounted. The root reader's `ProbeSignatures` and
+  `ExamineMember` are implemented and tested but not yet called by the live session.
+- The missing-tool screen shows the product name and kernel release, not the spec mock-up's
+  full `PRETTY_NAME`, package manager, and kernel personality lines; `dockhand doctor` does show them.
+- No configuration file: protected identities, the mount root (`/srv`), and color mode are
+  fixed or detected. Live mode protects no pool by name.
+- Screens 01 to 04 do not show running operations, and there is no background refresh.
+- Several keys of section 4 are not bound yet (S scrub, D datasets, P properties, C pool
+  builder as a separate mode). Export is on `X` and pool purpose on `G`, which the spec does not assign.
+- Package manager adapters other than apt return documentation only.
+- The cold-reader test (a local 30B-class model answering ten questions) was not run: no such model here.
+- The capture script should also record `dev` files, `md/` attributes, and mountinfo, and
+  allowlist `nodes` in `storage.cfg`; its stand-in `sysfs.log` is truncated by its own 20 s cap.
+- A stale-device refusal names the vanished disk by its inventory identity, not a friendly name.
+
+## Blocked on this host
+
+- `git push` is refused (HTTP 403): the GitHub token cannot write repository contents.
+- `sudo` needs a password, so nothing could be installed (KVM, LXC, ZFS) and the three NVMe
+  drives could not be used: `/dev/nvme*` and `/dev/kvm` are not accessible to this user, and
+  unprivileged user namespaces are blocked by AppArmor. The drives are untouched and still blank.

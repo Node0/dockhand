@@ -7,9 +7,98 @@ Dockhand drives the tools already installed on the host. The user states an
 intent, a planner lowers it to ordered, explained steps, and nothing runs that
 was not displayed first. Users should never have to compose a storage command.
 
-> **Status: scaffold.** The workspace builds, but no feature is implemented yet.
-> Progress is recorded phase by phase in [`impl_docs/working_notes.md`](impl_docs/working_notes.md).
-> No operation performs a live write.
+> **Status: Phases 0 to 6 of the implementation guide.** Inspection, planning,
+> provider diagnosis, MCP, and the whole interface work. **No operation
+> performs a live write**: every one of the 141 catalogued operations is
+> `planned` or `simulated`, and live writes stay disabled until an operation is
+> `lab_verified` on the platform it runs on. The specification is
+> [`design_docs/Dockhand-spec.md`](design_docs/Dockhand-spec.md) and is
+> authoritative over the code.
+
+## Build, run, test
+
+Requires Rust; the version is pinned in `rust-toolchain.toml` and `rustup`
+installs it on first use. No system library and no C compiler are needed.
+
+```sh
+cargo build --workspace                       # debug build
+cargo test --workspace                        # 227 tests; 2 more need root in a VM and are ignored
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo xtask all                               # the gates of spec section 11
+
+# The single static executable (5.2 MB, no dynamic dependencies):
+cargo build --release --target x86_64-unknown-linux-musl -p dockhand
+```
+
+Run it as an ordinary user. No disks, privileges, ZFS packages, or network are
+needed for the demo.
+
+```sh
+dockhand demo                         # the interface over synthetic disks; changes nothing
+dockhand demo --stage pve_storage_registered   # start from a fixture stage
+dockhand demo --stages                # list the 22 fixture stages
+dockhand                              # live inspection of this host, read-only
+dockhand inventory                    # the live inventory as plain text
+dockhand doctor                       # provider diagnosis for this host
+dockhand doctor --stage mdadm_missing # the same for a fixture stage
+dockhand catalog                      # every operation, its hazard, and its status
+dockhand mcp                          # MCP over stdio, live and read-only
+dockhand mcp --demo                   # MCP over the prepared fixture (generation 42)
+dockhand tui --write                  # refuses: live writes are disabled
+```
+
+Tests that rewrite golden files or snapshots after an intended change:
+`DOCKHAND_BLESS=1 cargo test -p dockhand-providers --test golden_plans` and
+`DOCKHAND_BLESS=1 cargo test -p dockhand-tui --test screens`. Review the diff.
+
+## Shortest paths in the demo
+
+Measured by `cargo run -p dockhand-providers --example traces`, at 120x36.
+
+**Three blank disks to a mounted cache, 52 keys.**
+`3 Space ↓ Space ↓ Space W` asks for a RAID 0 of three blank disks; `Enter`
+follows the handoff to the Partition Manager; `W PgDn PgDn Tab Enter Enter`
+reviews, applies, and returns. `2 E hotcache Enter /srv/cache Enter F Enter`
+drafts the format against the pending array and follows the handoff back.
+`W Tab Space Tab Enter Enter` reviews the array, accepts the RAID 0
+acknowledgement, applies, and returns. `F Tab Enter Enter` formats, and
+`M Tab Enter Enter` mounts.
+
+**Eight blank disks to a RAID 60, 51 keys.** `3`, `↓` four times, then
+`Space ↓` eight times; `L`, `↓` eleven times, `Enter` picks RAID 60;
+`W Enter W`, `PgDn` six times, `Tab Enter Enter` partitions and returns;
+`W PgDn Tab Enter Enter` creates both legs and the outer array.
+
+**Eight blank disks to a stripe of mirrors, 30 keys.** `4`, `↓` four times,
+`Space ↓` eight times, `L ↓ ↓ Enter W PgDn Tab Enter Enter`.
+
+Keys: `1`-`4` choose a manager, `Space` checks a row, `W` reviews, `L` compares
+layouts, `E` edits a name or the format form, `U` undoes, `R` rescans, `?`
+helps, `Q` quits. Confirmation defaults to Cancel, and every page of a plan
+must be read before Apply is accepted.
+
+## Permission model
+
+- The terminal and MCP run unprivileged. Whatever needs root is reported as
+  "needs root", not as missing.
+- Started as root, every mode splits before it parses input: the interface
+  drops to `dockhand` (or `nobody`), clears groups, sets no-new-privileges,
+  proves it cannot regain root, and installs a filter against terminal input
+  injection. A separate root half keeps root and answers a closed list of six
+  read-only questions over an inherited socket pair. *The root path has not
+  been run as root yet*; see the notes.
+- Dockhand displays install commands and Proxmox commands. It never runs them,
+  never invokes sudo, and never runs a package manager transaction. Stored
+  commands are bare; `sudo` is added only when a command is displayed.
+- MCP exposes inspect and propose only: no apply tool, no paths, no raw commands.
+
+## Runtime packages
+
+None are required to start. To be useful on a host Dockhand reads `sysfs`,
+`/run/udev/data`, and `/proc`, and uses these when present: `mdadm`, `zpool` and
+`zfs` (OpenZFS), `apt-get`, `dpkg-query`, `modinfo`, `modprobe` (dry run only),
+and `udevadm` as a fallback. As root the root half also uses `blkid`.
 
 ## Where things are
 
@@ -18,45 +107,31 @@ was not displayed first. Users should never have to compose a storage command.
 | [`design_docs/Dockhand-spec.md`](design_docs/Dockhand-spec.md) | The specification (0.3). Authoritative over the code. |
 | `design_docs/screens/`, `design_docs/Dockhand.html` | Visual references for the terminal interface. |
 | [`CLAUDE.md`](CLAUDE.md) | Implementation guide: order of work, hard limits, known traps. |
+| [`impl_docs/working_notes.md`](impl_docs/working_notes.md) | What was learned in each phase, what is unverified, known gaps. |
+| `impl_docs/` | The capability matrix, test results, traces, fixture doctor output, real terminal snapshots. |
 | `fixtures/` | Real tool output captured in lab VMs. Parsers are tested against these first. |
 | `lab/` | The scripts that produced the fixtures. All but `capture-proxmox.sh` destroy disks. |
-| `impl_docs/` | Working notes: what was learned, what is unverified. |
-| `crates/` | The Cargo workspace, one crate per component of spec section 9. |
-| `xtask/` | Repository gates (`cargo xtask <name>`), spec section 11. |
-
-## Workspace
+| `spikes/phase0/` | The Phase 0 recon spike. Not product code. |
+| `xtask/` | Repository gates (`cargo xtask <name>`). |
 
 | Crate | Responsibility |
 |---|---|
-| `dockhand-core` | Typed IDs, inventory graph, operation catalog, drafts, layout planner, safety decisions, plan rendering |
-| `dockhand-linux` | sysfs, udev data files, mountinfo, swaps, host identity, low-level probes |
-| `dockhand-provision` | Provider diagnosis, package manager adapters, install guidance grades |
-| `dockhand-providers` | Partition, filesystem, MD, and ZFS providers, plus the simulation provider |
-| `dockhand-proxmox` | Proxmox VE storage and guest configuration parsers, consumer edges |
-| `dockhand-runtime` | Workers, snapshots, journal, narration |
-| `dockhand-tui` | The terminal interface |
-| `dockhand-mcp` | MCP server over stdio: inspect and propose only |
-| `dockhand-executor` | The root half: privilege split, root reader, write executor |
-| `dockhand` | The single executable that serves every mode |
-
-## Build and test
-
-Requires Rust (the version is pinned in `rust-toolchain.toml`; `rustup` installs it on first use).
-
-```sh
-cargo build --workspace
-cargo test --workspace
-cargo fmt --check
-cargo clippy --workspace --all-targets -- -D warnings
-```
+| `dockhand-core` | Typed IDs, inventory graph, the operation catalog, layout planner, intent planner, plan renderer, and the session reducer |
+| `dockhand-linux` | Unprivileged block inventory from sysfs and udev data files, mounts, swaps, host facts |
+| `dockhand-provision` | Provider diagnosis, the apt adapter, install guidance grades, `doctor` text |
+| `dockhand-providers` | Argument vectors, ZFS and MD parsers, and the simulation provider with its fixture stages |
+| `dockhand-proxmox` | Proxmox VE storage and guest configuration parsers |
+| `dockhand-runtime` | Live inventory assembly, the read-only command runner, the live session |
+| `dockhand-tui` | The terminal interface: one textual-rs widget over a pure cell grid |
+| `dockhand-mcp` | MCP server over stdio |
+| `dockhand-executor` | The root half: privilege split and root reader. The write executor is not built |
+| `dockhand` | The single executable |
 
 ## Safety
 
-Dockhand is being built to manage real disks, so the rules are strict from the
-first commit: live writes ship disabled until each operation has been verified
-on the platform it runs on, Dockhand never runs a package manager or `sudo`,
-and tests write only to files they created themselves. See the hard limits in
-[`CLAUDE.md`](CLAUDE.md) and section 8 of the spec.
+Live writes ship disabled until each operation has been verified on the
+platform it runs on. Tests write only to files they created themselves. See
+the hard limits in [`CLAUDE.md`](CLAUDE.md) and section 8 of the spec.
 
 ## License
 
