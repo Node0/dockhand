@@ -5,28 +5,28 @@
     1  Partition Manager         2  Filesystem Manager        3  MDADM Manager           [4  ZFS Manager]
 
   ┌─ Disks and pools ─────────────────────────────────────────────────┐ ┌─ New pool ─────────────────────────────────┐
-  │     DEVICE         SIZE       SERIAL      ROLE           STATE    │ │ Name                tank                   │
   ┌─ ZFS Manager / every OpenZFS layout for 8 checked ───────────────────────────────────────────────────────────────┐
   │                                                                                                                  │
-  │  LAYOUT                    USABLE  SURVIVES                 REBUILD / WHY NOT                                    │
-  │  › Stripe               58.22 TiB  0 for certain, 0 at best no rebuild: one failed disk loses everything; grow…  │
-  │    Mirror                7.28 TiB  7 for certain, 7 at best copy from the surviving mirror side; grows: attach…  │
-  │    Stripe of mirrors (4 x 2)   29.11 TiB  1 for certain, 4 at best copy from the surviving mirror side; grows:…  │
-  │    RAIDZ1               50.94 TiB  1 for certain, 1 at best recompute from parity, reading every other disk; g…  │
-  │    RAIDZ2               43.66 TiB  2 for certain, 2 at best recompute from parity, reading every other disk; g…  │
-  │    RAIDZ3               36.39 TiB  3 for certain, 3 at best recompute from parity, reading every other disk; g…  │
-  │    Striped RAIDZ1 (2 x 4)   43.66 TiB  1 for certain, 2 at best recompute from parity, reading only the disks …  │
-  │    Striped RAIDZ2 (2 x 4)   29.11 TiB  2 for certain, 4 at best recompute from parity, reading only the disks …  │
-  │    Striped RAIDZ3        not here  Striped RAIDZ3 needs 10 disks, 8 checked. Check 2 more, or choose RAIDZ3 ac…  │
-  │    dRAID1 (4 data, 1 distributed spare)   40.75 TiB  1 for certain, 1 at best rebuild onto distributed spare s…  │
-  │    dRAID2 (4 data, 1 distributed spare)   33.96 TiB  2 for certain, 2 at best rebuild onto distributed spare s…  │
-  │    dRAID3 (4 data, 1 distributed spare)   29.11 TiB  3 for certain, 3 at best rebuild onto distributed spare s…  │
+  │    LAYOUT                                      USABLE  SURVIVES                                                  │
+  │  › Stripe                                   58.22 TiB  0 for certain, 0 at best                                  │
+  │    Mirror                                    7.28 TiB  7 for certain, 7 at best                                  │
+  │    Stripe of mirrors (4 x 2)                29.11 TiB  1 for certain, 4 at best                                  │
+  │    RAIDZ1                                   50.94 TiB  1 for certain, 1 at best                                  │
+  │    RAIDZ2                                   43.66 TiB  2 for certain, 2 at best                                  │
+  │    RAIDZ3                                   36.39 TiB  3 for certain, 3 at best                                  │
+  │    Striped RAIDZ1 (2 x 4)                   43.66 TiB  1 for certain, 2 at best                                  │
+  │    Striped RAIDZ2 (2 x 4)                   29.11 TiB  2 for certain, 4 at best                                  │
+  │    Striped RAIDZ3                            not here  Striped RAIDZ3 needs 10 disks, 8 checked                  │
+  │    dRAID1 (4 data, 1 distributed spare)     40.75 TiB  1 for certain, 1 at best                                  │
+  │    dRAID2 (4 data, 1 distributed spare)     33.96 TiB  2 for certain, 2 at best                                  │
+  │    dRAID3 (4 data, 1 distributed spare)     29.11 TiB  3 for certain, 3 at best                                  │
+  │                                                                                                                  │
+  │  Rebuild    no rebuild: one failed disk loses everything                                                         │
+  │  Grows by   add a vdev                                                                                           │
   │                                                                                                                  │
   │                                                                                                                  │
   │  ↑↓  Move    Enter  Choose    Esc  Back                                                                          │
   └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  │ disk-1:  sdc                                                                                                     │
-  │ disk-2:  sdd                                                                                                     │
   │ disk-3:  sde                                                                                                     │
   │ disk-4:  sdf                                                                                                     │
   │ disk-5:  sdg                                                                                                     │
