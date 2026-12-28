@@ -1,6 +1,97 @@
 //! The single dockhand executable: every mode is this one file (DH-23).
+mod catalog;
+mod frontends;
 
-fn main() {
-    eprintln!("dockhand: not implemented yet, see impl_docs/working_notes.md");
-    std::process::exit(2);
+use dockhand_providers::sim::{Driver, Stage};
+use dockhand_provision::{Diagnosis, LiveHost};
+use dockhand_tui::{ColorMode, Shared};
+use std::cell::RefCell;
+use std::process::ExitCode;
+use std::rc::Rc;
+
+const USAGE: &str = "\
+dockhand            live inspection, read-only
+dockhand demo       the same interface over synthetic disks; changes nothing
+                    --stage <name>   start from a fixture stage (see --stages)
+                    --stages         list the fixture stages
+dockhand doctor     provider diagnosis as plain text
+dockhand catalog    every operation and its status
+dockhand inventory  the live inventory as plain text
+dockhand tui --write   live writes: disabled until operations are lab-verified
+";
+
+fn demo(args: &[String]) -> anyhow::Result<ExitCode> {
+    if args.iter().any(|a| a == "--stages") {
+        for stage in Stage::ALL {
+            println!("{}", stage.name());
+        }
+        return Ok(ExitCode::SUCCESS);
+    }
+    let stage = match args.iter().position(|a| a == "--stage").map(|at| args.get(at + 1)) {
+        None => Stage::Blank,
+        Some(name) => match name.and_then(|n| Stage::from_name(n)) {
+            Some(stage) => stage,
+            None => {
+                eprintln!("Unknown stage. Run `dockhand demo --stages` for the list.");
+                return Ok(ExitCode::from(2));
+            }
+        },
+    };
+    let frontend: Shared = Rc::new(RefCell::new(Driver::new(stage)));
+    dockhand_tui::run(frontend, ColorMode::detect())?;
+    Ok(ExitCode::SUCCESS)
+}
+
+fn live() -> anyhow::Result<ExitCode> {
+    let session = dockhand_runtime::LiveSession::start().map_err(anyhow::Error::msg)?;
+    let frontend: Shared = Rc::new(RefCell::new(frontends::Live(session)));
+    dockhand_tui::run(frontend, ColorMode::detect())?;
+    Ok(ExitCode::SUCCESS)
+}
+
+fn run() -> anyhow::Result<ExitCode> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        None => live(),
+        Some("demo") => demo(&args[1..]),
+        Some("doctor") => {
+            print!("{}", Diagnosis::probe(&LiveHost::new()).doctor_text());
+            Ok(ExitCode::SUCCESS)
+        }
+        Some("catalog") => {
+            print!("{}", catalog::table());
+            Ok(ExitCode::SUCCESS)
+        }
+        Some("inventory") => {
+            let inventory = dockhand_runtime::LiveScan::inventory(1).map_err(anyhow::Error::msg)?;
+            print!("{}", frontends::inventory_text(&inventory));
+            Ok(ExitCode::SUCCESS)
+        }
+        Some("tui") if args.iter().any(|a| a == "--write") => {
+            // No operation is lab_verified on any platform yet, and the
+            // privilege split has not been proven as root. Fail closed.
+            eprintln!("Live writes are disabled: no operation has been verified in the lab on this platform.");
+            eprintln!("Use `dockhand` for read-only inspection or `dockhand demo` to try the interface.");
+            Ok(ExitCode::from(3))
+        }
+        Some("tui") => live(),
+        Some("--help" | "-h" | "help") => {
+            print!("{USAGE}");
+            Ok(ExitCode::SUCCESS)
+        }
+        Some(other) => {
+            eprintln!("Unknown mode: {other}\n\n{USAGE}");
+            Ok(ExitCode::from(2))
+        }
+    }
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(code) => code,
+        Err(error) => {
+            eprintln!("dockhand: {error}");
+            ExitCode::FAILURE
+        }
+    }
 }

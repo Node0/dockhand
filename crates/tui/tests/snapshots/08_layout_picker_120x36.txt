@@ -1,35 +1,35 @@
 
    ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04               ● SIMULATION   inventory fresh (gen 41)   MCP read only   v0.3
+
+
+    1  Partition Manager         2  Filesystem Manager        3  MDADM Manager           [4  ZFS Manager]
+
+  ┌─ Disks and pools ─────────────────────────────────────────────────┐ ┌─ New pool ─────────────────────────────────┐
+  │     DEVICE         SIZE       SERIAL      ROLE           STATE    │ │ Name                tank                   │
   ┌─ ZFS Manager / every OpenZFS layout for 6 checked ───────────────────────────────────────────────────────────────┐
   │                                                                                                                  │
   │  LAYOUT                    USABLE  SURVIVES                 REBUILD / WHY NOT                                    │
-  │  › Stripe               43.66 TiB  0 for certain, 0 at best no rebuild: one failed disk loses everything;        │
-  │  grows: add a vdev                                                                                               │
-  │  Mirror                7.28 TiB  5 for certain, 5 at best copy from the surviving mirror side; grows: attach a   │
-  │  disk for another copy, or add a mirror vdev                                                                     │
-  │  Stripe of mirrors (3 x 2)   21.83 TiB  1 for certain, 3 at best copy from the surviving mirror side; grows:     │
-  │  add a vdev                                                                                                      │
-  │  RAIDZ1               36.39 TiB  1 for certain, 1 at best recompute from parity, reading every other disk;       │
-  │  grows: add a vdev; widening needs OpenZFS 2.3 and a non-portable pool                                           │
-  │  RAIDZ2               29.11 TiB  2 for certain, 2 at best recompute from parity, reading every other disk;       │
-  │  grows: add a vdev; widening needs OpenZFS 2.3 and a non-portable pool                                           │
-  │  RAIDZ3               21.83 TiB  3 for certain, 3 at best recompute from parity, reading every other disk;       │
-  │  grows: add a vdev; widening needs OpenZFS 2.3 and a non-portable pool                                           │
-  │  Striped RAIDZ1 (2 x 3)   29.11 TiB  1 for certain, 2 at best recompute from parity, reading only the disks of   │
-  │  that group; grows: add a vdev                                                                                   │
-  │  Striped RAIDZ2        not here  Striped RAIDZ2 needs 8 disks, 6 checked. Check 2 more, or choose RAIDZ2 across  │
-  │  6 disks.                                                                                                        │
-  │  Striped RAIDZ3        not here  Striped RAIDZ3 needs 10 disks, 6 checked. Check 4 more, or choose RAIDZ3        │
-  │  across 6 disks.                                                                                                 │
-  │  dRAID1 (3 data, 1 distributed spare)   27.29 TiB  1 for certain, 1 at best rebuild onto distributed spare       │
-  │  space, then replace the disk; grows: add a vdev                                                                 │
-  │  dRAID2 (3 data, 1 distributed spare)   21.83 TiB  2 for certain, 2 at best rebuild onto distributed spare       │
-  │  space, then replace the disk; grows: add a vdev                                                                 │
-  │  dRAID3 (2 data, 1 distributed spare)   14.55 TiB  3 for certain, 3 at best rebuild onto distributed spare       │
-  │  space, then replace the disk; grows: add a vdev                                                                 │
+  │  › Stripe               43.66 TiB  0 for certain, 0 at best no rebuild: one failed disk loses everything; grow…  │
+  │    Mirror                7.28 TiB  5 for certain, 5 at best copy from the surviving mirror side; grows: attach…  │
+  │    Stripe of mirrors (3 x 2)   21.83 TiB  1 for certain, 3 at best copy from the surviving mirror side; grows:…  │
+  │    RAIDZ1               36.39 TiB  1 for certain, 1 at best recompute from parity, reading every other disk; g…  │
+  │    RAIDZ2               29.11 TiB  2 for certain, 2 at best recompute from parity, reading every other disk; g…  │
+  │    RAIDZ3               21.83 TiB  3 for certain, 3 at best recompute from parity, reading every other disk; g…  │
+  │    Striped RAIDZ1 (2 x 3)   29.11 TiB  1 for certain, 2 at best recompute from parity, reading only the disks …  │
+  │    Striped RAIDZ2        not here  Striped RAIDZ2 needs 8 disks, 6 checked. Check 2 more, or choose RAIDZ2 acr…  │
+  │    Striped RAIDZ3        not here  Striped RAIDZ3 needs 10 disks, 6 checked. Check 4 more, or choose RAIDZ3 ac…  │
+  │    dRAID1 (3 data, 1 distributed spare)   27.29 TiB  1 for certain, 1 at best rebuild onto distributed spare s…  │
+  │    dRAID2 (3 data, 1 distributed spare)   21.83 TiB  2 for certain, 2 at best rebuild onto distributed spare s…  │
+  │    dRAID3 (2 data, 1 distributed spare)   14.55 TiB  3 for certain, 3 at best rebuild onto distributed spare s…  │
   │                                                                                                                  │
   │                                                                                                                  │
   │  ↑↓  Move    Enter  Choose    Esc  Back                                                                          │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  │ disk-1:  sdc                                                                                                     │
+  │ disk-2:  sdd                                                                                                     │
+  │ disk-3:  sde                                                                                                     │
+  │ disk-4:  sdf                                                                                                     │
+  │ disk-5:  sdg                                                                                                     │
   └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 
   Space Select    L Layouts    E Name    G Purpose    X Export    W Review pool                         Draft  6 disks

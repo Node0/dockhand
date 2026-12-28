@@ -243,6 +243,12 @@ pub(super) fn draw(screen: &mut Screen, session: &Session, inventory: &Inventory
     let mut wrapped: Vec<Line> = Vec::new();
     for Line(content, tone) in lines {
         // Plan lines and table rows are fitted, not wrapped: never elide a target silently.
+        // A review's plan lines were already wrapped by the session, with
+        // their indentation; wrapping again would lose it.
+        if wide {
+            wrapped.push(Line(content, tone));
+            continue;
+        }
         for part in wrap(&content, inner) {
             wrapped.push(Line(part, tone));
         }

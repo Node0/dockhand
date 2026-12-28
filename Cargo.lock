@@ -411,6 +411,14 @@ dependencies = [
 [[package]]
 name = "dockhand"
 version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "dockhand-core",
+ "dockhand-providers",
+ "dockhand-provision",
+ "dockhand-runtime",
+ "dockhand-tui",
+]
 
 [[package]]
 name = "dockhand-core"
@@ -461,6 +469,13 @@ dependencies = [
 [[package]]
 name = "dockhand-runtime"
 version = "0.3.0"
+dependencies = [
+ "dockhand-core",
+ "dockhand-linux",
+ "dockhand-providers",
+ "dockhand-provision",
+ "serde_json",
+]
 
 [[package]]
 name = "dockhand-tui"

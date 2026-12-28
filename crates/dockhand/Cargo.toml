@@ -12,3 +12,9 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+dockhand-core = { path = "../core" }
+dockhand-providers = { path = "../providers" }
+dockhand-provision = { path = "../provision" }
+dockhand-runtime = { path = "../runtime" }
+dockhand-tui = { path = "../tui" }
+anyhow = "1"

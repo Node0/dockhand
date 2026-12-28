@@ -1,20 +1,20 @@
    ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04                 ● SIMULATION  gen 42
+    1  Partition       2  Filesystem    [3  MDADM]           4  ZFS
   ┌─ MDADM Manager / simulation preview ─────────────────────────────────────┐
   │                                                                          │
   │  # [Dockhand] plan 6bd1  create RAID 0 "cache"  3 members  generation    │
-  │  42                                                                      │
+  │      42                                                                  │
   │  # [Dockhand] usable 3 of 3 disks, survives no failure: one lost         │
-  │  member loses everything                                                 │
+  │      member loses everything                                             │
   │  # [Dockhand] acknowledge: Losing one member destroys array "cache".     │
-  │  Use it for replaceable data only.                                       │
+  │      Use it for replaceable data only.                                   │
   │                                                                          │
   │  # [Dockhand] step 1 of 1  md.create  destructive: nvme0n1p1,            │
-  │  nvme1n1p1, nvme2n1p1                                                    │
+  │      nvme1n1p1, nvme2n1p1                                                │
   │  # [Dockhand] does: create a RAID 0 across 3 members, in the slot        │
   │                                                                          │
   │  page 1 of 2   1 not read yet                                            │
-  │  [ ] Losing one member destroys array "cache". Use it for replaceable    │
-  │  data only.                                                              │
+  │    [ ] Losing one member destroys array "cache". Use it for replaceabl…  │
   │  [ Cancel ]      Apply in simulation                                     │
   │                                                                          │
   │                                                                          │
