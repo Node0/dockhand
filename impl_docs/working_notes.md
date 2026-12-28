@@ -294,6 +294,6 @@ No operation was marked `lab_verified`, for the same reason as the MD run.
 
 ## Blocked on this host
 
-- `git push` is refused (HTTP 403): the GitHub token cannot write repository contents.
 - `/dev/kvm` is not accessible to this user and unprivileged user namespaces are blocked by
-  AppArmor, so T-70 and T-73 (the root half in a disposable VM) are still not run.
+  AppArmor, so T-70 and T-73 (the root half in a disposable VM) are still not run. Nothing
+  for a VM or container was installed.
