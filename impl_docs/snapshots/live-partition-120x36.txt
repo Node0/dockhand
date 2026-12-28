@@ -1,5 +1,5 @@
 
-   ≋ DOCKHAND   devhost  /  Ubuntu 24.04                   ● LIVE READ-ONLY   inventory fresh (gen 1)   MCP off   v0.3
+   ≋ DOCKHAND   devhost  /  Ubuntu 24.04             ● LIVE READ-ONLY   inventory generation 1, fresh   MCP off   v0.3
 
 
   [1  Partition Manager]         2  Filesystem Manager        3  MDADM Manager             4  ZFS Manager

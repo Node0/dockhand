@@ -1,5 +1,5 @@
 
-   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04               ● SIMULATION   inventory fresh (gen 46)   MCP read only   v0.3
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04         ● SIMULATION   inventory generation 46, fresh   MCP read only   v0.3
 
 
     1  Partition Manager         2  Filesystem Manager        3  MDADM Manager           [4  ZFS Manager]

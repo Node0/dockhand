@@ -24,13 +24,14 @@ pub(super) fn header_and_tabs(
     screen.put(x, row, &format!("/  {}", inventory.host.product.display_name()), Tone::Muted);
     let mode = format!("● {}", session.mode.banner());
     let right = format!(
-        "{mode}   inventory {} (gen {})   MCP {}   v{}",
-        header.freshness,
+        "{mode}   inventory generation {}, {}   MCP {}   v{}",
         inventory.generation.0,
+        header.freshness,
         header.mcp_policy,
         env!("CARGO_PKG_VERSION").trim_end_matches(".0")
     );
-    let right = if single { format!("{mode}  gen {}", inventory.generation.0) } else { right };
+    // At 80 columns the full label does not fit beside the host, so only the mode is shown.
+    let right = if single { mode.clone() } else { right };
     let start = width.saturating_sub(right.chars().count() as u16 + 2);
     screen.put(start, row, &right, Tone::Muted);
     let tone = if session.mode == Mode::Simulation { Tone::Warning } else { Tone::Active };

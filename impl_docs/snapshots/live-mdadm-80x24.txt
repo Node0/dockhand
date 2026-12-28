@@ -1,4 +1,4 @@
-   ≋ DOCKHAND   devhost  /  Ubuntu 24.04               ● LIVE READ-ONLY  gen 1
+   ≋ DOCKHAND   devhost  /  Ubuntu 24.04                      ● LIVE READ-ONLY
     1  Partition       2  Filesystem    [3  MDADM]           4  ZFS
 
   ┌─ Member selection ───────────────────────────────────────────────────────┐

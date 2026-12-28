@@ -218,8 +218,9 @@ All are edits in `design_docs/Dockhand-spec.md`; `git diff 6c37a2e -- design_doc
   inventory generation that plans are checked against, and it goes up by one on every `R`, so it
   reads as a refresh counter nobody asked for. Requested instead: automatic refresh, with the
   interval set on a configuration screen, a sensible default, 5 s as the fastest and 90 s as
-  the slowest (for the least load on a rebuilding array). To do: drop the generation from the
-  header and keep only the age; add the timer and the screen. The spec is silent on a refresh
+  the slowest (for the least load on a rebuilding array). Done so far: the header now
+  says `inventory generation N, <age>` at the user's request (at 80 columns only the mode is
+  shown, because the label does not fit). Still to do: the timer and the screen. The spec is silent on a refresh
   interval, so this also needs a spec edit.
 - Several keys of section 4 are not bound yet (S scrub, D datasets, P properties, C pool
   builder as a separate mode). Export is on `X` and pool purpose on `G`, which the spec does not assign.

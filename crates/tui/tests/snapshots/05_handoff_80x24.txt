@@ -1,4 +1,4 @@
-   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04                 ● SIMULATION  gen 42
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04                         ● SIMULATION
     1  Partition     [2  Filesystem]      3  MDADM           4  ZFS
 
   ┌─ Volumes ────────────────────────────────────────────────────────────────┐

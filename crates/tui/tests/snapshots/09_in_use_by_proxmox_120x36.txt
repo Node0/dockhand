@@ -1,5 +1,5 @@
 
-   ≋ DOCKHAND   pve1  /  Proxmox VE 9.3                 ● SIMULATION   inventory fresh (gen 60)   MCP read only   v0.3
+   ≋ DOCKHAND   pve1  /  Proxmox VE 9.3           ● SIMULATION   inventory generation 60, fresh   MCP read only   v0.3
 
 
     1  Partition Manager         2  Filesystem Manager        3  MDADM Manager           [4  ZFS Manager]

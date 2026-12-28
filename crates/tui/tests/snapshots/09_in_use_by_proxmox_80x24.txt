@@ -1,4 +1,4 @@
-   ≋ DOCKHAND   pve1  /  Proxmox VE 9.3                   ● SIMULATION  gen 60
+   ≋ DOCKHAND   pve1  /  Proxmox VE 9.3                           ● SIMULATION
   ┌─ ZFS Manager / in use by Proxmox ────────────────────────────────────────┐
   │                                                                          │
   │  ✖ PVE_STORAGE_ACTIVE                                                    │
