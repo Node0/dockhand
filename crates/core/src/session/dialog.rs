@@ -44,6 +44,8 @@ pub enum Dialog {
     /// Screen 06: the rendered plan, paged, with a separate confirmation.
     Review {
         plan: Box<Plan>,
+        /// The rendered plan before wrapping, kept so it can be paged again.
+        raw: String,
         lines: Vec<String>,
         page: usize,
         seen: Vec<bool>,
@@ -66,6 +68,28 @@ pub enum Dialog {
 }
 
 impl Dialog {
+    /// Wraps a rendered plan to a width, so a narrow terminal never cuts off
+    /// a destructive target. Continuation lines are indented.
+    pub fn wrap_plan(rendered: &str, width: usize) -> Vec<String> {
+        let width = width.max(20);
+        let mut out = Vec::new();
+        for line in rendered.lines() {
+            let mut rest: Vec<char> = line.chars().collect();
+            let mut first = true;
+            while rest.len() > if first { width } else { width - 4 } {
+                let limit = if first { width } else { width - 4 };
+                let cut = rest[..limit].iter().rposition(|c| *c == ' ').filter(|at| *at > limit / 2).unwrap_or(limit);
+                let head: String = rest[..cut].iter().collect();
+                out.push(if first { head } else { format!("    {head}") });
+                rest = rest[cut..].iter().skip_while(|c| **c == ' ').copied().collect();
+                first = false;
+            }
+            let tail: String = rest.into_iter().collect();
+            out.push(if first { tail } else { format!("    {tail}") });
+        }
+        out
+    }
+
     pub fn review_pages(lines: &[String], per_page: usize) -> usize {
         lines.len().div_ceil(per_page.max(1)).max(1)
     }
@@ -75,13 +99,38 @@ impl Session {
     /// Opens the review page for a ready plan. Rendering is done by the caller,
     /// which owns the argv lowering.
     pub fn open_review(&mut self, plan: Plan, rendered: &str) {
-        let lines: Vec<String> = rendered.lines().map(str::to_owned).collect();
+        let lines = Dialog::wrap_plan(rendered, self.review_width);
         let pages = Dialog::review_pages(&lines, self.review_page_lines);
         let mut seen = vec![false; pages];
         seen[0] = true;
         let accepted = vec![false; plan.acknowledgements.len()];
-        self.dialog =
-            Some(Dialog::Review { plan: Box::new(plan), lines, page: 0, seen, accepted, focus: ReviewFocus::Cancel });
+        let raw = rendered.to_owned();
+        self.dialog = Some(Dialog::Review {
+            plan: Box::new(plan),
+            raw,
+            lines,
+            page: 0,
+            seen,
+            accepted,
+            focus: ReviewFocus::Cancel,
+        });
+    }
+
+    /// Tells the session how much of a plan one review page can show. When
+    /// that changes under an open review, the plan is paged again and every
+    /// page must be visited again: what counts as read is what was shown.
+    pub fn set_review_geometry(&mut self, width: usize, page_lines: usize) {
+        if (width, page_lines) == (self.review_width, self.review_page_lines) {
+            return;
+        }
+        self.review_width = width;
+        self.review_page_lines = page_lines;
+        if let Some(Dialog::Review { raw, lines, page, seen, .. }) = &mut self.dialog {
+            *lines = Dialog::wrap_plan(raw, width);
+            *seen = vec![false; Dialog::review_pages(lines, page_lines)];
+            *page = 0;
+            seen[0] = true;
+        }
     }
 
     pub(super) fn open_layout_picker(&mut self, inventory: &Inventory) {
@@ -108,7 +157,11 @@ impl Session {
             Dialog::Help => Effect::None,
             Dialog::ConfirmQuit => match key {
                 Key::Enter | Key::Char('d' | 'D') => Effect::Quit,
-                _ => Effect::None,
+                Key::Esc => Effect::None,
+                _ => {
+                    self.dialog = Some(Dialog::ConfirmQuit);
+                    Effect::None
+                }
             },
             Dialog::Handoff { manager, predicate, remedy, .. } if key == Key::Enter => {
                 self.follow_handoff(inventory, manager, predicate, &remedy);
@@ -157,7 +210,7 @@ impl Session {
                 self.dialog = Some(Dialog::LayoutPicker { family, rows, cursor, disks });
                 Effect::None
             }
-            Dialog::Review { plan, lines, mut page, mut seen, mut accepted, mut focus } => {
+            Dialog::Review { plan, raw, lines, mut page, mut seen, mut accepted, mut focus } => {
                 let pages = seen.len();
                 let order: Vec<ReviewFocus> = std::iter::once(ReviewFocus::Cancel)
                     .chain((0..accepted.len()).map(ReviewFocus::Acknowledge))
@@ -168,6 +221,11 @@ impl Session {
                     Key::Esc => {
                         self.say("Review cancelled. Nothing was written.");
                         return Effect::None;
+                    }
+                    Key::Char('r' | 'R') => {
+                        // A rescan with relevant changes expires the approval.
+                        self.dialog = Some(Dialog::Review { plan, raw, lines, page, seen, accepted, focus });
+                        return Effect::Refresh;
                     }
                     Key::PageDown | Key::Down => page = (page + 1).min(pages - 1),
                     Key::PageUp | Key::Up => page = page.saturating_sub(1),
@@ -195,7 +253,7 @@ impl Session {
                     _ => {}
                 }
                 seen[page] = true;
-                self.dialog = Some(Dialog::Review { plan, lines, page, seen, accepted, focus });
+                self.dialog = Some(Dialog::Review { plan, raw, lines, page, seen, accepted, focus });
                 Effect::None
             }
             Dialog::Blocked { title, diagnostics } => match key {
@@ -218,14 +276,22 @@ impl Session {
                     Effect::None
                 }
             },
-            Dialog::Outcome { offers_return, .. } => {
-                if offers_return && key == Key::Enter {
-                    self.return_to_origin(inventory);
+            Dialog::Outcome { verified, lines, offers_return } => {
+                match key {
+                    Key::Enter if offers_return => self.return_to_origin(inventory),
+                    Key::Enter | Key::Esc => {}
+                    _ => self.dialog = Some(Dialog::Outcome { verified, lines, offers_return }),
                 }
                 Effect::None
             }
-            // Esc and anything else: stay here. The form is preserved.
-            Dialog::Handoff { .. } => Effect::None,
+            // Esc: stay in this manager. The form is preserved. Any other key
+            // leaves the dialog open, because focus stays inside a dialog.
+            other @ Dialog::Handoff { .. } => {
+                if key != Key::Esc {
+                    self.dialog = Some(other);
+                }
+                Effect::None
+            }
         }
     }
 

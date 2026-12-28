@@ -6,7 +6,8 @@ use dockhand_providers::sim::{Driver, Stage};
 use dockhand_tui::{HeaderInfo, View};
 
 fn render(driver: &mut Driver, width: u16, height: u16) -> String {
-    driver.session.review_page_lines = usize::from(height.saturating_sub(14)).max(6);
+    let (wrap, lines) = dockhand_tui::review_geometry(width, height);
+    driver.session.set_review_geometry(wrap, lines);
     View::render(&driver.session, driver.host.inventory(), &HeaderInfo::default(), width, height).to_plain()
 }
 

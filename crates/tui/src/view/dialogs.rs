@@ -142,7 +142,7 @@ pub(super) fn draw(screen: &mut Screen, session: &Session, inventory: &Inventory
                 "↑↓  Move    Enter  Choose    Esc  Back".to_owned(),
             )
         }
-        Dialog::Review { plan, lines: plan_lines, page, seen, accepted, focus } => {
+        Dialog::Review { plan, lines: plan_lines, page, seen, accepted, focus, .. } => {
             let per_page = session.review_page_lines;
             for line in plan_lines.iter().skip(page * per_page).take(per_page) {
                 let tone = if line.starts_with('#') { Tone::Muted } else { Tone::Active };

@@ -74,6 +74,11 @@ pub fn session_key(event: &KeyEvent) -> Option<Key> {
     })
 }
 
+/// How wide and how tall a review page is on a terminal of this size.
+pub fn review_geometry(width: u16, height: u16) -> (usize, usize) {
+    (usize::from(width.saturating_sub(10)).min(110), usize::from(height.saturating_sub(14)).max(6))
+}
+
 pub struct DockhandScreen {
     frontend: Shared,
     colors: ColorMode,
@@ -88,7 +93,8 @@ impl DockhandScreen {
     /// review page holds, so "every page visited" matches what was shown.
     pub fn grid(frontend: &Shared, width: u16, height: u16) -> Screen {
         let mut frontend = frontend.borrow_mut();
-        frontend.session_mut().review_page_lines = usize::from(height.saturating_sub(14)).max(6);
+        let (wrap, lines) = review_geometry(width, height);
+        frontend.session_mut().set_review_geometry(wrap, lines);
         let header = frontend.header();
         View::render(frontend.session(), frontend.inventory(), &header, width, height)
     }

@@ -156,6 +156,8 @@ pub struct Session {
     pub status: Option<String>,
     /// Lines of a rendered plan shown per review page. Set by the terminal.
     pub review_page_lines: usize,
+    /// Display cells a plan line may take before it is wrapped. Set by the terminal.
+    pub review_width: usize,
 }
 
 /// A deeper stack than this is a navigation loop, not a workflow.
@@ -191,6 +193,7 @@ impl Session {
             return_stack: Vec::new(),
             status: None,
             review_page_lines: 18,
+            review_width: 110,
         }
     }
 
