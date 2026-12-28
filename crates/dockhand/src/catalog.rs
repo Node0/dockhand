@@ -8,7 +8,14 @@ pub fn table() -> String {
     for op in &all {
         let lab = if op.lab { "yes" } else { "" };
         let scope = op.scope.map(|s| format!(" [{s}]")).unwrap_or_default();
-        out.push_str(&format!("{:<26} {:<12} {:<10} {:<4} {}{scope}\n", op.name, op.hazard.name(), op.status.name(), lab, op.does));
+        out.push_str(&format!(
+            "{:<26} {:<12} {:<10} {:<4} {}{scope}\n",
+            op.name,
+            op.hazard.name(),
+            op.status.name(),
+            lab,
+            op.does
+        ));
     }
     let count = |status: &str| all.iter().filter(|op| op.status.name() == status).count();
     out.push_str(&format!(

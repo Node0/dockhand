@@ -43,12 +43,14 @@ impl LiveScan {
             incomplete.push(format!("ZFS pools could not be read: {why}"));
             Vec::new()
         });
-        let host_name = root.read_to_string("/proc/sys/kernel/hostname").map(|s| s.trim().to_owned()).unwrap_or_default();
+        let host_name =
+            root.read_to_string("/proc/sys/kernel/hostname").map(|s| s.trim().to_owned()).unwrap_or_default();
         let mut host = diagnosis.host;
         host.name = host_name;
         // Only the root reader reads Proxmox configuration (DH-17). Without
         // it, registrations are unknown and every write is blocked.
-        let pve = if host.product.is_proxmox() { PveView::Unreadable(PveUnreadable::NeedsRoot) } else { PveView::NotProxmox };
+        let pve =
+            if host.product.is_proxmox() { PveView::Unreadable(PveUnreadable::NeedsRoot) } else { PveView::NotProxmox };
         Inventory {
             generation: Generation(generation),
             host,
@@ -75,7 +77,8 @@ impl LiveScan {
         };
         let level = node.raw.level.as_deref().and_then(MdLevelName::parse).and_then(|name| {
             // sysfs does not say which RAID 10 layout; near 2 is mdadm's default.
-            name.with_layout(None).or_else(|| name.with_layout(Some(Raid10Layout { kind: Raid10Kind::Near, copies: 2 })))
+            name.with_layout(None)
+                .or_else(|| name.with_layout(Some(Raid10Layout { kind: Raid10Kind::Near, copies: 2 })))
         });
         let Some(level) = level else {
             incomplete.push(format!("{} has a level Dockhand does not model: {:?}", node.kname, node.raw.level));
@@ -156,8 +159,14 @@ impl LiveScan {
         }
         let statuses = PoolStatus::parse_lines(&status).map_err(|e| format!("{e:?}"))?;
         let list = Self::text(ReadOnly::ZpoolList)?.unwrap_or_default();
-        let columns =
-            [PoolColumn::Name, PoolColumn::Size, PoolColumn::Allocated, PoolColumn::Free, PoolColumn::Health, PoolColumn::Guid];
+        let columns = [
+            PoolColumn::Name,
+            PoolColumn::Size,
+            PoolColumn::Allocated,
+            PoolColumn::Free,
+            PoolColumn::Health,
+            PoolColumn::Guid,
+        ];
         let mut facts = PoolFacts::parse_list(&list, &columns).map_err(|e| format!("{e:?}"))?;
         let get = Self::text(ReadOnly::ZpoolGet)?.unwrap_or_default();
         for extra in PoolFacts::parse_get(&get, GetColumns::NamePropertyValueSource).map_err(|e| format!("{e:?}"))? {

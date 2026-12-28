@@ -47,10 +47,18 @@ pub fn inventory_text(inventory: &Inventory) -> String {
             None if disk.is_blank() => "blank".to_owned(),
             None => "has contents".to_owned(),
         };
-        out.push_str(&format!("{:<10} {:>11}  {:<24} {state}\n", disk.kname, human_bytes(disk.geometry.size_bytes), disk.model));
+        out.push_str(&format!(
+            "{:<10} {:>11}  {:<24} {state}\n",
+            disk.kname,
+            human_bytes(disk.geometry.size_bytes),
+            disk.model
+        ));
         for part in &disk.partitions {
             // Without root these are as udev last recorded them, not probed: E-14.
-            let content = part.signature.as_ref().map_or("no signature".to_owned(), |s| format!("{} (reported by udev)", s.kind.label()));
+            let content = part
+                .signature
+                .as_ref()
+                .map_or("no signature".to_owned(), |s| format!("{} (reported by udev)", s.kind.label()));
             let size = part.extent.bytes(disk.geometry.logical_sector).unwrap_or(0);
             out.push_str(&format!("  {:<10} {:>11}  {content}\n", part.kname, human_bytes(size)));
         }

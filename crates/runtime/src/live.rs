@@ -39,7 +39,9 @@ impl LiveSession {
                     self.scanned = Instant::now();
                     self.session.refreshed(&self.inventory);
                 }
-                Err(why) => self.session.status = Some(format!("Rescan failed: {why}. The old inventory is still shown.")),
+                Err(why) => {
+                    self.session.status = Some(format!("Rescan failed: {why}. The old inventory is still shown."))
+                }
             },
             // The session refuses Apply outside simulation. If one arrives
             // anyway, refuse here too: no mocked result may appear as live success.

@@ -17,6 +17,8 @@ dockhand demo       the same interface over synthetic disks; changes nothing
 dockhand doctor     provider diagnosis as plain text
 dockhand catalog    every operation and its status
 dockhand inventory  the live inventory as plain text
+dockhand mcp        MCP over stdio: inspect and propose only, live and read-only
+dockhand mcp --demo [--stage <name>]   the same over synthetic disks
 dockhand tui --write   live writes: disabled until operations are lab-verified
 ";
 
@@ -39,6 +41,33 @@ fn demo(args: &[String]) -> anyhow::Result<ExitCode> {
     };
     let frontend: Shared = Rc::new(RefCell::new(Driver::new(stage)));
     dockhand_tui::run(frontend, ColorMode::detect())?;
+    Ok(ExitCode::SUCCESS)
+}
+
+/// MCP over stdio. Stdout carries only protocol messages.
+fn mcp(args: &[String]) -> anyhow::Result<ExitCode> {
+    let source: dockhand_mcp::InventorySource = if args.iter().any(|a| a == "--demo") {
+        // The prepared fixture, generation 42, unless another stage is named.
+        let stage = match args.iter().position(|a| a == "--stage").and_then(|at| args.get(at + 1)) {
+            None => Stage::Prepared,
+            Some(name) => match Stage::from_name(name) {
+                Some(stage) => stage,
+                None => {
+                    eprintln!("Unknown stage. Run `dockhand demo --stages` for the list.");
+                    return Ok(ExitCode::from(2));
+                }
+            },
+        };
+        let inventory = stage.inventory();
+        std::sync::Arc::new(move || Ok(inventory.clone()))
+    } else {
+        // A fresh read-only scan per call, with a generation that moves forward.
+        let generation = std::sync::atomic::AtomicU64::new(0);
+        std::sync::Arc::new(move || {
+            dockhand_runtime::LiveScan::inventory(generation.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1)
+        })
+    };
+    dockhand_mcp::serve(source)?;
     Ok(ExitCode::SUCCESS)
 }
 
@@ -67,6 +96,7 @@ fn run() -> anyhow::Result<ExitCode> {
             print!("{}", frontends::inventory_text(&inventory));
             Ok(ExitCode::SUCCESS)
         }
+        Some("mcp") => mcp(&args[1..]),
         Some("tui") if args.iter().any(|a| a == "--write") => {
             // No operation is lab_verified on any platform yet, and the
             // privilege split has not been proven as root. Fail closed.

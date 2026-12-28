@@ -25,7 +25,16 @@ impl ReadOnly {
             ReadOnly::ZpoolStatus => &["zpool", "status", "-P"],
             ReadOnly::ZpoolList => &["zpool", "list", "-H", "-p", "-o", "name,size,allocated,free,health,guid"],
             ReadOnly::ZpoolGet => &["zpool", "get", "-H", "-p", "ashift,compatibility"],
-            ReadOnly::ZfsList => &["zfs", "list", "-H", "-p", "-t", "filesystem,volume", "-o", "name,type,used,available,mountpoint,mounted"],
+            ReadOnly::ZfsList => &[
+                "zfs",
+                "list",
+                "-H",
+                "-p",
+                "-t",
+                "filesystem,volume",
+                "-o",
+                "name,type,used,available,mountpoint,mounted",
+            ],
         }
     }
 }
@@ -36,7 +45,10 @@ pub enum Outcome {
     Missing,
     /// No answer before the deadline. Treated as unknown, never as empty.
     TimedOut,
-    Finished { exit: Option<i32>, output: String },
+    Finished {
+        exit: Option<i32>,
+        output: String,
+    },
 }
 
 const TOOL_DIRS: [&str; 5] = ["/usr/sbin", "/sbin", "/usr/bin", "/bin", "/run/current-system/sw/bin"];
@@ -48,7 +60,9 @@ impl ReadOnly {
         let argv = self.argv();
         // Look in the usual absolute directories, not PATH: on Debian-family
         // systems the sbin directories are often absent from a user's PATH.
-        let Some(program) = TOOL_DIRS.iter().map(|d| format!("{d}/{}", argv[0])).find(|p| std::path::Path::new(p).exists()) else {
+        let Some(program) =
+            TOOL_DIRS.iter().map(|d| format!("{d}/{}", argv[0])).find(|p| std::path::Path::new(p).exists())
+        else {
             return Outcome::Missing;
         };
         let child = Command::new(program)
@@ -65,9 +79,12 @@ impl ReadOnly {
             match child.try_wait() {
                 Ok(Some(status)) => {
                     let mut output = String::new();
-                    for pipe in [child.stdout.take().map(|p| Box::new(p) as Box<dyn Read>), child.stderr.take().map(|p| Box::new(p) as Box<dyn Read>)]
-                        .into_iter()
-                        .flatten()
+                    for pipe in [
+                        child.stdout.take().map(|p| Box::new(p) as Box<dyn Read>),
+                        child.stderr.take().map(|p| Box::new(p) as Box<dyn Read>),
+                    ]
+                    .into_iter()
+                    .flatten()
                     {
                         let _ = pipe.take(OUTPUT_LIMIT).read_to_string(&mut output);
                     }
@@ -92,7 +109,8 @@ mod tests {
     #[test]
     fn every_command_is_an_observation() {
         const WRITES: [&str; 14] = [
-            "create", "destroy", "import", "export", "add", "remove", "attach", "detach", "replace", "set", "mount", "-f", "-F", "upgrade",
+            "create", "destroy", "import", "export", "add", "remove", "attach", "detach", "replace", "set", "mount",
+            "-f", "-F", "upgrade",
         ];
         for command in ReadOnly::ALL {
             let argv = command.argv();

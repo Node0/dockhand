@@ -17,4 +17,8 @@ dockhand-providers = { path = "../providers" }
 dockhand-provision = { path = "../provision" }
 dockhand-runtime = { path = "../runtime" }
 dockhand-tui = { path = "../tui" }
+dockhand-mcp = { path = "../mcp" }
 anyhow = "1"
+
+[dev-dependencies]
+serde_json = "1"
