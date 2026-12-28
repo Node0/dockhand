@@ -3,10 +3,12 @@
 //! separate implementation from the live providers, and no result it produces
 //! may appear as live success.
 mod apply;
+mod driver;
 mod parts;
 mod pve_stages;
 mod stage;
 
+pub use driver::Driver;
 pub use stage::Stage;
 
 use dockhand_core::diagnostic::{DiagCode, Diagnostic};
