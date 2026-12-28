@@ -1,0 +1,39 @@
+$ target/x86_64-unknown-linux-musl/release/dockhand inventory
+labhost  /  Ubuntu 24.04  kernel 6.8.0-163-generic
+
+nvme0n1       1.86 TiB  ORICO                    has contents
+  nvme0n1p1     4.00 GiB  ZFS member (reported by udev)
+  nvme0n1p2     4.00 GiB  ZFS member (reported by udev)
+  nvme0n1p3     4.00 GiB  no signature
+  nvme0n1p4     4.00 GiB  no signature
+nvme1n1       1.86 TiB  ORICO                    has contents
+  nvme1n1p1     4.00 GiB  ZFS member (reported by udev)
+  nvme1n1p2     4.00 GiB  no signature
+  nvme1n1p3     4.00 GiB  no signature
+  nvme1n1p4     4.00 GiB  no signature
+nvme2n1       1.86 TiB  ORICO                    has contents
+  nvme2n1p1     4.00 GiB  ZFS member (reported by udev)
+  nvme2n1p2     4.00 GiB  no signature
+  nvme2n1p3     4.00 GiB  no signature
+  nvme2n1p4     4.00 GiB  no signature
+sda           1.82 TiB  10SSD8                   protected: backs the filesystem mounted at /
+  sda1          1.05 GiB  vfat (reported by udev)
+  sda2          1.82 TiB  xfs (reported by udev)
+
+pool tank  7.50 GiB raw  Online
+  guid 3140395010938897332  ashift 12  openzfs-2.1-linux  allocated 257.23 MiB
+  Data vdev mirror-0 (Mirror)  Online
+    nvme0n1p1  Online
+    nvme1n1p1  Online
+  Data vdev mirror-1 (Mirror)  Online
+    nvme2n1p1  Online
+    nvme0n1p2  Online
+  Filesystem tank  used 256.95 MiB  no mountpoint
+  Filesystem tank/data  used 256.27 MiB  mounted at /mnt/dockhand-lab/data
+
+mount /          xfs
+mount /boot/efi  vfat
+mdadm  ready
+ZFS    ready
+[exit 0]
+

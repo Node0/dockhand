@@ -18,7 +18,13 @@ Read these with care:
 
 ## The Proxmox stand-in is not Proxmox
 
-`ubuntu-24.04-nvme-lab/` is the output of `lab/nvme-md.sh` on a real Ubuntu 24.04 host with three 2 TB NVMe drives (kernel 6.8.0-163, mdadm 4.3). Each step folder holds `/proc/mdstat`, `lsblk`, `mdadm --detail` in both forms, the sysfs attributes Dockhand reads, the udev record, and `dockhand inventory` run as an ordinary user. Host name and serials are masked. `06-raid60-stale-leg-unhandled/` is the failure described in E-28. The `dockhand-inventory.txt` files in `00` to `02` predate the fuller inventory text; `02-cache-raid0/mounted/dockhand-inventory-after-fix.txt` is the same array with the current output.
+`ubuntu-24.04-nvme-lab/` was captured on a real Ubuntu 24.04 host with three 2 TB NVMe drives (kernel 6.8.0-163, mdadm 4.3, ZFS 2.2.2). Host name, user name, and serials are masked. `md/` is the output of `lab/nvme-md.sh` and `zfs/` of `lab/nvme-zfs.sh`. Each step folder holds what the tools said and `dockhand inventory` run as an ordinary user at that moment.
+
+- `md/06-raid60-stale-leg-unhandled/` is the failure described in E-28; `md/06-raid60/stale-leg.txt` shows the remedy.
+- `md/00` to `md/02` hold `dockhand-inventory.txt` files that predate the fuller inventory text. `md/02-cache-raid0/mounted/dockhand-inventory-after-fix.txt` is the same array with the current output. The same is true of `zfs/00` to `zfs/02`.
+- `zfs/06-striped-raidz2/create-tank.txt` is the refusal described in E-29.
+- `zfs/doctor-before-install.txt` and `doctor-after-install.txt` are `dockhand doctor` on that host before and after `zfsutils-linux` was installed.
+- The ZFS datasets are mounted under `/mnt/dockhand-lab`, not at the paths the golden plans show, so the lab left nothing at the top of the host's filesystem.
 
 `proxmox-ve-standin/` is the output of `lab/capture-proxmox.sh` run on **Ubuntu 26.04** with an invented `/etc/pve` and a fake `pveversion`. The invented configuration contained planted secrets, to test masking. Use it to develop parsers for the capture format. It is not evidence about Proxmox VE, and it never counts toward `lab_verified`.
 

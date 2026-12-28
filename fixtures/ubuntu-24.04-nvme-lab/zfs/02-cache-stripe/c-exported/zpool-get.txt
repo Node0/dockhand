@@ -1,0 +1,3 @@
+$ zpool get -H -p ashift,compatibility
+[exit 0]
+

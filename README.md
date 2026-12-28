@@ -22,7 +22,7 @@ installs it on first use. No system library and no C compiler are needed.
 
 ```sh
 cargo build --workspace                       # debug build
-cargo test --workspace                        # 227 tests; 2 more need root in a VM and are ignored
+cargo test --workspace                        # 231 tests; 2 more need root in a VM and are ignored
 cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo xtask all                               # the gates of spec section 11
@@ -109,8 +109,8 @@ and `udevadm` as a fallback. As root the root half also uses `blkid`.
 | [`CLAUDE.md`](CLAUDE.md) | Implementation guide: order of work, hard limits, known traps. |
 | [`impl_docs/working_notes.md`](impl_docs/working_notes.md) | What was learned in each phase, what is unverified, known gaps. |
 | `impl_docs/` | The capability matrix, test results, traces, fixture doctor output, real terminal snapshots. |
-| `fixtures/` | Real tool output captured in lab VMs. Parsers are tested against these first. |
-| `lab/` | The scripts that produced the fixtures. All but `capture-proxmox.sh` destroy disks. |
+| `fixtures/` | Real tool output captured in lab VMs, and in `ubuntu-24.04-nvme-lab/` on real NVMe drives. Parsers are tested against these first. |
+| `lab/` | The scripts that produced the fixtures. All but `capture-proxmox.sh` destroy disks. `nvme-md.sh` and `nvme-zfs.sh` are for real spare NVMe drives. |
 | `spikes/phase0/` | The Phase 0 recon spike. Not product code. |
 | `xtask/` | Repository gates (`cargo xtask <name>`). |
 

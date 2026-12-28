@@ -1,0 +1,3 @@
+$ zfs list -H -p -o name,type,used,available,mountpoint,mounted
+[exit 0]
+

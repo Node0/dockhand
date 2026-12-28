@@ -1,0 +1,6 @@
+$ sudo zpool offline tank /dev/disk/by-id/nvme-ORICO_SERIAL-4-part2
+[exit 0]
+
+$ sudo zpool offline tank /dev/disk/by-id/nvme-ORICO_SERIAL-3-part3
+[exit 0]
+

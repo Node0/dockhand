@@ -1,0 +1,14 @@
+$ zpool list -H -p -o name,size,allocated,free,health,guid
+tank	8053063680	269348864	7783714816	DEGRADED	3140395010938897332
+[exit 0]
+
+$ zpool list -v -H -p
+tank	8053063680	269348864	7783714816	-	-	0	3	1.00	DEGRADED	-
+	mirror-0	4026531840	134787072	3891744768	-	-	0	3	-	DEGRADED
+	nvme-ORICO_SERIAL-3-part1	4294967296	-	-	-	-	-	-	-	ONLINE
+	nvme-ORICO_SERIAL-2-part1	4294967296	-	-	-	-	-	-	-	OFFLINE
+	mirror-1	4026531840	134561792	3891970048	-	-	0	3	-	ONLINE
+	nvme-ORICO_SERIAL-4-part1	4294967296	-	-	-	-	-	-	-	ONLINE
+	nvme-ORICO_SERIAL-3-part2	4294967296	-	-	-	-	-	-	-	ONLINE
+[exit 0]
+

@@ -1,0 +1,10 @@
+$ lsblk -o NAME,SIZE,TYPE,FSTYPE,PARTTYPE,MOUNTPOINTS
+NAME     SIZE TYPE FSTYPE PARTTYPE                             MOUNTPOINTS
+sda      1.8T disk                                             
+├─sda1     1G part vfat   c12a7328-f81f-11d2-ba4b-00a0c93ec93b /boot/efi
+└─sda2   1.8T part xfs    0fc63daf-8483-4772-8e79-3d69d8477de4 /
+nvme1n1  1.9T disk                                             
+nvme0n1  1.9T disk                                             
+nvme2n1  1.9T disk                                             
+[exit 0]
+

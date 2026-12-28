@@ -1,0 +1,7 @@
+$ sudo zfs create -o mountpoint=/mnt/dockhand-lab/guests hotcache/guests
+[exit 0]
+
+$ sudo zpool scrub -w hotcache
+[exit 0]
+
+256 MiB written, scrubbed, read back: identical

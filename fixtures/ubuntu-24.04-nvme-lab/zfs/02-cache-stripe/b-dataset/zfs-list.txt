@@ -1,0 +1,5 @@
+$ zfs list -H -p -o name,type,used,available,mountpoint,mounted
+hotcache	filesystem	269324288	5995505020928	none	no
+hotcache/guests	filesystem	268722176	5995505020928	/mnt/dockhand-lab/guests	yes
+[exit 0]
+

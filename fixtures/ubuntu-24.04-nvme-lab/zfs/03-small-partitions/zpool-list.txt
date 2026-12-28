@@ -1,0 +1,6 @@
+$ zpool list -H -p -o name,size,allocated,free,health,guid
+[exit 0]
+
+$ zpool list -v -H -p
+[exit 0]
+

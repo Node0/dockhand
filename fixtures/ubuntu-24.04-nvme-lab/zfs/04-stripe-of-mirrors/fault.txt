@@ -1,0 +1,13 @@
+$ sudo zpool offline tank /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1
+[exit 0]
+
+$ sudo zpool offline tank /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1
+cannot offline /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1: no valid replicas
+[exit 1]
+
+$ sudo zpool online tank /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1
+[exit 0]
+
+$ sudo zpool wait -t resilver tank
+[exit 0]
+

@@ -181,7 +181,7 @@ All are edits in `design_docs/Dockhand-spec.md`; `git diff 6c37a2e -- design_doc
 3. Section 11: an `observe` entry at `simulated` needs a fixture but no golden plan; doc-check
    is described as partial.
 4. Section 12: three variant stages named (pve_lookalike_boot, pve_cluster_fs_down, pve_boot_4kn).
-5. Appendix of observations: E-28 added, from the NVMe lab run, and section 5 item 5 now names
+5. Appendix of observations: E-28 and E-29 added, from the NVMe lab runs, and section 5 item 5 now names
    the phantom array that has to be stopped before `fs.clear_signature` can work.
 
 ## Unverified assumptions
@@ -192,8 +192,8 @@ All are edits in `design_docs/Dockhand-spec.md`; `git diff 6c37a2e -- design_doc
   is still unconfirmed. `fixtures/proxmox-ve-9.3/` does not exist yet, so T-65 ran against the
   stand-in only.
 - The static executable was run on Ubuntu 24.04 only. T-75 asks for every target.
-- The live ZFS path (running `zpool status -P` and friends) has never executed: this host has
-  no ZFS. Its parsers are tested against captures from 2.1.5, 2.2.2, and 2.4.1.
+- The live ZFS path has run on ZFS 2.2.2 only (the NVMe lab). The line-format parsers are also
+  tested against captures from 2.1.5 and 2.4.1; the JSON adapter has never run live.
 - JSON keys for special, log, cache, and spare vdevs are from memory of OpenZFS source; no
   capture contains them.
 - The Proxmox cluster filesystem type is assumed to be a `fuse` mount; the real string is unobserved.
@@ -227,7 +227,7 @@ All are edits in `design_docs/Dockhand-spec.md`; `git diff 6c37a2e -- design_doc
 The user allowed the three blank NVMe drives for RAID testing and gave this account sudo.
 `lab/nvme-md.sh` ran the rendered mdadm commands from the golden plans against them, with
 stdin closed and no `--run`, and captured what mdadm, sysfs, udev, and `dockhand inventory`
-(as an ordinary user) said at each step. Masked output is in `fixtures/ubuntu-24.04-nvme-lab/`.
+(as an ordinary user) said at each step. Masked output is in `fixtures/ubuntu-24.04-nvme-lab/md/`.
 Kernel 6.8.0-163, mdadm 4.3. The drives were wiped afterwards and read as blank again.
 
 What ran: one full-size RAID partition per disk at Dockhand's geometry (LBA 2048 to
@@ -261,6 +261,36 @@ What it found:
 
 No operation was marked `lab_verified`: the commands were run by a script, not by Dockhand's
 executor, which does not exist yet.
+
+## ZFS lab on real NVMe drives (2026-12-28)
+
+`dockhand doctor` on this host said ZFS was not installed, that its module was on disk and not
+loaded, and that apt could install `zfsutils-linux` with 6 new packages and none removed. That
+package was then installed with apt by hand (the user asked for ZFS testing on these drives);
+doctor afterwards says tools and module 2.2.2, ready. Both outputs are in the fixture folder.
+ZFS stays installed on the host.
+
+`lab/nvme-zfs.sh` then ran the rendered `zpool create` lines with no `-f`: the three-disk cache
+stripe on whole disks with a dataset, 256 MiB written, a scrub, an export, an import and a
+destroy; then on 4 GiB partitions a stripe of two mirrors, a RAIDZ1, and two RAIDZ2 vdevs, each
+with members taken offline. Masked output is in `fixtures/ubuntu-24.04-nvme-lab/zfs/`. The
+drives were wiped afterwards and read as blank again.
+
+- **The live ZFS reader ran for the first time, and was right at every step.** Pool state, vdev
+  kinds, which device is in which vdev (from `zpool status -P`, the E-20 problem), member
+  states, ashift, compatibility, datasets, and mountpoints all matched ZFS. No code fix was needed.
+  `dockhand inventory` now prints all of that.
+- **E-13 confirmed.** As an ordinary user, `zpool create -n` printed a layout and exited 0
+  without opening the disks; the real create and `zpool import` both failed on permissions.
+- **E-29 proposed.** A pool destroyed with one member offline leaves that member looking active,
+  and the next create over it is refused without `-f`. `labelclear -f` on a device with no label
+  exits 255.
+- ZFS refused to take the last good member of a mirror or RAIDZ1 offline ("no valid replicas").
+- The export with an open volume (E-25) was deliberately not tried on this host.
+- The datasets were mounted under `/mnt/dockhand-lab`, not at `/hotcache/guests` as the golden
+  plan shows, to leave nothing at the top of the host's filesystem.
+
+No operation was marked `lab_verified`, for the same reason as the MD run.
 
 ## Blocked on this host
 

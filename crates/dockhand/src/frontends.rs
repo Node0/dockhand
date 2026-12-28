@@ -97,6 +97,35 @@ pub fn inventory_text(inventory: &Inventory) -> String {
     }
     for pool in &inventory.pools {
         out.push_str(&format!("\npool {}  {} raw  {:?}\n", pool.name, human_bytes(pool.size_bytes), pool.state));
+        let ashift = pool.ashift.map_or("ashift unknown".to_owned(), |a| format!("ashift {a}"));
+        let compatibility = pool.compatibility.as_deref().unwrap_or("no compatibility set");
+        out.push_str(&format!(
+            "  guid {}  {ashift}  {compatibility}  allocated {}\n",
+            pool.guid.0,
+            human_bytes(pool.allocated_bytes)
+        ));
+        for vdev in &pool.vdevs {
+            out.push_str(&format!("  {:?} vdev {} ({:?})  {:?}\n", vdev.class, vdev.name, vdev.kind, vdev.state));
+            for leaf in &vdev.leaves {
+                // An unresolved leaf is printed as ZFS named it, so nothing is hidden.
+                let device =
+                    leaf.device.as_ref().map_or(format!("{} (not resolved)", leaf.path), |d| inventory.device_label(d));
+                out.push_str(&format!("    {device}  {:?}\n", leaf.state));
+            }
+        }
+        for dataset in &pool.datasets {
+            let place = match (&dataset.mountpoint, dataset.mounted) {
+                (Some(path), true) => format!("mounted at {path}"),
+                (Some(path), false) => format!("not mounted, mountpoint {path}"),
+                (None, _) => "no mountpoint".to_owned(),
+            };
+            out.push_str(&format!(
+                "  {:?} {}  used {}  {place}\n",
+                dataset.kind,
+                dataset.name,
+                human_bytes(dataset.used_bytes)
+            ));
+        }
     }
     out.push('\n');
     for mount in inventory.mounts.iter().filter(|m| matches!(m.target.as_str(), "/" | "/boot" | "/boot/efi")) {
