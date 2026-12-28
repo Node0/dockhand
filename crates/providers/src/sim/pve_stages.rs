@@ -12,7 +12,9 @@ use dockhand_core::inventory::{
 use dockhand_core::layout::{LayoutKey, Parity, PoolSpec};
 use dockhand_core::planner::{Intent, PoolPurpose};
 use dockhand_core::provider::{ModuleState, Provider, ProviderState};
-use dockhand_core::pve::{GuestKind, GuestVolume, PveConfig, PveGuest, PveStorage, PveStorageKind, PveUnreadable, PveView};
+use dockhand_core::pve::{
+    GuestKind, GuestVolume, PveConfig, PveGuest, PveStorage, PveStorageKind, PveUnreadable, PveView,
+};
 
 pub const SUPPORT_NOTICE: &str =
     "Proxmox VE does not support Linux software RAID. mdadm comes from Debian's repository.";
@@ -38,14 +40,20 @@ fn boot_disk(id: &str, kname: &str, model: &str, serial: &str, bytes: u64, logic
     if logical == 512 {
         parts::add_partition(&mut disk, per_mib, PartType::BiosBoot, None);
     }
-    let efi = parts::add_partition(&mut disk, 1024 * per_mib, PartType::Efi, Some(parts::signature(SigKind::Vfat, EFI_UUID, None)));
+    let efi = parts::add_partition(
+        &mut disk,
+        1024 * per_mib,
+        PartType::Efi,
+        Some(parts::signature(SigKind::Vfat, EFI_UUID, None)),
+    );
     let used = disk.partitions.last().expect("efi").extent.last_lba + 1;
     let rest = disk.geometry.usable().expect("valid").last_lba - used - 2 * per_mib;
     let (part_type, label) = match system {
         SigKind::LvmPv => (PartType::LinuxLvm, None),
         _ => (PartType::Zfs, Some("rpool")),
     };
-    let system = parts::add_partition(&mut disk, rest, part_type, Some(parts::signature(system, "pv-or-pool-uuid", label)));
+    let system =
+        parts::add_partition(&mut disk, rest, part_type, Some(parts::signature(system, "pv-or-pool-uuid", label)));
     BootDisk { disk, efi, system }
 }
 
@@ -68,7 +76,12 @@ fn pve_providers(mdadm: bool) -> Vec<ProviderStatus> {
 }
 
 fn storage(name: &str, kind: PveStorageKind, content: &[&str]) -> PveStorage {
-    PveStorage { name: name.to_owned(), kind, enabled: true, content: content.iter().map(|c| (*c).to_owned()).collect() }
+    PveStorage {
+        name: name.to_owned(),
+        kind,
+        enabled: true,
+        content: content.iter().map(|c| (*c).to_owned()).collect(),
+    }
 }
 
 fn local_dir() -> PveStorage {
@@ -126,7 +139,10 @@ fn guest(vmid: u32, kind: GuestKind, running: bool, volumes: &[(&str, &str)]) ->
         vmid,
         kind,
         running,
-        volumes: volumes.iter().map(|(s, v)| GuestVolume { storage: (*s).to_owned(), volume: (*v).to_owned() }).collect(),
+        volumes: volumes
+            .iter()
+            .map(|(s, v)| GuestVolume { storage: (*s).to_owned(), volume: (*v).to_owned() })
+            .collect(),
         device_paths: Vec::new(),
         pci_addresses: Vec::new(),
         bind_mounts: Vec::new(),
@@ -142,12 +158,17 @@ pub(super) fn inventory(stage: Stage) -> Inventory {
             disks.extend(stage::hdds());
             let mut inventory = stage::base(pve_host(Elevation::AlreadyRoot), disks, pve_providers(true));
             inventory.protected_pools.clear();
-            inventory.volume_groups.push(VolumeGroup { name: "pve".to_owned(), physical_volumes: vec![DeviceRef::Part(boot.system)] });
+            inventory
+                .volume_groups
+                .push(VolumeGroup { name: "pve".to_owned(), physical_volumes: vec![DeviceRef::Part(boot.system)] });
             inventory.mounts.push(parts::mount(BlockSource::LogicalVolume { vg: "pve".to_owned() }, "/", "ext4"));
             inventory.mounts.push(parts::mount(BlockSource::Device(DeviceRef::Part(boot.efi)), "/boot/efi", "vfat"));
             inventory.swaps.push(BlockSource::LogicalVolume { vg: "pve".to_owned() });
             inventory.pve = PveView::Read(PveConfig {
-                storages: vec![local_dir(), storage("local-lvm", PveStorageKind::LvmThin { vg: "pve".to_owned() }, &["images", "rootdir"])],
+                storages: vec![
+                    local_dir(),
+                    storage("local-lvm", PveStorageKind::LvmThin { vg: "pve".to_owned() }, &["images", "rootdir"]),
+                ],
                 guests: Vec::new(),
                 boot_uuids: Vec::new(),
             });
@@ -156,18 +177,21 @@ pub(super) fn inventory(stage: Stage) -> Inventory {
         Stage::PveRpoolBoot => rpool_host(std_boot(SigKind::ZfsMember), None, 1, true),
         Stage::PveMdadmMissing => rpool_host(std_boot(SigKind::ZfsMember), None, 1, false),
         Stage::PveRpoolMirrorDegraded => {
-            let second = boot_disk("disk-boot2", "nvme1n1", "LabNVMe 1TB", "LAB-BOOT2", PVE_BOOT_BYTES, 512, SigKind::ZfsMember);
+            let second =
+                boot_disk("disk-boot2", "nvme1n1", "LabNVMe 1TB", "LAB-BOOT2", PVE_BOOT_BYTES, 512, SigKind::ZfsMember);
             let mut second = second;
             second.disk.pci_address = Some("0000:05:00.0".to_owned());
             rpool_host(std_boot(SigKind::ZfsMember), Some((second, LeafState::Faulted)), 2, true)
         }
         Stage::PveLookalikeBoot => {
             // Same model and size as the cache disks. Only observed use tells them apart.
-            let boot = boot_disk("disk-boot", "nvme0n1", "LabNVMe 2TB", "LAB-NV-BOOT", NVME_BYTES, 512, SigKind::ZfsMember);
+            let boot =
+                boot_disk("disk-boot", "nvme0n1", "LabNVMe 2TB", "LAB-NV-BOOT", NVME_BYTES, 512, SigKind::ZfsMember);
             rpool_host(boot, None, 1, true)
         }
         Stage::PveBoot4kn => {
-            let boot = boot_disk("disk-boot", "nvme0n1", "LabNVMe 1TB", "LAB-BOOT", PVE_BOOT_BYTES, 4096, SigKind::ZfsMember);
+            let boot =
+                boot_disk("disk-boot", "nvme0n1", "LabNVMe 1TB", "LAB-BOOT", PVE_BOOT_BYTES, 4096, SigKind::ZfsMember);
             rpool_host(boot, None, 1, true)
         }
         Stage::PveConfigUnreadable => {
@@ -186,10 +210,14 @@ pub(super) fn inventory(stage: Stage) -> Inventory {
             // A pool for guests on the eight HDDs, created the way Dockhand
             // creates one, then registered and used by one VM and one container.
             let mut host = super::SimHost::new(rpool_host(std_boot(SigKind::ZfsMember), None, 1, true));
-            let spec = PoolSpec::compose("tank", LayoutKey::ZfsRaidz(Parity::Two), &stage::hdd_ids(host.inventory()), 12)
-                .expect("eight disks make a RAIDZ2");
+            let spec =
+                PoolSpec::compose("tank", LayoutKey::ZfsRaidz(Parity::Two), &stage::hdd_ids(host.inventory()), 12)
+                    .expect("eight disks make a RAIDZ2");
             let dataset = Some(("guests".to_owned(), "/tank/guests".to_owned()));
-            stage::must(&mut host, &Intent::ZpoolCreate { spec, dataset, purpose: PoolPurpose::GuestDisks, allow_mixed: false });
+            stage::must(
+                &mut host,
+                &Intent::ZpoolCreate { spec, dataset, purpose: PoolPurpose::GuestDisks, allow_mixed: false },
+            );
             let mut inventory = host.inventory().clone();
             let tank = inventory.pools.iter_mut().find(|p| p.name == "tank").expect("tank exists");
             let free = tank.free_bytes;

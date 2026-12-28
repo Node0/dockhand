@@ -113,7 +113,9 @@ fn t13_second_failure_is_blocked_before_launch() {
     let cache = Stage::ArrayActive.inventory();
     let array = cache.array_named("cache").unwrap();
     let member = array.slots[0].device.clone().unwrap();
-    assert!(Planner::plan(&cache, &Intent::MdFail { array: array.uuid.clone(), member }).has_code(DiagCode::RedundancyLost));
+    assert!(
+        Planner::plan(&cache, &Intent::MdFail { array: array.uuid.clone(), member }).has_code(DiagCode::RedundancyLost)
+    );
 }
 
 fn raid50_plan(host: &mut SimHost) -> Plan {
@@ -147,12 +149,14 @@ fn t14_stale_signature_in_a_leg_stops_before_the_outer_create() {
 fn t15_create_argv_never_runs_blind() {
     let prepared = Stage::Prepared.inventory();
     let host = SimHost::new(prepared.clone());
-    let members: Vec<DeviceRef> = ["nvme0n1p1", "nvme1n1p1", "nvme2n1p1"].iter().map(|k| host.part_ref(k).unwrap()).collect();
+    let members: Vec<DeviceRef> =
+        ["nvme0n1p1", "nvme1n1p1", "nvme2n1p1"].iter().map(|k| host.part_ref(k).unwrap()).collect();
     let near = MdLevel::Raid10(Raid10Layout { kind: Raid10Kind::Near, copies: 2 });
-    let mut specs: Vec<MdArraySpec> = [MdLevel::Raid0, MdLevel::Raid1, MdLevel::Raid4, MdLevel::Raid5, near, MdLevel::Linear]
-        .into_iter()
-        .map(|level| MdArraySpec::flat("probe", level, &members))
-        .collect();
+    let mut specs: Vec<MdArraySpec> =
+        [MdLevel::Raid0, MdLevel::Raid1, MdLevel::Raid4, MdLevel::Raid5, near, MdLevel::Linear]
+            .into_iter()
+            .map(|level| MdArraySpec::flat("probe", level, &members))
+            .collect();
     let mut ppl = MdArraySpec::flat("probe", MdLevel::Raid5, &members);
     ppl.consistency = Consistency::PartialParityLog;
     specs.push(ppl);
@@ -165,9 +169,13 @@ fn t15_create_argv_never_runs_blind() {
             let Action::MdCreate { level, .. } = &step.action else { continue };
             for argv in Argv.argv(&step.action) {
                 creates += 1;
-                assert!(!argv.iter().any(|a| a == "--run" || a == "-R" || a == "--force" || a == "--assume-clean"), "{argv:?}");
+                assert!(
+                    !argv.iter().any(|a| a == "--run" || a == "-R" || a == "--force" || a == "--assume-clean"),
+                    "{argv:?}"
+                );
                 assert!(argv.iter().any(|a| a.starts_with("--metadata=")), "{argv:?}");
-                let states_consistency = argv.iter().any(|a| a.starts_with("--bitmap=") || a.starts_with("--consistency-policy="));
+                let states_consistency =
+                    argv.iter().any(|a| a.starts_with("--bitmap=") || a.starts_with("--consistency-policy="));
                 assert_eq!(states_consistency, level.has_redundancy(), "{argv:?}");
                 assert!(!argv.iter().any(|a| a == "sudo"));
             }
@@ -250,7 +258,8 @@ fn t46_portability_cost_is_stated_only_for_raidz() {
     let mut unprotected = online.clone();
     unprotected.protected_pools.clear();
     let vault = online.pool_named("vault").unwrap().guid;
-    let outcome = Planner::plan(&unprotected, &Intent::ZpoolRaidzExpand { pool: vault, new_disk: disk(&online, "sda") });
+    let outcome =
+        Planner::plan(&unprotected, &Intent::ZpoolRaidzExpand { pool: vault, new_disk: disk(&online, "sda") });
     assert!(outcome.has_code(DiagCode::FeatureOffForPortability));
     // On both LTS releases the tools are older than 2.3 (E-12).
     assert!(outcome.has_code(DiagCode::VersionUnsupported));
@@ -348,7 +357,8 @@ fn t57_passed_through_disks_are_consumers_even_when_blank() {
         let id = disk(&inventory, kname);
         assert!(inventory.disk(&id).unwrap().is_blank(), "{kname} looks blank to the host");
         let blockers = inventory.disk_blockers(&id);
-        let passed = blockers.iter().find(|d| d.code == DiagCode::DevicePassedThrough).unwrap_or_else(|| panic!("{kname}"));
+        let passed =
+            blockers.iter().find(|d| d.code == DiagCode::DevicePassedThrough).unwrap_or_else(|| panic!("{kname}"));
         assert!(passed.cause.contains("VM 102 (stopped)"), "{}", passed.cause);
     }
     let nvme = blank_named(&inventory, "nvme");
@@ -365,21 +375,50 @@ fn t58_registration_line_names_the_child_dataset() {
     let inventory = Stage::PveRpoolBoot.inventory();
     let spec = PoolSpec::compose("tank", LayoutKey::ZfsMirrors, &blank_named(&inventory, "sd"), 12).unwrap();
     let guests = Some(("guests".to_owned(), "/tank/guests".to_owned()));
-    let plan = ready(&inventory, &Intent::ZpoolCreate { spec: spec.clone(), dataset: guests.clone(), purpose: PoolPurpose::GuestDisks, allow_mixed: false });
-    let Some(Action::Display { argv, grade }) = plan.steps.last().map(|s| &s.action) else { panic!("last step displays the line") };
+    let plan = ready(
+        &inventory,
+        &Intent::ZpoolCreate {
+            spec: spec.clone(),
+            dataset: guests.clone(),
+            purpose: PoolPurpose::GuestDisks,
+            allow_mixed: false,
+        },
+    );
+    let Some(Action::Display { argv, grade }) = plan.steps.last().map(|s| &s.action) else {
+        panic!("last step displays the line")
+    };
     assert_eq!(argv.join(" "), "pvesm add zfspool tank-guests --pool tank/guests --content images,rootdir");
     assert_eq!(*grade, Grade::Documented, "not confirmed on a real Proxmox host");
     // "This host only" does not show it (open decision 6), and neither does Ubuntu.
-    let host_only = ready(&inventory, &Intent::ZpoolCreate { spec: spec.clone(), dataset: guests.clone(), purpose: PoolPurpose::ThisHostOnly, allow_mixed: false });
+    let host_only = ready(
+        &inventory,
+        &Intent::ZpoolCreate {
+            spec: spec.clone(),
+            dataset: guests.clone(),
+            purpose: PoolPurpose::ThisHostOnly,
+            allow_mixed: false,
+        },
+    );
     assert!(!host_only.steps.iter().any(|s| matches!(s.action, Action::Display { .. })));
     let ubuntu = Stage::Blank.inventory();
     let spec = PoolSpec::compose("tank", LayoutKey::ZfsMirrors, &blank_named(&ubuntu, "sd"), 12).unwrap();
-    let plan = ready(&ubuntu, &Intent::ZpoolCreate { spec, dataset: guests, purpose: PoolPurpose::GuestDisks, allow_mixed: false });
+    let plan = ready(
+        &ubuntu,
+        &Intent::ZpoolCreate { spec, dataset: guests, purpose: PoolPurpose::GuestDisks, allow_mixed: false },
+    );
     assert!(!plan.steps.iter().any(|s| matches!(s.action, Action::Display { .. })));
     // Applying it leaves the pool root unmounted and the child mounted (DH-20).
     let mut host = SimHost::new(inventory);
     let spec = PoolSpec::compose("tank", LayoutKey::ZfsMirrors, &blank_named(host.inventory(), "sd"), 12).unwrap();
-    let plan = ready(host.inventory(), &Intent::ZpoolCreate { spec, dataset: Some(("guests".into(), "/tank/guests".into())), purpose: PoolPurpose::GuestDisks, allow_mixed: false });
+    let plan = ready(
+        host.inventory(),
+        &Intent::ZpoolCreate {
+            spec,
+            dataset: Some(("guests".into(), "/tank/guests".into())),
+            purpose: PoolPurpose::GuestDisks,
+            allow_mixed: false,
+        },
+    );
     assert!(host.apply(&plan).verified());
     let tank = host.inventory().pool_named("tank").unwrap();
     assert_eq!(tank.datasets[0].mountpoint, None);
@@ -403,7 +442,8 @@ fn t60_lookalike_boot_disk_is_never_eligible() {
         let blockers = inventory.disk_blockers(&boot);
         assert!(blockers.iter().any(|d| d.code == DiagCode::BootDisk), "round {round}: {blockers:?}");
         assert!(inventory.disk_blockers(&cache).is_empty(), "round {round}");
-        let all_nvme: Vec<DiskId> = inventory.disks.iter().filter(|d| d.kname.starts_with("nvme")).map(|d| d.id.clone()).collect();
+        let all_nvme: Vec<DiskId> =
+            inventory.disks.iter().filter(|d| d.kname.starts_with("nvme")).map(|d| d.id.clone()).collect();
         assert_eq!(all_nvme.len(), 4);
         let stripe = PoolSpec::compose("fast", LayoutKey::ZfsStripe, &all_nvme, 12).unwrap();
         assert!(Planner::plan(inventory, &pool_create(stripe)).has_code(DiagCode::BootDisk));
@@ -421,7 +461,10 @@ fn t61_every_boot_layout_is_protected() {
     let lvm = Stage::PveLvmBoot.inventory();
     let reasons = lvm.protection();
     let boot = disk(&lvm, "nvme0n1");
-    assert!(reasons.reasons(&boot).contains(&ProtectReason::BacksMount("/".into())), "root on LVM is followed to its disk");
+    assert!(
+        reasons.reasons(&boot).contains(&ProtectReason::BacksMount("/".into())),
+        "root on LVM is followed to its disk"
+    );
     assert!(reasons.reasons(&boot).contains(&ProtectReason::ActiveSwap));
 
     let rpool = Stage::PveRpoolBoot.inventory();
@@ -444,11 +487,15 @@ fn t61_every_boot_layout_is_protected() {
     }
     // A plain replace on rpool is refused, with the documentation link.
     let rpool_guid = mirror.pool_named("rpool").unwrap().guid;
-    let outcome = Planner::plan(&mirror, &Intent::ZpoolReplace { pool: rpool_guid, new_disk: disk(&mirror, "nvme2n1") });
+    let outcome =
+        Planner::plan(&mirror, &Intent::ZpoolReplace { pool: rpool_guid, new_disk: disk(&mirror, "nvme2n1") });
     assert!(outcome.has_code(DiagCode::BootDisk));
     assert!(matches!(outcome.diagnostics()[0].remedy, Some(Remedy::ReadDocs { .. })));
     // Everything but observation and scrub is blocked on a protected pool.
-    assert!(Planner::plan(&rpool, &Intent::ZpoolExport { pool: rpool.pool_named("rpool").unwrap().guid }).has_code(DiagCode::Protected));
+    assert!(
+        Planner::plan(&rpool, &Intent::ZpoolExport { pool: rpool.pool_named("rpool").unwrap().guid })
+            .has_code(DiagCode::Protected)
+    );
     // If the chain from root cannot be followed, no disk on the host is eligible.
     let mut broken = lvm.clone();
     broken.volume_groups.clear();
@@ -462,13 +509,17 @@ fn t62_guest_volumes_cannot_be_changed() {
     let inventory = Stage::PveStorageRegistered.inventory();
     for volume in ["tank/guests/vm-102-disk-0", "tank/guests/subvol-101-disk-0"] {
         assert!(inventory.pool_named("tank").unwrap().datasets.iter().any(|d| d.name == volume), "it is visible");
-        for change in [DatasetChange::Destroy, DatasetChange::Rename, DatasetChange::Rollback, DatasetChange::Snapshot] {
+        for change in [DatasetChange::Destroy, DatasetChange::Rename, DatasetChange::Rollback, DatasetChange::Snapshot]
+        {
             let outcome = Planner::plan(&inventory, &Intent::DatasetChange { dataset: volume.into(), change });
             assert!(outcome.has_code(DiagCode::PveOwnedVolume), "{volume} {change:?}: {outcome:?}");
         }
     }
     // A snapshot of a dataset that is not a guest volume is not owned by Proxmox.
-    let outcome = Planner::plan(&inventory, &Intent::DatasetChange { dataset: "tank/guests".into(), change: DatasetChange::Snapshot });
+    let outcome = Planner::plan(
+        &inventory,
+        &Intent::DatasetChange { dataset: "tank/guests".into(), change: DatasetChange::Snapshot },
+    );
     assert!(!outcome.has_code(DiagCode::PveOwnedVolume));
 }
 
@@ -481,16 +532,23 @@ fn t63_cache_recommendation_and_md_notice_follow_the_product() {
     let disks = blank_named(pve.inventory(), "nvme");
     let partition = ready(pve.inventory(), &Intent::RaidPartitions { disks: disks.clone() });
     assert!(pve.apply(&partition).verified());
-    let members: Vec<DeviceRef> = disks.iter().map(|d| DeviceRef::Part(pve.inventory().disk(d).unwrap().partitions[0].id.clone())).collect();
-    let plan = ready(pve.inventory(), &Intent::MdCreate { spec: MdArraySpec::flat("scratch", MdLevel::Raid0, &members) });
-    let notice = plan.notices.iter().find(|n| n.code == DiagCode::MdUnsupportedByProxmox).expect("MD remains available, with the notice");
+    let members: Vec<DeviceRef> =
+        disks.iter().map(|d| DeviceRef::Part(pve.inventory().disk(d).unwrap().partitions[0].id.clone())).collect();
+    let plan =
+        ready(pve.inventory(), &Intent::MdCreate { spec: MdArraySpec::flat("scratch", MdLevel::Raid0, &members) });
+    let notice = plan
+        .notices
+        .iter()
+        .find(|n| n.code == DiagCode::MdUnsupportedByProxmox)
+        .expect("MD remains available, with the notice");
     assert!(notice.cause.starts_with("Proxmox VE does not support Linux software RAID."));
     assert!(plan.render(&Argv).text.contains("MD_UNSUPPORTED_BY_PROXMOX"));
 
     let ubuntu = Stage::Prepared.inventory();
     assert_eq!(Planner::cache_recommendation(&ubuntu), CacheRecommendation::MdRaid0);
     let host = SimHost::new(ubuntu.clone());
-    let members: Vec<DeviceRef> = ["nvme0n1p1", "nvme1n1p1", "nvme2n1p1"].iter().map(|k| host.part_ref(k).unwrap()).collect();
+    let members: Vec<DeviceRef> =
+        ["nvme0n1p1", "nvme1n1p1", "nvme2n1p1"].iter().map(|k| host.part_ref(k).unwrap()).collect();
     let plan = ready(&ubuntu, &Intent::MdCreate { spec: MdArraySpec::flat("cache", MdLevel::Raid0, &members) });
     assert!(plan.notices.is_empty());
 }

@@ -143,7 +143,10 @@ impl Stage {
                 let spec = PoolSpec::compose("vault", LayoutKey::ZfsRaidz(Parity::Two), &hdd_ids(host.inventory()), 12)
                     .expect("eight disks make a RAIDZ2");
                 let dataset = Some(("models".to_owned(), "/vault/models".to_owned()));
-                must(host, &Intent::ZpoolCreate { spec, dataset, purpose: PoolPurpose::ThisHostOnly, allow_mixed: false });
+                must(
+                    host,
+                    &Intent::ZpoolCreate { spec, dataset, purpose: PoolPurpose::ThisHostOnly, allow_mixed: false },
+                );
             }),
             Stage::Raid50Active => run(Stage::Blank, |host| {
                 let disks: Vec<DiskId> = hdd_ids(host.inventory()).into_iter().take(6).collect();
@@ -167,7 +170,10 @@ impl Stage {
                 let spec = PoolSpec::compose("tank", LayoutKey::ZfsMirrors, &hdd_ids(host.inventory()), 12)
                     .expect("eight disks make four mirrors");
                 let dataset = Some(("data".to_owned(), "/tank/data".to_owned()));
-                must(host, &Intent::ZpoolCreate { spec, dataset, purpose: PoolPurpose::ThisHostOnly, allow_mixed: false });
+                must(
+                    host,
+                    &Intent::ZpoolCreate { spec, dataset, purpose: PoolPurpose::ThisHostOnly, allow_mixed: false },
+                );
             }),
             Stage::MdadmMissing => {
                 let mut inventory = blank();
@@ -189,7 +195,13 @@ impl Stage {
                     ProviderStatus {
                         provider: Provider::Zfs,
                         state: ProviderState::ToolMissing { module: ModuleState::OnDiskNotLoaded },
-                        remedy: Some(parts::install_remedy("zfsutils-linux", "2.2.2-0ubuntu9.4", "noble-updates", 4, &[])),
+                        remedy: Some(parts::install_remedy(
+                            "zfsutils-linux",
+                            "2.2.2-0ubuntu9.4",
+                            "noble-updates",
+                            4,
+                            &[],
+                        )),
                     },
                 );
                 inventory
@@ -273,7 +285,8 @@ pub(super) fn cache_nvmes(first: usize) -> Vec<Disk> {
         .map(|(i, letter)| {
             let serial = format!("LAB-NV-{}", letter.to_uppercase());
             let kname = format!("nvme{}n1", first + i);
-            let mut disk = parts::disk(&format!("disk-{letter}"), &kname, "LabNVMe 2TB", &serial, Transport::Nvme, NVME_BYTES);
+            let mut disk =
+                parts::disk(&format!("disk-{letter}"), &kname, "LabNVMe 2TB", &serial, Transport::Nvme, NVME_BYTES);
             disk.pci_address = Some(format!("0000:0{}:00.0", 2 + i));
             disk
         })
@@ -286,7 +299,14 @@ pub(super) fn hdds() -> Vec<Disk> {
         .map(|i| {
             let letter = (b'b' + i) as char;
             let serial = format!("LAB-HDD-{}", i + 1);
-            parts::disk(&format!("disk-hdd{}", i + 1), &format!("sd{letter}"), "LabHDD 8TB", &serial, Transport::Sata, HDD_BYTES)
+            parts::disk(
+                &format!("disk-hdd{}", i + 1),
+                &format!("sd{letter}"),
+                "LabHDD 8TB",
+                &serial,
+                Transport::Sata,
+                HDD_BYTES,
+            )
         })
         .collect()
 }
@@ -318,7 +338,12 @@ pub(super) fn base(host: dockhand_core::host::Host, disks: Vec<Disk>, providers:
 /// and never a rule for finding the boot disk (DH-21).
 fn blank() -> Inventory {
     let mut usb = parts::disk("disk-usb", "sda", "LabUSB 512G", "LAB-USB", Transport::Usb, USB_BYTES);
-    let efi = parts::add_partition(&mut usb, 1024 * 2048, PartType::Efi, Some(parts::signature(SigKind::Vfat, "A1B2-C3D4", None)));
+    let efi = parts::add_partition(
+        &mut usb,
+        1024 * 2048,
+        PartType::Efi,
+        Some(parts::signature(SigKind::Vfat, "A1B2-C3D4", None)),
+    );
     let root_sectors = usb.geometry.usable().expect("valid").last_lba - 1024 * 2048 - 4096;
     let root = parts::add_partition(
         &mut usb,

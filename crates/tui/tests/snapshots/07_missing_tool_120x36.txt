@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04               ● SIMULATION   inventory fresh (gen 41)   MCP read only   v0.3
+
+
+    1  Partition Manager         2  Filesystem Manager      [3  MDADM Manager]             4  ZFS Manager
+
+  ┌─ Member selection ────────────────────────────────────────────────┐ ┌─ New array ────────────────────────────────┐
+  │     DEVICE         SIZE       SERIAL      ROLE           STATE    │ │ Name                cache                  │
+  │ [x] nvme0n1        1.82 TiB   LAB-NV-A    slot 0, needs… selected │ │ Level               RAID 0                 │
+  │ [x] nvme1n1       ┌─ MDADM Manager / missing mdadm ──────────────────────────────────────────┐ecked              │
+  │›[x] nvme2n1       │                                                                          │KiB                │
+  │ [-] sda           │  mdadm is not ready on this host.                                        │ MiB               │
+  │ [ ] sdb           │                                                                          │                   │
+  │ [ ] sdc           │  Host       Ubuntu 24.04                                                 │46 TiB             │
+  │ [ ] sdd           │  Kernel     6.8.0-163-generic                                            │ives               │
+  │ [ ] sde           │  Package    mdadm 4.3-1ubuntu2.1 from noble-updates                      │ape onto more mem… │
+  │ [ ] sdf           │  Checked    apt can install this now: 13 new packages, 0 removed         │                   │
+  │ [ ] sdg           │                                                                          │                   │
+  │ [ ] sdh           │  Run this in another terminal:                                           │                   │
+  │ [ ] sdi           │                                                                          │                   │
+  │                   │  sudo apt install mdadm                                                  │                   │
+  │                   │                                                                          │                   │
+  │                   │  Kept in draft    cache  •  RAID 0  •  3 members                         │                   │
+  └───────────────────│                                                                          │───────────────────┘
+                      │                                                                          │
+  ┌─ Stripe preview  /│  [ C  Copy command ]    R  Check again    D  Details    Esc  Back        │───────────────────┐
+  │ [00 nvme0n1] [01 n└──────────────────────────────────────────────────────────────────────────┘                   │
+  │ One failed member loses the whole array. Use this volume for replaceable cache data only.                        │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  Space Select    L Layouts    E Name    U Undo    W Review array                                     Draft  3 members
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit                             No host writes possible

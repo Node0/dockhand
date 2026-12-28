@@ -12,3 +12,13 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+dockhand-core = { path = "../core" }
+dockhand-providers = { path = "../providers" }
+textual-rs = "0.11.1"
+ratatui = "0.30"
+crossterm = "0.29"
+unicode-width = "0.2"
+anyhow = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "macros", "time"] }

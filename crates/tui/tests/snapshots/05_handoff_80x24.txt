@@ -1,0 +1,24 @@
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04                 ● SIMULATION  gen 42
+    1  Partition     [2  Filesystem]      3  MDADM           4  ZFS
+
+  ┌─ Volumes ────────────────────────────────────────────────────────────────┐
+  │     VOLUME           SIZE       CONTENT      MOUNTED AT         STATE    │
+  ┌─ Filesystem Manager / prerequisite ──────────────────────────────────────┐
+  │                                                                          │
+  │  /dev/md/cache has no verified block device yet.                         │
+  │                                                                          │
+  │  1. Open MDADM Manager with the selected partitions.                     │
+  │  2. Review, create and verify the array.                                 │
+  │  3. Return here to format the verified MD device.                        │
+  │                                                                          │
+  │  Kept in draft    ext4  •  hotcache  •  /srv/cache                       │
+  │                                                                          │
+  │                                                                          │
+  │  [ Enter  Open MDADM Manager ]    Esc  Back                              │
+  └──────────────────────────────────────────────────────────────────────────┘
+  │ Mount path          /srv/cache                                           │
+  │ Options             nodev,nosuid,noexec                                  │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  E Edit form    F Format    M Mount    U Unmou…               Waiting  1 step
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   …   No host writes possible

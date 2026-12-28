@@ -4,6 +4,19 @@
 use dockhand_core::layout::{Consistency, MdLevel, PoolSpec, Vdev};
 use dockhand_core::plan::{Action, Lowering, PlanDevice};
 
+/// Everything `mdadm --create` is given.
+#[derive(Debug, Clone, Copy)]
+pub struct MdCreate<'a> {
+    pub name: &'a str,
+    pub level: MdLevel,
+    pub chunk_bytes: Option<u64>,
+    pub metadata: &'a str,
+    pub consistency: &'a Consistency,
+    pub devices: &'a [PlanDevice],
+    pub spares: &'a [PlanDevice],
+    pub journal_path: Option<&'a str>,
+}
+
 /// The one lowering from typed actions to commands.
 pub struct Argv;
 
@@ -17,16 +30,8 @@ impl Argv {
     /// defense behind Dockhand's own probe (E-9). Always passes `--metadata`,
     /// and states the consistency choice for every level with redundancy,
     /// because defaults and prompts differ between versions (E-19). T-15.
-    pub fn md_create(
-        name: &str,
-        level: MdLevel,
-        chunk_bytes: Option<u64>,
-        metadata: &str,
-        consistency: &Consistency,
-        devices: &[PlanDevice],
-        spares: &[PlanDevice],
-        journal_path: Option<String>,
-    ) -> Vec<String> {
+    pub fn md_create(create: &MdCreate<'_>) -> Vec<String> {
+        let MdCreate { name, level, chunk_bytes, metadata, consistency, devices, spares, journal_path } = *create;
         let mut argv = strings(&["mdadm", "--create"]);
         argv.push(format!("/dev/md/{name}"));
         argv.push(format!("--level={}", level.mdadm_value()));
@@ -96,16 +101,16 @@ impl Lowering for Argv {
             // Dockhand writes GPT itself; there is no external command.
             Action::GptInitialize { .. } | Action::GptAddPartition { .. } => Vec::new(),
             Action::MdCreate { name, level, chunk_bytes, metadata, consistency, devices, spares } => {
-                vec![Self::md_create(
+                vec![Self::md_create(&MdCreate {
                     name,
-                    *level,
-                    *chunk_bytes,
-                    metadata.mdadm_value(),
+                    level: *level,
+                    chunk_bytes: *chunk_bytes,
+                    metadata: metadata.mdadm_value(),
                     consistency,
                     devices,
                     spares,
-                    None,
-                )]
+                    journal_path: None,
+                })]
             }
             Action::MkfsExt4 { path, label, .. } => vec![strings(&["mkfs.ext4", "-L", label, path])],
             Action::Mount { path, mountpoint, options, .. } => {

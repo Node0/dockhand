@@ -1,0 +1,24 @@
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04                 ● SIMULATION  gen 41
+    1  Partition       2  Filesystem    [3  MDADM]           4  ZFS
+
+  ┌─ MDADM Manager / missing mdadm ──────────────────────────────────────────┐
+  │                                                                          │
+  │  mdadm is not ready on this host.                                        │
+  │                                                                          │
+  │  Host       Ubuntu 24.04                                                 │
+  │  Kernel     6.8.0-163-generic                                            │
+  │  Package    mdadm 4.3-1ubuntu2.1 from noble-updates                      │
+  │  Checked    apt can install this now: 13 new packages, 0 removed         │
+  │                                                                          │
+  │  Run this in another terminal:                                           │
+  │                                                                          │
+  │  sudo apt install mdadm                                                  │
+  │                                                                          │
+  │  Kept in draft    cache  •  RAID 0  •  3 members                         │
+  │                                                                          │
+  │                                                                          │
+  │  [ C  Copy command ]    R  Check again    D  Details    Esc  Back        │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  Space Select    L Layouts    E Name    U Undo…              Draft  3 members
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   …   No host writes possible

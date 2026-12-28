@@ -101,7 +101,8 @@ fn finish_cache_workflow(driver: &mut Driver) {
 
     // In MD inspect all slots, press W, simulate creation, and verify.
     let rows = driver.session.rows(driver.inventory());
-    let slots: Vec<_> = rows.iter().filter_map(|r| if let RowState::Checked(slot) = r.state { Some(slot) } else { None }).collect();
+    let slots: Vec<_> =
+        rows.iter().filter_map(|r| if let RowState::Checked(slot) = r.state { Some(slot) } else { None }).collect();
     assert_eq!(slots, [0, 1, 2]);
     driver.press(Char('w'));
     let Some(Dialog::Review { plan, lines, .. }) = &driver.session.dialog else { panic!("expected the array review") };
@@ -152,7 +153,8 @@ fn acceptance_trace_from_three_blank_disks_to_a_mounted_cache() {
     assert_eq!(fingerprints(&driver, &UNTOUCHED), before);
     // The result is the same graph the `mounted` stage holds.
     let expected = Stage::Mounted.inventory();
-    let targets = |i: &dockhand_core::inventory::Inventory| i.mounts.iter().map(|m| m.target.clone()).collect::<Vec<_>>();
+    let targets =
+        |i: &dockhand_core::inventory::Inventory| i.mounts.iter().map(|m| m.target.clone()).collect::<Vec<_>>();
     assert_eq!(targets(driver.inventory()), targets(&expected));
     assert_eq!(driver.inventory().arrays.len(), 1);
 }
@@ -226,8 +228,13 @@ fn repeat_with_a_lookalike_nvme_boot_disk() {
             driver.press(Char(manager));
             let rows = driver.session.rows(driver.inventory());
             let boot_kname = driver.inventory().disk(&boot).unwrap().kname.clone();
-            let at = rows.iter().position(|r| r.cells[0] == boot_kname).unwrap_or_else(|| panic!("boot row in {manager}"));
-            assert!(matches!(&rows[at].state, RowState::Locked { word, .. } if word == "boot"), "round {round}: {:?}", rows[at]);
+            let at =
+                rows.iter().position(|r| r.cells[0] == boot_kname).unwrap_or_else(|| panic!("boot row in {manager}"));
+            assert!(
+                matches!(&rows[at].state, RowState::Locked { word, .. } if word == "boot"),
+                "round {round}: {:?}",
+                rows[at]
+            );
             // Try to select it anyway.
             *match manager {
                 '1' => &mut driver.session.partition.cursor,

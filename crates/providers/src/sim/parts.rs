@@ -88,7 +88,13 @@ pub fn ready(provider: Provider, tool: &str, module: Option<&str>) -> ProviderSt
 
 /// An install remedy as the apt adapter would grade it after a dry run. The
 /// numbers for mdadm on 24.04 are those of `fixtures/apt/ubuntu-24.04-unprivileged.log`.
-pub fn install_remedy(package: &str, pkg_version: &str, repository: &str, new_packages: u32, notices: &[&str]) -> Remedy {
+pub fn install_remedy(
+    package: &str,
+    pkg_version: &str,
+    repository: &str,
+    new_packages: u32,
+    notices: &[&str],
+) -> Remedy {
     Remedy::RunCommand {
         argv: vec!["apt".to_owned(), "install".to_owned(), package.to_owned()],
         privilege: Privilege::Root,
@@ -115,7 +121,8 @@ pub fn leaf(disk: &Disk, state: LeafState) -> PoolLeaf {
 }
 
 pub fn vdev(kind: VdevKind, name: &str, leaves: Vec<PoolLeaf>) -> PoolVdev {
-    let state = if leaves.iter().all(|l| l.state == LeafState::Online) { LeafState::Online } else { LeafState::Degraded };
+    let state =
+        if leaves.iter().all(|l| l.state == LeafState::Online) { LeafState::Online } else { LeafState::Degraded };
     PoolVdev { class: VdevClass::Data, kind, name: name.to_owned(), state, leaves }
 }
 
@@ -131,8 +138,16 @@ pub fn dataset(name: &str, kind: DatasetKind, mountpoint: Option<&str>, used: u6
     }
 }
 
-pub fn pool(name: &str, guid: u64, vdevs: Vec<PoolVdev>, raw: u64, datasets: Vec<Dataset>, compat: Option<&str>) -> Pool {
-    let state = if vdevs.iter().all(|v| v.state == LeafState::Online) { LeafState::Online } else { LeafState::Degraded };
+pub fn pool(
+    name: &str,
+    guid: u64,
+    vdevs: Vec<PoolVdev>,
+    raw: u64,
+    datasets: Vec<Dataset>,
+    compat: Option<&str>,
+) -> Pool {
+    let state =
+        if vdevs.iter().all(|v| v.state == LeafState::Online) { LeafState::Online } else { LeafState::Degraded };
     let allocated = datasets.first().map_or(0, |d| d.used_bytes);
     Pool {
         guid: PoolGuid(guid),

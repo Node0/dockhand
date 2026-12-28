@@ -2,8 +2,8 @@
 use super::parts;
 use dockhand_core::ids::{ArrayUuid, DeviceRef};
 use dockhand_core::inventory::{
-    ArrayState, BlockSource, DatasetKind, Inventory, LeafState, MdArray, MdSlot, MemberState, PartType,
-    PartitionTable, SigKind, VdevClass, VdevKind,
+    ArrayState, BlockSource, DatasetKind, Inventory, LeafState, MdArray, MdSlot, MemberState, PartType, PartitionTable,
+    SigKind, VdevClass, VdevKind,
 };
 use dockhand_core::layout::{MdLevel, Vdev};
 use dockhand_core::plan::{Action, PlanDevice};
@@ -135,10 +135,16 @@ pub(super) fn apply_action(inventory: &mut Inventory, action: &Action, sequence:
             for (class, list) in classes {
                 for (index, vdev) in list.iter().enumerate() {
                     let (kind, name) = match vdev {
-                        Vdev::Disk(d) => (VdevKind::Disk, inventory.disk(d).map_or_else(|| d.0.clone(), |x| x.kname.clone())),
+                        Vdev::Disk(d) => {
+                            (VdevKind::Disk, inventory.disk(d).map_or_else(|| d.0.clone(), |x| x.kname.clone()))
+                        }
                         Vdev::Mirror(_) => (VdevKind::Mirror, format!("mirror-{index}")),
-                        Vdev::Raidz { parity, .. } => (VdevKind::Raidz(parity.count() as u8), format!("raidz{}-{index}", parity.count())),
-                        Vdev::Draid { parity, .. } => (VdevKind::Draid(parity.count() as u8), format!("draid{}-{index}", parity.count())),
+                        Vdev::Raidz { parity, .. } => {
+                            (VdevKind::Raidz(parity.count() as u8), format!("raidz{}-{index}", parity.count()))
+                        }
+                        Vdev::Draid { parity, .. } => {
+                            (VdevKind::Draid(parity.count() as u8), format!("draid{}-{index}", parity.count()))
+                        }
                     };
                     let mut leaves = Vec::new();
                     for id in vdev.disks() {
@@ -163,7 +169,14 @@ pub(super) fn apply_action(inventory: &mut Inventory, action: &Action, sequence:
             }
             // The pool root keeps mountpoint=none: DH-20.
             let root = parts::dataset(&spec.name, DatasetKind::Filesystem, None, 0, raw);
-            inventory.pools.push(parts::pool(&spec.name, guid, vdevs, raw, vec![root], spec.portability.compatibility()));
+            inventory.pools.push(parts::pool(
+                &spec.name,
+                guid,
+                vdevs,
+                raw,
+                vec![root],
+                spec.portability.compatibility(),
+            ));
             Ok(format!("{} verified by GUID {guid}", spec.name))
         }
         Action::ZfsCreate { dataset, mountpoint, .. } => {
@@ -179,7 +192,9 @@ pub(super) fn apply_action(inventory: &mut Inventory, action: &Action, sequence:
         }
         Action::ZpoolExport { pool, name } => {
             let before = inventory.pools.len();
-            inventory.mounts.retain(|m| !matches!(&m.source, BlockSource::Dataset(d) if d.split('/').next() == Some(name)));
+            inventory
+                .mounts
+                .retain(|m| !matches!(&m.source, BlockSource::Dataset(d) if d.split('/').next() == Some(name)));
             inventory.pools.retain(|p| p.guid != *pool);
             if inventory.pools.len() == before {
                 return Err(format!("pool {name} was not imported"));

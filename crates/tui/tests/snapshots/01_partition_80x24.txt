@@ -1,0 +1,24 @@
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04                 ● SIMULATION  gen 41
+  [1  Partition]       2  Filesystem      3  MDADM           4  ZFS
+
+  ┌─ Physical disks ─────────────────────────────────────────────────────────┐
+  │     DEVICE           SIZE       TABLE        ROLE               STATE    │
+  │›[x] nvme0n1          1.82 TiB   none         GPT + Linux RAID,… selected │
+  │ [ ] nvme1n1          1.82 TiB   none         blank              free     │
+  │ [ ] nvme2n1          1.82 TiB   none         blank              free     │
+  │ [-] sda              476.94 GiB GPT                             boot     │
+  │ [ ] sdb              7.28 TiB   none         blank              free     │
+  │ [ ] sdc              7.28 TiB   none         blank              free     │
+  │ [ ] sdd              7.28 TiB   none         blank              free     │
+  │ [ ] sde              7.28 TiB   none         blank              free     │
+  └──────────────────────────────────────────────────────────────── 1 of 12 ─┘
+  ┌─ GPT layout ─────────────────────────────────────────────────────────────┐
+  │ Path                /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-A            │
+  │ Serial              LAB-NV-A                                             │
+  │ Logical / physical  512 B / 4096 B                                       │
+  │ GPT                 new • staged                                         │
+  │ First LBA           2048                                                 │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  N New extent    D Remove from draft    U Undo…               Draft  1 staged
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   …   No host writes possible

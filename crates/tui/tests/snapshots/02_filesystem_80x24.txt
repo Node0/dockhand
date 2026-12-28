@@ -1,0 +1,24 @@
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04                 ● SIMULATION  gen 42
+    1  Partition     [2  Filesystem]      3  MDADM           4  ZFS
+
+  ┌─ Volumes ────────────────────────────────────────────────────────────────┐
+  │     VOLUME           SIZE       CONTENT      MOUNTED AT         STATE    │
+  │› ~  md/cache         pending    no filesyst…                    pending  │
+  │     nvme0n1p1        1.82 TiB   no filesyst…                             │
+  │     nvme1n1p1        1.82 TiB   no filesyst…                             │
+  │     nvme2n1p1        1.82 TiB   no filesyst…                             │
+  │     sda1             1.00 GiB   vfat         /boot/efi                   │
+  │     sda2             475.94 GiB ext4         /                           │
+  │                                                                          │
+  │                                                                          │
+  └──────────────────────────────────────────────────────────────────────────┘
+  ┌─ Format draft ───────────────────────────────────────────────────────────┐
+  │ Target              md/cache (draft)                                     │
+  │ Filesystem          ext4                                                 │
+  │ Label               hotcache                                             │
+  │ Mount path          /srv/cache                                           │
+  │ Options             nodev,nosuid,noexec                                  │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  E Edit form    F Format    M Mount    U Unmou…               Waiting  1 step
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   …   No host writes possible

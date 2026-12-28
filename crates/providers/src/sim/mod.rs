@@ -105,10 +105,15 @@ impl SimHost {
     /// Applies a plan step by step. One operation at a time; a changed device
     /// or a failed step invalidates the remaining work. Writes are never replayed.
     pub fn apply(&mut self, plan: &Plan) -> Execution {
-        let mut out = Execution { phase: Phase::Verified, steps: Vec::new(), diagnostics: Vec::new(), narration: Vec::new() };
+        let mut out =
+            Execution { phase: Phase::Verified, steps: Vec::new(), diagnostics: Vec::new(), narration: Vec::new() };
         let skip_all = |out: &mut Execution, from: usize| {
             for step in &plan.steps[from..] {
-                out.steps.push(StepResult { op: step.op.name(), phase: StepPhase::Skipped, detail: "not started".into() });
+                out.steps.push(StepResult {
+                    op: step.op.name(),
+                    phase: StepPhase::Skipped,
+                    detail: "not started".into(),
+                });
             }
         };
         // Re-probe just before launch. Drift expires the approval.
@@ -121,7 +126,11 @@ impl SimHost {
         }
         if !drift.is_empty() {
             out.phase = Phase::Expired;
-            out.narration.push(Self::narrate(LogType::Failure, "plan", format!("approval expired: {}", drift[0].cause)));
+            out.narration.push(Self::narrate(
+                LogType::Failure,
+                "plan",
+                format!("approval expired: {}", drift[0].cause),
+            ));
             out.diagnostics = drift;
             skip_all(&mut out, 0);
             return out;
@@ -136,7 +145,13 @@ impl SimHost {
             };
             if self.faults.contains(&Fault::FailStep(index)) {
                 let overall = if index == 0 { Phase::Failed } else { Phase::Partial };
-                stop(&mut out, StepPhase::Failed, overall, LogType::Failure, "the command failed; nothing after it was started".into());
+                stop(
+                    &mut out,
+                    StepPhase::Failed,
+                    overall,
+                    LogType::Failure,
+                    "the command failed; nothing after it was started".into(),
+                );
                 skip_all(&mut out, index + 1);
                 break;
             }
@@ -144,7 +159,8 @@ impl SimHost {
                 // The command may still complete later. Reconciliation watches for it.
                 let detail = "no answer before the deadline; the outcome is uncertain and the writer lock stays held";
                 stop(&mut out, StepPhase::Uncertain, Phase::Uncertain, LogType::Critical, detail.into());
-                out.diagnostics.push(Diagnostic::error(DiagCode::Uncertain, "A step did not return. It may still complete."));
+                out.diagnostics
+                    .push(Diagnostic::error(DiagCode::Uncertain, "A step did not return. It may still complete."));
                 skip_all(&mut out, index + 1);
                 break;
             }
@@ -162,7 +178,8 @@ impl SimHost {
             self.writes.push(format!("{name}: {detail}"));
             if self.faults.contains(&Fault::RereadFails(index)) {
                 let detail = "written, but the kernel did not re-read the table; this is partial success, not permission to continue";
-                out.diagnostics.push(Diagnostic::error(DiagCode::Partial, "The table was written but could not be re-read."));
+                out.diagnostics
+                    .push(Diagnostic::error(DiagCode::Partial, "The table was written but could not be re-read."));
                 stop(&mut out, StepPhase::Partial, Phase::Partial, LogType::Warning, detail.into());
                 skip_all(&mut out, index + 1);
                 break;
@@ -176,11 +193,20 @@ impl SimHost {
             if let Some(leg) = stale_leg {
                 // Probe every leg after creating it. If something is found, stop: rule 5, T-14.
                 out.diagnostics.push(
-                    Diagnostic::error(DiagCode::StaleLegSignature, format!("New leg {leg} exposes an old superblock left by an earlier array."))
-                        .with_advice(format!("Clear it with fs.clear_signature on {leg}, as its own reviewed operation, then continue.")),
+                    Diagnostic::error(
+                        DiagCode::StaleLegSignature,
+                        format!("New leg {leg} exposes an old superblock left by an earlier array."),
+                    )
+                    .with_advice(format!(
+                        "Clear it with fs.clear_signature on {leg}, as its own reviewed operation, then continue."
+                    )),
                 );
                 out.phase = Phase::Partial;
-                out.narration.push(Self::narrate(LogType::Failure, name, format!("stale signature inside {leg}; the outer array was not created")));
+                out.narration.push(Self::narrate(
+                    LogType::Failure,
+                    name,
+                    format!("stale signature inside {leg}; the outer array was not created"),
+                ));
                 skip_all(&mut out, index + 1);
                 break;
             }
@@ -198,7 +224,14 @@ impl SimHost {
     /// The user swapped a drive: same slot and kernel name, new identity.
     pub fn replace_disk(&mut self, kname: &str, new_serial: &str) {
         if let Some(disk) = self.inventory.disks.iter_mut().find(|d| d.kname == kname) {
-            let fresh = parts::disk(&format!("disk-{}", new_serial.to_lowercase()), kname, &disk.model, new_serial, disk.transport, disk.geometry.size_bytes);
+            let fresh = parts::disk(
+                &format!("disk-{}", new_serial.to_lowercase()),
+                kname,
+                &disk.model,
+                new_serial,
+                disk.transport,
+                disk.geometry.size_bytes,
+            );
             *disk = DiskReplace::keep_bus(fresh, disk.pci_address.clone());
         }
         self.inventory.generation.0 += 1;

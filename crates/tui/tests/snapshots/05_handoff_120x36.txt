@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04               ● SIMULATION   inventory fresh (gen 42)   MCP read only   v0.3
+
+
+    1  Partition Manager       [2  Filesystem Manager]        3  MDADM Manager             4  ZFS Manager
+
+  ┌─ Volumes ─────────────────────────────────────────────────────────┐ ┌─ Format draft ─────────────────────────────┐
+  │     VOLUME         SIZE       CONTENT     MOUNTED AT     STATE    │ │ Target              md/cache (draft)       │
+  │› ~  md/cache       pending    no filesys…                pending  │ │ Filesystem          ext4                   │
+  │     nvme0n1p1      1.82 TiB   no filesys…                         │ │ Label               hotcache               │
+  │     nvme1n1p1      1.82 TiB   no filesys…                         │ │ Mount path          /srv/cache             │
+  │     nvme2n1p1     ┌─ Filesystem Manager / prerequisite ──────────────────────────────────────┐v,nosuid,noexec    │
+  │     sda1          │                                                                          │ion only, gone af… │
+  │     sda2          │  /dev/md/cache has no verified block device yet.                         │ing for MD         │
+  │                   │                                                                          │                   │
+  │                   │  1. Open MDADM Manager with the selected partitions.                     │                   │
+  │                   │  2. Review, create and verify the array.                                 │                   │
+  │                   │  3. Return here to format the verified MD device.                        │                   │
+  │                   │                                                                          │                   │
+  │                   │  Kept in draft    ext4  •  hotcache  •  /srv/cache                       │                   │
+  │                   │                                                                          │                   │
+  │                   │                                                                          │                   │
+  │                   │  [ Enter  Open MDADM Manager ]    Esc  Back                              │                   │
+  └───────────────────└──────────────────────────────────────────────────────────────────────────┘───────────────────┘
+
+  ┌─ Prerequisite ───────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ The array md/cache exists only as a draft. No format action can target it yet.                                   │
+  │ Press F to visit MDADM Manager. Your label and mount path will be kept.                                          │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  E Edit form    F Format    M Mount    U Unmount    I Inspect                                         Waiting  1 step
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit                             No host writes possible

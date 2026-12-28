@@ -1,0 +1,24 @@
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04                 ● SIMULATION  gen 46
+    1  Partition       2  Filesystem      3  MDADM         [4  ZFS]
+
+  ┌─ Disks and pools ────────────────────────────────────────────────────────┐
+  │     DEVICE           SIZE       SERIAL       ROLE               STATE    │
+  │ [-] sdc              7.28 TiB   LAB-HDD-2                       protected│
+  │ [-] sdd              7.28 TiB   LAB-HDD-3                       protected│
+  │ [-] sde              7.28 TiB   LAB-HDD-4                       protected│
+  │ [-] sdf              7.28 TiB   LAB-HDD-5                       protected│
+  │ [-] sdg              7.28 TiB   LAB-HDD-6                       protected│
+  │ [-] sdh              7.28 TiB   LAB-HDD-7                       protected│
+  │ [-] sdi              7.28 TiB   LAB-HDD-8                       protected│
+  │›    pool vault       58.22 TiB  raw, 1 vdev… ONLINE                      │
+  └─────────────────────────────────────────────────────────────── 13 of 15 ─┘
+  ┌─ New pool ───────────────────────────────────────────────────────────────┐
+  │ Name                tank                                                 │
+  │ Layout              Stripe                                               │
+  │ Disks               0 checked                                            │
+  │ Opens on            Ubuntu 22.04 and 24.04 (portable)                    │
+  │ Pool root           mountpoint=none, compression=lz4                     │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  Space Select    L Layouts    E Name    G Purp…                Draft  0 disks
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   …   No host writes possible

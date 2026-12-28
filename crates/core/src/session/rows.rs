@@ -262,8 +262,8 @@ impl Session {
                 target: RowTarget::Pool(pool.guid),
                 cells: [
                     format!("pool {}", pool.name),
-                    format!("{} raw", human_bytes(pool.size_bytes)),
-                    format!("{} vdev(s)", pool.vdevs.len()),
+                    human_bytes(pool.size_bytes),
+                    format!("raw, {} vdev(s)", pool.vdevs.len()),
                     format!("{:?}", pool.state).to_uppercase(),
                 ],
                 state: RowState::Observed,
@@ -273,9 +273,9 @@ impl Session {
                     target: RowTarget::Dataset(dataset.name.clone()),
                     cells: [
                         format!("  {}", dataset.name),
-                        format!("{} used", human_bytes(dataset.used_bytes)),
-                        dataset.mountpoint.clone().unwrap_or_else(|| "none".into()),
-                        if dataset.open { "open".into() } else { String::new() },
+                        human_bytes(dataset.used_bytes),
+                        if dataset.open { "used, open".into() } else { "used".into() },
+                        dataset.mountpoint.clone().unwrap_or_else(|| "not mounted".into()),
                     ],
                     state: RowState::Observed,
                 });

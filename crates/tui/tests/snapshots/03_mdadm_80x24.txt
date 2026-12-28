@@ -1,0 +1,24 @@
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04                 ● SIMULATION  gen 42
+    1  Partition       2  Filesystem    [3  MDADM]           4  ZFS
+
+  ┌─ Member selection ───────────────────────────────────────────────────────┐
+  │     DEVICE           SIZE       SERIAL       ROLE               STATE    │
+  │ [x] nvme0n1p1        1.82 TiB   LAB-NV-A     slot 0             selected │
+  │›[x] nvme1n1p1        1.82 TiB   LAB-NV-B     slot 1             selected │
+  │ [x] nvme2n1p1        1.82 TiB   LAB-NV-C     slot 2             selected │
+  │ [-] sda              476.94 GiB LAB-USB                         boot     │
+  │ [ ] sdb              7.28 TiB   LAB-HDD-1    blank, needs part… free     │
+  │ [ ] sdc              7.28 TiB   LAB-HDD-2    blank, needs part… free     │
+  │ [ ] sdd              7.28 TiB   LAB-HDD-3    blank, needs part… free     │
+  │ [ ] sde              7.28 TiB   LAB-HDD-4    blank, needs part… free     │
+  └──────────────────────────────────────────────────────────────── 2 of 12 ─┘
+  ┌─ New array ──────────────────────────────────────────────────────────────┐
+  │ Name                cache                                                │
+  │ Level               RAID 0                                               │
+  │ Members             3 checked                                            │
+  │ Chunk               512 KiB                                              │
+  │ Full stripe         1.50 MiB                                             │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  Space Select    L Layouts    E Name    U Undo…              Draft  3 members
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   …   No host writes possible
