@@ -10,6 +10,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 /// The outcome of one gate: what it found wrong, and what it looked at.
+#[derive(Default)]
 pub struct Report {
     pub problems: Vec<String>,
     pub notes: Vec<String>,
@@ -17,7 +18,7 @@ pub struct Report {
 
 impl Report {
     pub fn new() -> Self {
-        Self { problems: Vec::new(), notes: Vec::new() }
+        Self::default()
     }
 }
 
