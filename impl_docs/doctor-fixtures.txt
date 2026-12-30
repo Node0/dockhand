@@ -1,0 +1,178 @@
+===== dockhand doctor --stage mdadm_missing
+Dockhand doctor (fixture)
+
+Host         Ubuntu 24.04
+Kernel       6.8.0-163-generic
+Started as   an ordinary user. sudo is installed
+
+ZFS
+  State      Ready { tool: Version { major: 2, minor: 2, text: "2.2.2" }, module: Some(Version { major: 2, minor: 2, text: "2.2.2" }) }
+
+mdadm
+  State      ToolMissing { module: Loaded }
+  Package    mdadm 4.3-1ubuntu2.1 from noble-updates
+  Checked: apt can install this now: 13 new packages, 0 removed
+
+  Run this in another terminal:
+
+  sudo apt install mdadm
+
+===== dockhand doctor --stage zfs_tools_missing
+Dockhand doctor (fixture)
+
+Host         Ubuntu 24.04
+Kernel       6.8.0-163-generic
+Started as   an ordinary user. sudo is installed
+
+mdadm
+  State      Ready { tool: Version { major: 4, minor: 3, text: "4.3" }, module: None }
+
+ZFS
+  State      ToolMissing { module: OnDiskNotLoaded }
+  Package    zfsutils-linux 2.2.2-0ubuntu9.4 from noble-updates
+  Checked: apt can install this now: 4 new packages, 0 removed
+
+  Run this in another terminal:
+
+  sudo apt install zfsutils-linux
+
+===== dockhand doctor --stage zfs_module_missing
+Dockhand doctor (fixture)
+
+Host         Ubuntu 24.04
+Kernel       7.0.0-56-generic
+Started as   root
+
+mdadm
+  State      Ready { tool: Version { major: 4, minor: 3, text: "4.3" }, module: None }
+
+ZFS
+  State      ModuleAbsent { kernel: "7.0.0-56-generic" }
+  Package    linux-main-modules-zfs-7.0.0-56-generic 7.0.0-56.56 from noble-updates
+  Checked: apt can install this now: 1 new packages, 0 removed
+  Note       modprobe zfs will not help until the module is installed
+
+  Run this in another terminal:
+
+  apt install linux-main-modules-zfs-7.0.0-56-generic
+
+===== dockhand doctor --stage pve_lvm_boot
+Dockhand doctor (fixture)
+
+Host         Proxmox VE 9.3
+Kernel       7.0.14-37-pve
+Started as   root
+
+mdadm
+  State      Ready { tool: Version { major: 4, minor: 4, text: "4.4" }, module: None }
+
+ZFS
+  State      Ready { tool: Version { major: 2, minor: 4, text: "2.4.1-pve2" }, module: Some(Version { major: 2, minor: 4, text: "2.4.1-pve2" }) }
+
+===== dockhand doctor --stage pve_rpool_boot
+Dockhand doctor (fixture)
+
+Host         Proxmox VE 9.3
+Kernel       7.0.14-37-pve
+Started as   root
+
+mdadm
+  State      Ready { tool: Version { major: 4, minor: 4, text: "4.4" }, module: None }
+
+ZFS
+  State      Ready { tool: Version { major: 2, minor: 4, text: "2.4.1-pve2" }, module: Some(Version { major: 2, minor: 4, text: "2.4.1-pve2" }) }
+
+===== dockhand doctor --stage pve_rpool_mirror_degraded
+Dockhand doctor (fixture)
+
+Host         Proxmox VE 9.3
+Kernel       7.0.14-37-pve
+Started as   root
+
+mdadm
+  State      Ready { tool: Version { major: 4, minor: 4, text: "4.4" }, module: None }
+
+ZFS
+  State      Ready { tool: Version { major: 2, minor: 4, text: "2.4.1-pve2" }, module: Some(Version { major: 2, minor: 4, text: "2.4.1-pve2" }) }
+
+===== dockhand doctor --stage pve_storage_registered
+Dockhand doctor (fixture)
+
+Host         Proxmox VE 9.3
+Kernel       7.0.14-37-pve
+Started as   root
+
+mdadm
+  State      Ready { tool: Version { major: 4, minor: 4, text: "4.4" }, module: None }
+
+ZFS
+  State      Ready { tool: Version { major: 2, minor: 4, text: "2.4.1-pve2" }, module: Some(Version { major: 2, minor: 4, text: "2.4.1-pve2" }) }
+
+===== dockhand doctor --stage pve_passthrough
+Dockhand doctor (fixture)
+
+Host         Proxmox VE 9.3
+Kernel       7.0.14-37-pve
+Started as   root
+
+mdadm
+  State      Ready { tool: Version { major: 4, minor: 4, text: "4.4" }, module: None }
+
+ZFS
+  State      Ready { tool: Version { major: 2, minor: 4, text: "2.4.1-pve2" }, module: Some(Version { major: 2, minor: 4, text: "2.4.1-pve2" }) }
+
+===== dockhand doctor --stage pve_config_unreadable
+Dockhand doctor (fixture)
+
+Host         Proxmox VE 9.3
+Kernel       7.0.14-37-pve
+Started as   an ordinary user. sudo is not installed
+
+mdadm
+  State      Ready { tool: Version { major: 4, minor: 4, text: "4.4" }, module: None }
+
+ZFS
+  State      Ready { tool: Version { major: 2, minor: 4, text: "2.4.1-pve2" }, module: Some(Version { major: 2, minor: 4, text: "2.4.1-pve2" }) }
+
+Proxmox configuration
+  ✖ PVE_CONFIG_UNREADABLE  Only root can read the Proxmox configuration under /etc/pve.
+                           Start Dockhand as root. The interface gives up root immediately and a small root reader keeps it.
+
+===== dockhand doctor --stage pve_mdadm_missing
+Dockhand doctor (fixture)
+
+Host         Proxmox VE 9.3
+Kernel       7.0.14-37-pve
+Started as   root
+
+mdadm
+  State      ToolMissing { module: Loaded }
+  Package    mdadm 4.4-11 from trixie
+  Checked: apt can install this now: 1 new packages, 0 removed
+  Note       Proxmox VE does not support Linux software RAID. mdadm comes from Debian's repository.
+  Note       The Proxmox enterprise repository needs a subscription key. mdadm comes from Debian and is not affected.
+
+  Run this in another terminal:
+
+  apt install mdadm
+
+ZFS
+  State      Ready { tool: Version { major: 2, minor: 4, text: "2.4.1-pve2" }, module: Some(Version { major: 2, minor: 4, text: "2.4.1-pve2" }) }
+
+===== dockhand doctor --stage pve_cluster_fs_down
+Dockhand doctor (fixture)
+
+Host         Proxmox VE 9.3
+Kernel       7.0.14-37-pve
+Started as   root
+
+mdadm
+  State      Ready { tool: Version { major: 4, minor: 4, text: "4.4" }, module: None }
+
+ZFS
+  State      Ready { tool: Version { major: 2, minor: 4, text: "2.4.1-pve2" }, module: Some(Version { major: 2, minor: 4, text: "2.4.1-pve2" }) }
+
+Proxmox configuration
+  ✖ PVE_CONFIG_UNREADABLE  /etc/pve is not the mounted Proxmox cluster filesystem, so registrations are unknown.
+                           Start the Proxmox cluster filesystem (pve-cluster), then check again. An empty /etc/pve does not mean nothing is registered.
+

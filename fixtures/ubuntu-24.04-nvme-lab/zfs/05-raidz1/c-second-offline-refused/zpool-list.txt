@@ -1,0 +1,12 @@
+$ zpool list -H -p -o name,size,allocated,free,health,guid
+tank	12348030976	404365312	11943665664	DEGRADED	6958731942935978539
+[exit 0]
+
+$ zpool list -v -H -p
+tank	12348030976	404365312	11943665664	-	-	0	3	1.00	DEGRADED	-
+	raidz1-0	12348030976	404365312	11943665664	-	-	0	3	-	DEGRADED
+	nvme-ORICO_SERIAL-3-part1	4294967296	-	-	-	-	-	-	-	ONLINE
+	nvme-ORICO_SERIAL-2-part1	4294967296	-	-	-	-	-	-	-	ONLINE
+	nvme-ORICO_SERIAL-4-part1	4294967296	-	-	-	-	-	-	-	OFFLINE
+[exit 0]
+

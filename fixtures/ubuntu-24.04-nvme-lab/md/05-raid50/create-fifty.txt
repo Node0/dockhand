@@ -1,0 +1,6 @@
+$ mdadm --create /dev/md/fifty --level=0 --raid-devices=2 --chunk=128 --metadata=1.2 /dev/md127 /dev/md126
+mdadm: array /dev/md/fifty started.
+[exit 0]
+[/dev/md/fifty present at exit]
+[/dev/md/fifty -> /dev/md125 after settle]
+legs md127 md126, outer md125

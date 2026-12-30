@@ -1,0 +1,24 @@
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04                         ● SIMULATION
+    1  Partition       2  Filesystem      3  MDADM         [4  ZFS]
+  ┌─ ZFS Manager / missing ZFS ──────────────────────────────────────────────┐
+  │                                                                          │
+  │  ZFS is not ready on this host.                                          │
+  │                                                                          │
+  │  Host       Ubuntu 24.04                                                 │
+  │  Kernel     7.0.0-56-generic                                             │
+  │  Package    linux-main-modules-zfs-7.0.0-56-generic 7.0.0-56.56 from     │
+  │  noble-updates                                                           │
+  │  Checked    apt can install this now: 1 new packages, 0 removed          │
+  │  Note       modprobe zfs will not help until the module is installed     │
+  │                                                                          │
+  │  Run this in another terminal:                                           │
+  │                                                                          │
+  │  apt install linux-main-modules-zfs-7.0.0-56-generic                     │
+  │                                                                          │
+  │  Kept in draft    tank  •  Stripe  •  3 disks                            │
+  │                                                                          │
+  │                                                                          │
+  │  [ C  Copy command ]    R  Check again    D  Details    Esc  Back        │
+  └──────────────────────────────────────────────────────────────────────────┘
+  Space Select    L Layouts    E Name    G Purp…                Draft  3 disks
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   …   No host writes possible

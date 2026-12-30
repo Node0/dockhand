@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   pve1  /  Proxmox VE 9.3           ● SIMULATION   inventory generation 60, fresh   MCP read only   v0.3
+
+
+    1  Partition Manager         2  Filesystem Manager        3  MDADM Manager           [4  ZFS Manager]
+
+  ┌─ Disks and pools ─────────────────────────────────────────────────┐ ┌─ New pool ─────────────────────────────────┐
+  │     DE┌─ ZFS Manager / in use by Proxmox ────────────────────────────────────────────────────────────────┐       │
+  │ [ ] nv│                                                                                                  │       │
+  │ [-] sd│  ✖ PVE_STORAGE_ACTIVE                                                                            │       │
+  │ [-] sd│  Pool tank backs Proxmox storage "tank-guests", used by VM 102 (running).                        │ 24.0… │
+  │ [-] sd│  Proxmox would import it again within seconds. Disable the storage first.                        │ comp… │
+  │ [-] sd│  ✖ PVE_GUEST_USES                                                                                │       │
+  │ [-] sd│  VM 102 is running and uses pool tank.                                                           │: a t… │
+  │ [-] sd│  Shut down VM 102 in Proxmox, then check again.                                                  │       │
+  │ [-] sd│  ✖ VOLUME_OPEN                                                                                   │       │
+  │ [-] sd│  Volume tank/guests/vm-102-disk-0 on pool tank is open.                                          │       │
+  │     po│  An export would wait in the kernel, beyond the reach of SIGKILL, until the volume is closed.    │       │
+  │       │  Close it first.                                                                                 │       │
+  │       │                                                                                                  │       │
+  │       │  Note       From the distribution's documentation, not checked here                              │       │
+  │       │                                                                                                  │       │
+  │›    po│  Run this in another terminal:                                                                   │       │
+  └───────│                                                                                                  │───────┘
+          │  pvesm set tank-guests --disable 1                                                               │
+  ┌─ Topol│                                                                                                  │───────┐
+  │ Check │                                                                                                  │       │
+  │       │  [ C  Copy command ]    R  Check again    Esc  Back                                              │       │
+  │       └──────────────────────────────────────────────────────────────────────────────────────────────────┘       │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  Space Select    L Layouts    E Name    G Purpose    X Export    W Review pool                         Draft  0 disks
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs            No host writes possible

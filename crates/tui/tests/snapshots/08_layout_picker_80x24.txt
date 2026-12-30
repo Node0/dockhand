@@ -1,0 +1,24 @@
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04                         ● SIMULATION
+  ┌─ ZFS Manager / every OpenZFS layout for 6 checked ───────────────────────┐
+  │                                                                          │
+  │    LAYOUT                                      USABLE  SURVIVES          │
+  │  › Stripe                                   43.66 TiB  0 for certain, …  │
+  │    Mirror                                    7.28 TiB  5 for certain, …  │
+  │    Stripe of mirrors (3 x 2)                21.83 TiB  1 for certain, …  │
+  │    RAIDZ1                                   36.39 TiB  1 for certain, …  │
+  │    RAIDZ2                                   29.11 TiB  2 for certain, …  │
+  │    RAIDZ3                                   21.83 TiB  3 for certain, …  │
+  │    Striped RAIDZ1 (2 x 3)                   29.11 TiB  1 for certain, …  │
+  │    Striped RAIDZ2                            not here  Striped RAIDZ2 …  │
+  │    Striped RAIDZ3                            not here  Striped RAIDZ3 …  │
+  │    dRAID1 (3 data, 1 distributed spare)     27.29 TiB  1 for certain, …  │
+  │    dRAID2 (3 data, 1 distributed spare)     21.83 TiB  2 for certain, …  │
+  │    dRAID3 (2 data, 1 distributed spare)     14.55 TiB  3 for certain, …  │
+  │                                                                          │
+  │  Rebuild    no rebuild: one failed disk loses everything                 │
+  │  Grows by   add a vdev                                                   │
+  │                                                                          │
+  │                                                                          │
+  │  ↑↓  Move    Enter  Choose    Esc  Back                                  │
+  └──────────────────────────────────────────────────────────────────────────┘
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   …   No host writes possible

@@ -1,0 +1,15 @@
+$ zpool status -P
+  pool: hotcache
+ state: ONLINE
+  scan: scrub repaired 0B in 00:00:00 with 0 errors on Mon Dec 28 08:22:21 2026
+config:
+
+	NAME                                                     STATE     READ WRITE CKSUM
+	hotcache                                                 ONLINE       0     0     0
+	  /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1  ONLINE       0     0     0
+	  /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1  ONLINE       0     0     0
+	  /dev/disk/by-id/nvme-ORICO_SERIAL-4-part1  ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+

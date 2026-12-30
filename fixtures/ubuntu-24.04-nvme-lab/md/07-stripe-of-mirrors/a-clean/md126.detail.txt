@@ -1,0 +1,36 @@
+$ sudo mdadm --detail /dev/md126
+/dev/md126:
+           Version : 1.2
+     Creation Time : Mon Dec 28 08:17:06 2026
+        Raid Level : raid10
+        Array Size : 8378368 (7.99 GiB 8.58 GB)
+     Used Dev Size : 4189184 (4.00 GiB 4.29 GB)
+      Raid Devices : 4
+     Total Devices : 4
+       Persistence : Superblock is persistent
+
+     Intent Bitmap : Internal
+
+       Update Time : Mon Dec 28 08:17:48 2026
+             State : clean 
+    Active Devices : 4
+   Working Devices : 4
+    Failed Devices : 0
+     Spare Devices : 0
+
+            Layout : near=2
+        Chunk Size : 512K
+
+Consistency Policy : bitmap
+
+              Name : labhost:ten  (local to host labhost)
+              UUID : dce96e58:7ebec9e3:54e936b4:e4b17aba
+            Events : 21
+
+    Number   Major   Minor   RaidDevice State
+       0     259        6        0      active sync set-A   /dev/nvme0n1p2
+       1     259        9        1      active sync set-B   /dev/nvme1n1p2
+       2     259       13        2      active sync set-A   /dev/nvme2n1p2
+       3     259        7        3      active sync set-B   /dev/nvme0n1p3
+[exit 0]
+

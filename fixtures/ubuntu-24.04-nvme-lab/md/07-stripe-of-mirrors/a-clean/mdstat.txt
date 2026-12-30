@@ -1,0 +1,24 @@
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
+md123 : active raid0 md124[1] md125[0]
+      8372224 blocks super 1.2 512k chunks
+      
+md124 : active raid1 nvme1n1p4[1] nvme0n1p4[0]
+      4189184 blocks super 1.2 [2/2] [UU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+md125 : active raid1 nvme2n1p3[1] nvme1n1p3[0]
+      4189184 blocks super 1.2 [2/2] [UU]
+      bitmap: 1/1 pages [4KB], 65536KB chunk
+
+md126 : active raid10 nvme0n1p3[3] nvme2n1p2[2] nvme1n1p2[1] nvme0n1p2[0]
+      8378368 blocks super 1.2 512K chunks 2 near-copies [4/4] [UUUU]
+      bitmap: 0/1 pages [0KB], 65536KB chunk
+
+md127 : active raid1 nvme1n1p1[1] nvme0n1p1[0]
+      4189184 blocks super 1.2 [2/2] [UU]
+      bitmap: 0/1 pages [0KB], 65536KB chunk
+
+unused devices: <none>
+[exit 0]
+

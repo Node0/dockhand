@@ -1,0 +1,18 @@
+$ zpool list -H -p -o name,size,allocated,free,health,guid
+tank	33285996544	557051904	32728944640	ONLINE	11574821927455781010
+[exit 0]
+
+$ zpool list -v -H -p
+tank	33285996544	557051904	32728944640	-	-	0	1	1.00	ONLINE	-
+	raidz2-0	16642998272	277979136	16365019136	-	-	0	1	-	ONLINE
+	nvme-ORICO_SERIAL-3-part1	4294967296	-	-	-	-	-	-	-	ONLINE
+	nvme-ORICO_SERIAL-2-part1	4294967296	-	-	-	-	-	-	-	ONLINE
+	nvme-ORICO_SERIAL-4-part1	4294967296	-	-	-	-	-	-	-	ONLINE
+	nvme-ORICO_SERIAL-3-part2	4294967296	-	-	-	-	-	-	-	ONLINE
+	raidz2-1	16642998272	279072768	16363925504	-	-	0	1	-	ONLINE
+	nvme-ORICO_SERIAL-2-part2	4294967296	-	-	-	-	-	-	-	ONLINE
+	nvme-ORICO_SERIAL-4-part2	4294967296	-	-	-	-	-	-	-	ONLINE
+	nvme-ORICO_SERIAL-3-part3	4294967296	-	-	-	-	-	-	-	ONLINE
+	nvme-ORICO_SERIAL-2-part3	4294967296	-	-	-	-	-	-	-	ONLINE
+[exit 0]
+

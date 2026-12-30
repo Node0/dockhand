@@ -1,0 +1,26 @@
+# [Dockhand] plan 06f0  create pool hotcache  3-disk stripe  3 disks  generation 60
+# [Dockhand] survives no failure: one lost disk loses everything
+# [Dockhand] acknowledge: Losing one disk destroys pool hotcache. Use it for replaceable data only.
+
+# [Dockhand] step 1 of 3  zpool.create  destructive: nvme1n1, nvme2n1, nvme3n1
+# [Dockhand] does: create pool hotcache as a 3-disk stripe; OpenZFS partitions each whole disk itself
+# [Dockhand] why: ashift 12 from the largest physical sector; pool root unmounted; compression lz4; feature set openzfs-2.1-linux so both LTS releases can import it
+# [Dockhand] verify: pool found by GUID, vdev shape and leaves match, every leaf ONLINE, properties as set
+zpool create -o ashift=12 -o compatibility=openzfs-2.1-linux \
+      -O mountpoint=none -O compression=lz4 hotcache \
+      /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-A \
+      /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-B \
+      /dev/disk/by-id/nvme-LabNVMe_2TB_LAB-NV-C
+
+# [Dockhand] step 2 of 3  zfs.create  reversible: hotcache/guests
+# [Dockhand] does: create dataset hotcache/guests, mounted at /hotcache/guests
+# [Dockhand] why: the pool root keeps mountpoint=none, so data lives in a child dataset with a reviewed mountpoint
+# [Dockhand] verify: dataset hotcache/guests present and mounted at /hotcache/guests
+zfs create -o mountpoint=/hotcache/guests hotcache/guests
+
+# [Dockhand] step 3 of 3  pve.show_registration  observe
+# [Dockhand] does: show the line that registers hotcache/guests as Proxmox guest storage
+# [Dockhand] why: a container disk directly under a mountpoint=none pool root cannot be mounted, so the child dataset is registered
+# [Dockhand] verify: nothing to verify: Dockhand displays the line and never runs it
+(dockhand) displays this line and never runs it (from documentation, not checked here):
+pvesm add zfspool hotcache-guests --pool hotcache/guests --content images,rootdir

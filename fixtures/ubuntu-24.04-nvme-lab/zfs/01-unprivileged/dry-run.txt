@@ -1,0 +1,20 @@
+$ zpool create -n -o ashift=12 -o compatibility=openzfs-2.1-linux -O mountpoint=none -O compression=lz4 hotcache /dev/disk/by-id/nvme-ORICO_SERIAL-3 /dev/disk/by-id/nvme-ORICO_SERIAL-2 /dev/disk/by-id/nvme-ORICO_SERIAL-4
+would create 'hotcache' with the following layout:
+
+	hotcache
+	  nvme-ORICO_SERIAL-3
+	  nvme-ORICO_SERIAL-2
+	  nvme-ORICO_SERIAL-4
+[exit 0]
+
+$ zpool create -o ashift=12 -o compatibility=openzfs-2.1-linux -O mountpoint=none -O compression=lz4 hotcache /dev/disk/by-id/nvme-ORICO_SERIAL-3 /dev/disk/by-id/nvme-ORICO_SERIAL-2 /dev/disk/by-id/nvme-ORICO_SERIAL-4
+cannot open '/dev/disk/by-id/nvme-ORICO_SERIAL-3': Permission denied
+cannot open '/dev/disk/by-id/nvme-ORICO_SERIAL-2': Permission denied
+cannot open '/dev/disk/by-id/nvme-ORICO_SERIAL-4': Permission denied
+cannot create 'hotcache': permission denied
+[exit 1]
+
+$ zpool import
+cannot discover pools: permission denied
+[exit 1]
+

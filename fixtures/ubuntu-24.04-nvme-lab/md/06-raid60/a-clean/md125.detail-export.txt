@@ -1,0 +1,13 @@
+$ sudo mdadm --detail --export /dev/md125
+MD_LEVEL=raid0
+MD_DEVICES=2
+MD_METADATA=1.2
+MD_UUID=f26994d3:23a5c1e9:a182f41f:b853c4a7
+MD_DEVNAME=sixty
+MD_NAME=labhost:sixty
+MD_DEVICE_dev_md126_ROLE=1
+MD_DEVICE_dev_md126_DEV=/dev/md/sixty-l1
+MD_DEVICE_dev_md127_ROLE=0
+MD_DEVICE_dev_md127_DEV=/dev/md/sixty-l0
+[exit 0]
+

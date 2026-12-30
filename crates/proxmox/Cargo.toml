@@ -12,3 +12,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+dockhand-core = { path = "../core" }
+
+[dev-dependencies]
+# T-64 checks the form that crosses the root reader's socket.
+serde_json = "1"

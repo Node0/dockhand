@@ -1,0 +1,5 @@
+$ zpool get -H -p ashift,compatibility
+hotcache	ashift	12	local
+hotcache	compatibility	openzfs-2.1-linux	local
+[exit 0]
+

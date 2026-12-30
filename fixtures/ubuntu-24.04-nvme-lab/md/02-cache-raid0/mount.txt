@@ -1,0 +1,9 @@
+$ sudo mount -o nodev,nosuid,noexec /dev/md127 /mnt/dockhand-lab
+[exit 0]
+
+$ findmnt /mnt/dockhand-lab
+TARGET            SOURCE     FSTYPE OPTIONS
+/mnt/dockhand-lab /dev/md127 ext4   rw,nosuid,nodev,noexec,relatime,stripe=384
+[exit 0]
+
+256 MiB written, remounted, read back: identical

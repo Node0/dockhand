@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04         ● SIMULATION   inventory generation 41, fresh   MCP read only   v0.3
+
+
+    1  Partition Manager         2  Filesystem Manager        3  MDADM Manager           [4  ZFS Manager]
+
+  ┌─ Disks and pools ─────────────────────────────────────────────────┐ ┌─ New pool ─────────────────────────────────┐
+  ┌─ ZFS Manager / every OpenZFS layout for 8 checked ───────────────────────────────────────────────────────────────┐
+  │                                                                                                                  │
+  │    LAYOUT                                      USABLE  SURVIVES                                                  │
+  │  › Stripe                                   58.22 TiB  0 for certain, 0 at best                                  │
+  │    Mirror                                    7.28 TiB  7 for certain, 7 at best                                  │
+  │    Stripe of mirrors (4 x 2)                29.11 TiB  1 for certain, 4 at best                                  │
+  │    RAIDZ1                                   50.94 TiB  1 for certain, 1 at best                                  │
+  │    RAIDZ2                                   43.66 TiB  2 for certain, 2 at best                                  │
+  │    RAIDZ3                                   36.39 TiB  3 for certain, 3 at best                                  │
+  │    Striped RAIDZ1 (2 x 4)                   43.66 TiB  1 for certain, 2 at best                                  │
+  │    Striped RAIDZ2 (2 x 4)                   29.11 TiB  2 for certain, 4 at best                                  │
+  │    Striped RAIDZ3                            not here  Striped RAIDZ3 needs 10 disks, 8 checked                  │
+  │    dRAID1 (4 data, 1 distributed spare)     40.75 TiB  1 for certain, 1 at best                                  │
+  │    dRAID2 (4 data, 1 distributed spare)     33.96 TiB  2 for certain, 2 at best                                  │
+  │    dRAID3 (4 data, 1 distributed spare)     29.11 TiB  3 for certain, 3 at best                                  │
+  │                                                                                                                  │
+  │  Rebuild    no rebuild: one failed disk loses everything                                                         │
+  │  Grows by   add a vdev                                                                                           │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │  ↑↓  Move    Enter  Choose    Esc  Back                                                                          │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  │ disk-3:  sde                                                                                                     │
+  │ disk-4:  sdf                                                                                                     │
+  │ disk-5:  sdg                                                                                                     │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  Space Select    L Layouts    E Name    G Purpose    X Export    W Review pool                         Draft  8 disks
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs            No host writes possible

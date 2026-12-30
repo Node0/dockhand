@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04         ● SIMULATION   inventory generation 41, fresh   MCP read only   v0.3
+
+
+    1  Partition Manager         2  Filesystem Manager      [3  MDADM Manager]             4  ZFS Manager
+
+  ┌─ Member selection ────────────────────────────────────────────────┐ ┌─ New array ────────────────────────────────┐
+  │     DEVICE         SIZE       SERIAL      ROLE           STATE    │ │ Name                cache                  │
+  │ [x] nvme0n1        1.82 TiB   LAB-NV-A    slot 0, needs… selected │ │ Level               RAID 0                 │
+  │ [x] nvme1n1        1.82 TiB   LAB-NV-B    slot 1, needs… selected │ │ Members             3 checked              │
+  │›[x] nvme2n1        1.82 TiB   LAB-NV-C    slot 2, needs… selected │ │ Chunk               512 KiB                │
+  │ [-] sda           ┌─ MDADM Manager / prerequisite ───────────────────────────────────────────┐ MiB               │
+  │ [ ] sdb           │                                                                          │                   │
+  │ [ ] sdc           │  MD members must be Linux RAID partitions, and these disks have none     │46 TiB             │
+  │ [ ] sdd           │  yet.                                                                    │ives               │
+  │ [ ] sde           │                                                                          │ape onto more mem… │
+  │ [ ] sdf           │  1. Open Partition Manager with the selected disks.                      │                   │
+  │ [ ] sdg           │  2. Review and apply one Linux RAID partition on each.                   │                   │
+  │ [ ] sdh           │  3. Return here with the new partitions in the same order.               │                   │
+  │ [ ] sdi           │                                                                          │                   │
+  │                   │  Kept in draft    cache  •  RAID 0  •  3 members                         │                   │
+  │                   │                                                                          │                   │
+  │                   │                                                                          │                   │
+  └───────────────────│  [ Enter  Open Partition Manager ]    Esc  Back                          │───────────────────┘
+                      └──────────────────────────────────────────────────────────────────────────┘
+  ┌─ Stripe preview  /  slot order ──────────────────────────────────────────────────────────────────────────────────┐
+  │ [00 nvme0n1] [01 nvme1n1] [02 nvme2n1] [03 nvme0n1] [04 nvme1n1] [05 nvme2n1]                                    │
+  │ One failed member loses the whole array. Use this volume for replaceable cache data only.                        │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  Space Select    L Layouts    E Name    U Undo    W Review array                                     Draft  3 members
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs            No host writes possible

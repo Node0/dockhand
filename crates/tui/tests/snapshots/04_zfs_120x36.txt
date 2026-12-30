@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04         ● SIMULATION   inventory generation 46, fresh   MCP read only   v0.3
+
+
+    1  Partition Manager         2  Filesystem Manager        3  MDADM Manager           [4  ZFS Manager]
+
+  ┌─ Disks and pools ─────────────────────────────────────────────────┐ ┌─ New pool ─────────────────────────────────┐
+  │     DEVICE         SIZE       SERIAL      ROLE           STATE    │ │ Name                tank                   │
+  │ [-] nvme0n1        1.82 TiB   LAB-NV-A                   in use   │ │ Layout              Stripe                 │
+  │ [-] nvme1n1        1.82 TiB   LAB-NV-B                   in use   │ │ Disks               0 checked              │
+  │ [-] nvme2n1        1.82 TiB   LAB-NV-C                   in use   │ │ Opens on            Ubuntu 22.04 and 24.0… │
+  │ [-] sda            476.94 GiB LAB-USB                    boot     │ │ Pool root           mountpoint=none, comp… │
+  │ [-] sdb            7.28 TiB   LAB-HDD-1                  protected│ │ Purpose             this host only         │
+  │ [-] sdc            7.28 TiB   LAB-HDD-2                  protected│ │                                            │
+  │ [-] sdd            7.28 TiB   LAB-HDD-3                  protected│ │                                            │
+  │ [-] sde            7.28 TiB   LAB-HDD-4                  protected│ │                                            │
+  │ [-] sdf            7.28 TiB   LAB-HDD-5                  protected│ │                                            │
+  │ [-] sdg            7.28 TiB   LAB-HDD-6                  protected│ │                                            │
+  │ [-] sdh            7.28 TiB   LAB-HDD-7                  protected│ │                                            │
+  │ [-] sdi            7.28 TiB   LAB-HDD-8                  protected│ │                                            │
+  │›    pool vault     58.22 TiB  raw, 1 vde… ONLINE                  │ │                                            │
+  │       vault        0 B        used        not mounted             │ │                                            │
+  │       vault/models 0 B        used        /vault/models           │ │                                            │
+  └───────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────┘
+
+  ┌─ Topology preview ───────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Check blank disks with Space, then press L to compare every layout.                                              │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  Space Select    L Layouts    E Name    G Purpose    X Export    W Review pool                         Draft  0 disks
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs            No host writes possible

@@ -1,0 +1,15 @@
+# sysfs md127
+level=raid5
+raid_disks=3
+chunk_size=65536
+array_state=broken
+degraded=2
+sync_action=idle
+metadata_version=1.2
+uuid=438c30ce-e969-2190-5497-41aa5d2534d1
+component_size=4189184
+dev-nvme0n1p1: slot=none state=faulty
+dev-nvme1n1p1: slot=1 state=faulty
+dev-nvme2n1p1: slot=2 state=in_sync
+size_sectors=16756736
+

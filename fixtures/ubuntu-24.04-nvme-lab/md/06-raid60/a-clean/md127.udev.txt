@@ -1,0 +1,65 @@
+$ udevadm info /dev/md127
+P: /devices/virtual/block/md127
+M: md127
+R: 127
+U: block
+T: disk
+D: b 9:127
+N: md127
+L: 100
+S: disk/by-id/md-name-labhost:sixty-l0
+S: md/sixty-l0
+S: disk/by-id/md-uuid-c2d4ae00:061925cc:6282d628:43545d27
+Q: 35
+E: DEVPATH=/devices/virtual/block/md127
+E: DEVNAME=/dev/md127
+E: DEVTYPE=disk
+E: DISKSEQ=35
+E: MAJOR=9
+E: MINOR=127
+E: SUBSYSTEM=block
+E: USEC_INITIALIZED=113768792223
+E: ID_IGNORE_DISKSEQ=1
+E: MD_LEVEL=raid6
+E: MD_DEVICES=4
+E: MD_METADATA=1.2
+E: MD_UUID=c2d4ae00:061925cc:6282d628:43545d27
+E: MD_DEVNAME=sixty-l0
+E: MD_NAME=labhost:sixty-l0
+E: ID_FS_UUID=f26994d3-23a5-c1e9-a182-f41fb853c4a7
+E: ID_FS_UUID_ENC=f26994d3-23a5-c1e9-a182-f41fb853c4a7
+E: ID_FS_UUID_SUB=1a535fd1-6a91-34df-83f5-6bab13b069a3
+E: ID_FS_UUID_SUB_ENC=1a535fd1-6a91-34df-83f5-6bab13b069a3
+E: ID_FS_LABEL=labhost:sixty
+E: ID_FS_LABEL_ENC=labhost:sixty
+E: ID_FS_VERSION=1.2
+E: ID_FS_TYPE=linux_raid_member
+E: ID_FS_USAGE=raid
+E: SYSTEMD_WANTS=mdmonitor.service
+E: UDISKS_MD_MEMBER_LEVEL=raid0
+E: UDISKS_MD_MEMBER_DEVICES=2
+E: UDISKS_MD_MEMBER_NAME=labhost:sixty
+E: UDISKS_MD_MEMBER_UUID=f26994d3:23a5c1e9:a182f41f:b853c4a7
+E: UDISKS_MD_MEMBER_UPDATE_TIME=1798445775
+E: UDISKS_MD_MEMBER_DEV_UUID=1a535fd1:6a9134df:83f56bab:13b069a3
+E: UDISKS_MD_MEMBER_EVENTS=0
+E: UDISKS_MD_LEVEL=raid6
+E: UDISKS_MD_DEVICES=4
+E: UDISKS_MD_METADATA=1.2
+E: UDISKS_MD_UUID=c2d4ae00:061925cc:6282d628:43545d27
+E: UDISKS_MD_DEVNAME=sixty-l0
+E: UDISKS_MD_NAME=labhost:sixty-l0
+E: UDISKS_MD_DEVICE_dev_nvme0n1p1_ROLE=0
+E: UDISKS_MD_DEVICE_dev_nvme0n1p1_DEV=/dev/nvme0n1p1
+E: UDISKS_MD_DEVICE_dev_nvme1n1p1_ROLE=1
+E: UDISKS_MD_DEVICE_dev_nvme1n1p1_DEV=/dev/nvme1n1p1
+E: UDISKS_MD_DEVICE_dev_nvme0n1p2_ROLE=3
+E: UDISKS_MD_DEVICE_dev_nvme0n1p2_DEV=/dev/nvme0n1p2
+E: UDISKS_MD_DEVICE_dev_nvme2n1p1_ROLE=2
+E: UDISKS_MD_DEVICE_dev_nvme2n1p1_DEV=/dev/nvme2n1p1
+E: DEVLINKS=/dev/disk/by-id/md-name-labhost:sixty-l0 /dev/md/sixty-l0 /dev/disk/by-id/md-uuid-c2d4ae00:061925cc:6282d628:43545d27
+E: TAGS=:systemd:
+E: CURRENT_TAGS=:systemd:
+
+[exit 0]
+

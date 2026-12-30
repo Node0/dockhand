@@ -1,0 +1,24 @@
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04                         ● SIMULATION
+    1  Partition       2  Filesystem    [3  MDADM]           4  ZFS
+  ┌─ MDADM Manager / simulation preview ─────────────────────────────────────┐
+  │                                                                          │
+  │  Create RAID 0 "cache", 3 members                                        │
+  │    usable 3 of 3 disks, survives no failure: one lost member loses       │
+  │    everything                                                            │
+  │    1 step (1 destructive). Press D to see each step and its exact        │
+  │    command.                                                              │
+  │                                                                          │
+  │  What changes                                                            │
+  │    array cache  now    does not exist                                    │
+  │                 after  RAID 0 across nvme0n1p1, nvme1n1p1, nvme2n1p1,    │
+  │                        in that slot order                                │
+  │                                                                          │
+  │  page 1 of 3   2 not read yet: PgDn                                      │
+  │    [ ] Losing one member destroys array "cache". Use it for replaceabl…  │
+  │  [ Cancel ]      Apply in simulation                                     │
+  │                                                                          │
+  │                                                                          │
+  │  PgDn PgUp  Pages    D  Steps and commands    Tab  Focus    Space  Acc…  │
+  └──────────────────────────────────────────────────────────────────────────┘
+  Space Select    L Layouts    E Name    U Undo…              Draft  3 members
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   …   No host writes possible

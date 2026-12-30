@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   devhost  /  Ubuntu 24.04             ● LIVE READ-ONLY   inventory generation 1, fresh   MCP off   v0.3
+
+  ┌─ Partition Manager / review ─────────────────────────────────────────────────────────────────────────────────────┐
+  │                                                                                                                  │
+  │  Partition 3 blank disks for Linux RAID                                                                          │
+  │    each disk is written separately and has its own outcome; a failure after one disk skips the rest              │
+  │    6 steps (3 destructive, 3 one-way). Press D to see each step and its exact command.                           │
+  │                                                                                                                  │
+  │  What changes                                                                                                    │
+  │    nvme0n1  now    blank disk, 1.86 TiB                                                                          │
+  │             after  GPT with partition 1: Linux RAID, 1.86 TiB                                                    │
+  │    nvme1n1  now    blank disk, 1.86 TiB                                                                          │
+  │             after  GPT with partition 1: Linux RAID, 1.86 TiB                                                    │
+  │    nvme2n1  now    blank disk, 1.86 TiB                                                                          │
+  │             after  GPT with partition 1: Linux RAID, 1.86 TiB                                                    │
+  │                                                                                                                  │
+  │  What is lost                                                                                                    │
+  │    Destructive to nvme0n1, nvme1n1, nvme2n1: data and metadata on them are discarded.                            │
+  │    Right now they hold nothing: every device this plan writes to is blank or empty.                              │
+  │                                                                                                                  │
+  │  What comes next                                                                                                 │
+  │    The new partitions can be checked as array members in the MDADM Manager (press 3).                            │
+  │                                                                                                                  │
+  │  On this host                                                                                                    │
+  │    This build cannot write to disks. Apply is disabled, and nothing here changes the host.                       │
+  │                                                                                                                  │
+  │  [ Cancel ]      Apply (disabled)                                                                                │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │  D  Steps and commands    Tab  Focus    Space  Accept    Enter  Choose    Esc  Cancel                            │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  N New extent    D Remove from draft    U Undo    W Review                                            Draft  3 staged
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs         Read-only: writes disabled

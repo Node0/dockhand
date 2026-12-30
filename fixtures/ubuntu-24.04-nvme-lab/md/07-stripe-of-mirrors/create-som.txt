@@ -1,0 +1,5 @@
+$ mdadm --create /dev/md/som --level=0 --raid-devices=2 --chunk=512 --metadata=1.2 /dev/md125 /dev/md124
+mdadm: array /dev/md/som started.
+[exit 0]
+[/dev/md/som present at exit]
+[/dev/md/som -> /dev/md123 after settle]

@@ -1,0 +1,47 @@
+$ udevadm info /dev/md127
+P: /devices/virtual/block/md127
+M: md127
+R: 127
+U: block
+T: disk
+D: b 9:127
+N: md127
+L: 100
+S: md/five
+S: disk/by-id/md-uuid-8b01a59a:e81f215a:f2012942:0f418749
+S: disk/by-id/md-name-labhost:five
+Q: 22
+E: DEVPATH=/devices/virtual/block/md127
+E: DEVNAME=/dev/md127
+E: DEVTYPE=disk
+E: DISKSEQ=22
+E: MAJOR=9
+E: MINOR=127
+E: SUBSYSTEM=block
+E: USEC_INITIALIZED=113520592536
+E: ID_IGNORE_DISKSEQ=1
+E: MD_LEVEL=raid5
+E: MD_DEVICES=3
+E: MD_METADATA=1.2
+E: MD_UUID=8b01a59a:e81f215a:f2012942:0f418749
+E: MD_DEVNAME=five
+E: MD_NAME=labhost:five
+E: SYSTEMD_WANTS=mdmonitor.service
+E: UDISKS_MD_LEVEL=raid5
+E: UDISKS_MD_DEVICES=3
+E: UDISKS_MD_METADATA=1.2
+E: UDISKS_MD_UUID=8b01a59a:e81f215a:f2012942:0f418749
+E: UDISKS_MD_DEVNAME=five
+E: UDISKS_MD_NAME=labhost:five
+E: UDISKS_MD_DEVICE_dev_nvme0n1p1_ROLE=0
+E: UDISKS_MD_DEVICE_dev_nvme0n1p1_DEV=/dev/nvme0n1p1
+E: UDISKS_MD_DEVICE_dev_nvme1n1p1_ROLE=1
+E: UDISKS_MD_DEVICE_dev_nvme1n1p1_DEV=/dev/nvme1n1p1
+E: UDISKS_MD_DEVICE_dev_nvme2n1p1_ROLE=2
+E: UDISKS_MD_DEVICE_dev_nvme2n1p1_DEV=/dev/nvme2n1p1
+E: DEVLINKS=/dev/md/five /dev/disk/by-id/md-uuid-8b01a59a:e81f215a:f2012942:0f418749 /dev/disk/by-id/md-name-labhost:five
+E: TAGS=:systemd:
+E: CURRENT_TAGS=:systemd:
+
+[exit 0]
+

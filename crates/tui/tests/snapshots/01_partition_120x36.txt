@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04         ● SIMULATION   inventory generation 41, fresh   MCP read only   v0.3
+
+
+  [1  Partition Manager]         2  Filesystem Manager        3  MDADM Manager             4  ZFS Manager
+
+  ┌─ Physical disks ──────────────────────────────────────────────────┐ ┌─ GPT layout ───────────────────────────────┐
+  │     DEVICE         SIZE       TABLE       ROLE           STATE    │ │ Path                /dev/disk/by-id/nvme-… │
+  │›[x] nvme0n1        1.82 TiB   none        GPT + Linux R… selected │ │ Serial              LAB-NV-A               │
+  │ [ ] nvme1n1        1.82 TiB   none        blank          free     │ │ Logical / physical  512 B / 4096 B         │
+  │ [ ] nvme2n1        1.82 TiB   none        blank          free     │ │ GPT                 new • staged           │
+  │ [-] sda            476.94 GiB GPT                        boot     │ │ First LBA           2048                   │
+  │ [ ] sdb            7.28 TiB   none        blank          free     │ │ Last LBA            3907026943             │
+  │ [ ] sdc            7.28 TiB   none        blank          free     │ │ Type                Linux RAID             │
+  │ [ ] sdd            7.28 TiB   none        blank          free     │ │ Alignment           1M                     │
+  │ [ ] sde            7.28 TiB   none        blank          free     │ │                                            │
+  │ [ ] sdf            7.28 TiB   none        blank          free     │ │                                            │
+  │ [ ] sdg            7.28 TiB   none        blank          free     │ │                                            │
+  │ [ ] sdh            7.28 TiB   none        blank          free     │ │                                            │
+  │ [ ] sdi            7.28 TiB   none        blank          free     │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  └───────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────┘
+
+  ┌─ Partition map  /  nvme0n1 ──────────────────────────────────────────────────────────────────────────────────────┐
+  │ 01  Linux RAID     1.82 TiB   LBA 2048 to 3907026943   pending, inclusive                                        │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  N New extent    D Remove from draft    U Undo    W Review                                            Draft  1 staged
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs            No host writes possible

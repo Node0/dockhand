@@ -1,0 +1,8 @@
+# [Dockhand] plan 9c34  format cache as ext4 "hotcache"  5.46 TiB  generation 43
+# [Dockhand] mounting is a separate review; this plan only creates the filesystem
+
+# [Dockhand] step 1 of 1  fs.format_ext4  destructive: cache
+# [Dockhand] does: create an ext4 filesystem labelled hotcache on cache; no member is formatted
+# [Dockhand] why: mkfs reads the array geometry: stride 128 blocks (512K chunk), stripe width 384 blocks (512K x 3 data slots)
+# [Dockhand] verify: probe again, capture the new filesystem UUID, stride and stripe width match the array
+mkfs.ext4 -L hotcache /dev/md127

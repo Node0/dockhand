@@ -1,0 +1,5 @@
+$ mdadm --create /dev/md/som-m1 --level=1 --raid-devices=2 --metadata=1.2 --bitmap=internal /dev/disk/by-id/nvme-ORICO_SERIAL-3-part4 /dev/disk/by-id/nvme-ORICO_SERIAL-2-part4
+mdadm: array /dev/md/som-m1 started.
+[exit 0]
+[/dev/md/som-m1 present at exit]
+[/dev/md/som-m1 -> /dev/md124 after settle]

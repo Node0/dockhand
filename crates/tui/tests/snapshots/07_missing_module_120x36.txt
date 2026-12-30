@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04         ● SIMULATION   inventory generation 41, fresh   MCP read only   v0.3
+
+
+    1  Partition Manager         2  Filesystem Manager        3  MDADM Manager           [4  ZFS Manager]
+
+  ┌─ Disks and pools ─────────────────────────────────────────────────┐ ┌─ New pool ─────────────────────────────────┐
+  │     DEVICE         SIZE       SERIAL      ROLE           STATE    │ │ Name                tank                   │
+  │ [x] nvme0n1       ┌─ ZFS Manager / missing ZFS ──────────────────────────────────────────────┐pe                 │
+  │ [x] nvme1n1       │                                                                          │ecked              │
+  │›[x] nvme2n1       │  ZFS is not ready on this host.                                          │46 TiB before ZFS… │
+  │ [-] sda           │                                                                          │ TiB               │
+  │ [ ] sdb           │  Host       Ubuntu 24.04                                                 │ives               │
+  │ [ ] sdc           │  Kernel     7.0.0-56-generic                                             │tu 22.04 and 24.0… │
+  │ [ ] sdd           │  Package    linux-main-modules-zfs-7.0.0-56-generic 7.0.0-56.56 from     │tpoint=none, comp… │
+  │ [ ] sde           │  noble-updates                                                           │ host only         │
+  │ [ ] sdf           │  Checked    apt can install this now: 1 new packages, 0 removed          │                   │
+  │ [ ] sdg           │  Note       modprobe zfs will not help until the module is installed     │                   │
+  │ [ ] sdh           │                                                                          │                   │
+  │ [ ] sdi           │  Run this in another terminal:                                           │                   │
+  │                   │                                                                          │                   │
+  │                   │  apt install linux-main-modules-zfs-7.0.0-56-generic                     │                   │
+  │                   │                                                                          │                   │
+  └───────────────────│  Kept in draft    tank  •  Stripe  •  3 disks                            │───────────────────┘
+                      │                                                                          │
+  ┌─ Topology preview │                                                                          │───────────────────┐
+  │ disk-0:  nvme0n1  │  [ C  Copy command ]    R  Check again    D  Details    Esc  Back        │                   │
+  │ disk-1:  nvme1n1  └──────────────────────────────────────────────────────────────────────────┘                   │
+  │ disk-2:  nvme2n1                                                                                                 │
+  │ Whole disks go directly to ZFS, which partitions them itself.                                                    │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  Space Select    L Layouts    E Name    G Purpose    X Export    W Review pool                         Draft  3 disks
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs            No host writes possible

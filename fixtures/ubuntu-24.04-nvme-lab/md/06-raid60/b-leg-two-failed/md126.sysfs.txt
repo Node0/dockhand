@@ -1,0 +1,16 @@
+# sysfs md126
+level=raid6
+raid_disks=4
+chunk_size=65536
+array_state=clean
+degraded=2
+sync_action=idle
+metadata_version=1.2
+uuid=abda1926-fe23-312e-782b-b8ca63c321d0
+component_size=4189184
+dev-nvme0n1p3: slot=none state=faulty
+dev-nvme1n1p2: slot=0 state=in_sync
+dev-nvme1n1p3: slot=3 state=in_sync
+dev-nvme2n1p2: slot=none state=faulty
+size_sectors=16756736
+

@@ -105,14 +105,14 @@ The six PNGs in `design_docs/screens/` are independent simulated moments. The of
 | 03 MDADM | Checked rows show slot order. The cursor is independent of selection. The stripe preview follows slot order. |
 | 04 ZFS | Expand pool, then vdev, then leaf. Show raw pool allocation separately from dataset space. |
 | 05 Handoff | Offer navigation, explain missing state, preserve the originating form. |
-| 06 Review | Simulation preview. Live review must also offer full target details and a separate confirmation step. |
+| 06 Review | Opens on a summary in the user's terms: each device now and afterwards, each hazard with the devices it applies to, what is lost, what comes next, and what Apply does on this host. The rendered steps and commands are one key away (D). Live review must also offer full target details and a separate confirmation step. |
 | 07 Missing tool | New, text mock-up in section 6. Reuses the dialog of screen 05. |
 | 08 Layout picker | New, described in section 5. |
 | 09 In use by Proxmox | New, text mock-up in section 16. Reuses the dialog of screen 05. |
 
 The header always identifies host, product (such as Ubuntu 24.04 or Proxmox VE 9.3), mode (SIMULATION, LIVE READ-ONLY, or LIVE WRITE), inventory freshness, and MCP policy. Reserve the bottom two rows for context actions and navigation. Use dark navy #0c1521, panels #122031, active mint #5ae2ca, focus #1c4050, text #edf5ff, muted #96acc0, warning #ffbf78, and error #ff938c. Supply ANSI-16 and plain alternatives. Use text and symbols, not color alone, for locked, dirty, stale, and failed. Escape control characters, including terminal sequences in labels and backend output. Fit by display cells. At 100×30 collapse details into an inspector. At 80×24 use a single scrolling pane and numbered short tabs. Below that allow inspection and resizing only. Never elide a destructive target in confirmation. Paginate long reviews and require all pages visited.
 
-Keys 1–4 select managers outside text fields. Tab and Shift-Tab cycle panes. Arrows move, Space toggles, Enter inspects or follows the focused safe choice, Esc backs out, R refreshes, L opens the layout picker in tabs 3 and 4, ? opens contextual help, and Q offers discard on dirty exit. Each manager owns its cursor, filters, scroll, form, validation, and undo stack. W opens review for the current manager only. Never write on tab change. Keep focus inside dialogs. Live confirmation defaults to Cancel. Show running operations across tabs and prevent conflicting changes. Restore terminal state on error or panic.
+Keys 1–4 select managers outside text fields. Tab and Shift-Tab cycle panes. Arrows move, and they are not captive to the list: Up from the top row moves focus to the manager tabs, where Left and Right choose a manager and Down returns to its list. No row action works while focus is on the tabs. Space toggles, Enter inspects or follows the focused safe choice, Esc backs out, R refreshes, L opens the layout picker in tabs 3 and 4, ? opens contextual help, and Q offers discard on dirty exit. Each manager owns its cursor, filters, scroll, form, validation, and undo stack. W opens review for the current manager only. Never write on tab change. Keep focus inside dialogs. Live confirmation defaults to Cancel. Show running operations across tabs and prevent conflicting changes. Restore terminal state on error or panic.
 
 ### Partition Manager
 
@@ -208,7 +208,7 @@ Appendix D holds the reference table for eight equal disks. It doubles as the te
 2. **Order of teardown.** Stop the outer array first, then the legs. The kernel refuses the reverse (E-5).
 3. **Assembly.** Assemble the legs, then look for the outer array before trying to assemble it. udev may already have done so, in which case mdadm reports the legs as busy and exits 2. An array already present with the expected UUID and members is success (E-6).
 4. **Outer chunk.** Default to one full data stripe of a leg: inner chunk × data members per leg. For two three-disk RAID 5 legs with 64 KiB chunks, that is 128 KiB. Odd widths such as 192 KiB are covered by E-8.
-5. **Stale signatures inside a leg.** A freshly built leg can expose an old superblock left by an earlier nested array. Probe every leg after creating it. If something is found, stop and offer `fs.clear_signature` on that leg (E-9).
+5. **Stale signatures inside a leg.** A freshly built leg can expose an old superblock left by an earlier nested array. Probe every leg after creating it. If something is found, stop and offer `fs.clear_signature` on that leg (E-9). On a host with udev running, the leg will already have been claimed by an inactive array, which must be stopped first (E-28).
 6. **Health is computed from the leaves.** The outer RAID 0 reports clean, and `mdadm --detail --test` exits 0, even when a leg has failed and reads return I/O errors. Composite health is the worst consequence of any leg, and is never read from the outer array (E-10).
 7. **Failure domains.** When legs have a choice, prefer spreading each leg across controllers or enclosures. Show which shared component would take out a leg.
 8. **Growth.** Show before creation what can grow later. A nested outer RAID 0 grows by adding a leg. A pool grows by adding a vdev.
@@ -470,18 +470,19 @@ Use a Cargo workspace with a single installable dockhand executable. Keep the do
 
 | Component | Responsibility | Budget, production lines |
 |---|---|---|
-| core | Typed IDs, graph, catalog, intents, drafts, layout planner, safety decisions, plan rendering, reducer | 4,000 |
+| core | Typed IDs, graph, catalog, intents, drafts, layout planner, safety decisions, plan rendering, plan summary, reducer | 7,900 |
 | linux | sysfs, udev data files, mountinfo, swaps, host identity, low-level probes | 1,700 |
-| provision | Provider diagnosis, package manager adapters, grades, elevation display | 1,000 |
+| provision | Provider diagnosis, package manager adapters, grades, elevation display | 1,300 |
 | providers | Partition, filesystem, MD, ZFS: inspect, build argv, parse, verify. Separate simulation implementation | 3,500 |
-| proxmox | Storage and guest configuration parsers, consumer edges, registration lines | 700 |
-| runtime | Tokio workers, snapshots, cancellation, reservations, journal, narration | 1,300 |
-| tui | textual-rs widgets, key maps, dialogs. Sends intents, renders snapshots | 3,500 |
-| mcp | rmcp over stdio, translating typed tools to the same services | 600 |
+| proxmox | Storage and guest configuration parsers, consumer edges, registration lines | 750 |
+| runtime | Live inventory assembly, the read-only command runner, the live session. Later: workers, reservations, journal | 1,300 |
+| tui | One textual-rs widget, the cell grid, the nine screens. Sends keys to the reducer in core, renders what it holds | 1,500 |
+| mcp | rmcp over stdio, translating typed tools to the same services | 650 |
 | executor | The root half: privilege split, root reader, and the write executor, with a small, versioned, allowlisted protocol | 1,400 |
+| dockhand | The single executable: mode dispatch, glue, and plain-text reports | 400 |
 | xtask | The gates in section 11 | 700 |
 
-The total is 18,400 lines, up from 17,000 in 0.2. The increase is the Proxmox component and the root half. The budgets exist so that any one component, with its tests, fits comfortably in a model's context. They are first estimates. Report actuals at each milestone. If a budget is wrong, change it here with a reason instead of quietly exceeding it. No source file should pass 500 lines.
+The total is 21,100 lines, up from 18,400 as first written for 0.3 and 17,000 in 0.2. *Proposed after Phases 0 to 6, for the author's review:* core grew from 4,000 to 7,500 because the catalog is about 1,300 lines of typed data on its own, and because the reducer (four drafts, dialogs, the return stack) lives in core so that the terminal holds no state and the acceptance trace runs without a terminal; tui shrank from 3,500 to 1,500 for the same reason. provision, proxmox, and mcp each came in slightly over their first estimates. The `dockhand` row is new: the table had no place for the executable itself. The budgets exist so that any one component, with its tests, fits comfortably in a model's context. They are first estimates. Report actuals at each milestone. If a budget is wrong, change it here with a reason instead of quietly exceeding it. No source file should pass 500 lines. Core then went from 7,500 to 7,900 for the review summary (below), which is derived from the plan and the inventory and so sits beside the renderer.
 
 Entry points are `dockhand` (live inspection only), `dockhand demo` (synthetic), `dockhand doctor` (provider diagnosis as plain text, no TUI), `dockhand catalog` (prints every operation and its status), `dockhand mcp` (stdio, read and plan), `dockhand mcp --demo`, and `dockhand tui --write` (explicit local authorization).
 
@@ -564,7 +565,7 @@ Construct commands as argument vectors with fixed root-owned executable paths, a
 
 ### The rendered plan
 
-The review page, the journal, `plan_preview` over MCP, and golden-file tests all use one renderer. Each step has four hint lines followed by the command.
+The review page's step view, the journal, `plan_preview` over MCP, and golden-file tests all use one renderer. Each step has four hint lines followed by the command. The review page opens on a summary derived from the same plan, not on this listing: the listing is the exact record, and the summary is what the user is asked to approve. Apply requires every page of the summary to have been shown and every acknowledgement accepted. It no longer requires paging through every step.
 
 ```
 # [Dockhand] plan 7f3a  create RAID 50 "fifty"  6 disks  generation 42
@@ -604,7 +605,7 @@ Every refusal is a `Diagnostic` with a stable code, a severity, one sentence of 
                        Proxmox would import it again within seconds. Disable the storage first.
 ```
 
-The initial codes are STALE_INVENTORY, PROTECTED, IN_USE, AMBIGUOUS_SIGNATURE, STALE_LEG_SIGNATURE, IDENTITY_CHANGED, TOOL_MISSING, MODULE_MISSING, MODULE_NOT_LOADED, VERSION_UNSUPPORTED, NOT_LAB_VERIFIED, NEEDS_ROOT, ENVIRONMENT_BLOCKED, LAYOUT_TOO_FEW, LEG_WIDTH_MISMATCH, MIXED_VDEVS, SUPPORT_VDEV_WEAKER, REDUNDANCY_LOST, NAME_TAKEN, POOL_NOT_PORTABLE, PARTIAL, UNCERTAIN, and VERIFY_FAILED. Version 0.3 adds BOOT_DISK, VOLUME_OPEN, FEATURE_OFF_FOR_PORTABILITY, PRIVILEGE_SPLIT_FAILED, PVE_CONFIG_UNREADABLE, PVE_STORAGE_ACTIVE, PVE_GUEST_USES, PVE_OWNED_VOLUME, DEVICE_PASSED_THROUGH, and the notice MD_UNSUPPORTED_BY_PROXMOX.
+The initial codes are STALE_INVENTORY, PROTECTED, IN_USE, AMBIGUOUS_SIGNATURE, STALE_LEG_SIGNATURE, IDENTITY_CHANGED, TOOL_MISSING, MODULE_MISSING, MODULE_NOT_LOADED, VERSION_UNSUPPORTED, NOT_LAB_VERIFIED, NEEDS_ROOT, ENVIRONMENT_BLOCKED, LAYOUT_TOO_FEW, LEG_WIDTH_MISMATCH, MIXED_VDEVS, SUPPORT_VDEV_WEAKER, REDUNDANCY_LOST, NAME_TAKEN, POOL_NOT_PORTABLE, PARTIAL, UNCERTAIN, and VERIFY_FAILED. Version 0.3 adds BOOT_DISK, VOLUME_OPEN, FEATURE_OFF_FOR_PORTABILITY, PRIVILEGE_SPLIT_FAILED, PVE_CONFIG_UNREADABLE, PVE_STORAGE_ACTIVE, PVE_GUEST_USES, PVE_OWNED_VOLUME, DEVICE_PASSED_THROUGH, and the notice MD_UNSUPPORTED_BY_PROXMOX. Implementation added INVALID_NAME and INVALID_GEOMETRY for refused names, labels, mount paths, chunk sizes, repeated parents, and mismatched sectors, which had no code of their own.
 
 ### MCP surface
 
@@ -633,7 +634,7 @@ Expect ready with ordered slots, full_stripe_bytes 1572864, zero tolerated failu
 
 These run in CI and locally as `cargo xtask <name>`. Each fails closed: a gate that cannot measure is red.
 
-**catalog-check** keeps the closed world honest. Every entry has a hazard, a requirement, and, if it changes anything, at least one verify predicate. An entry at `simulated` or above also has a fixture and a rendered-plan golden file. Every entry in appendices A, B, E, and F exists in the code, and the reverse. Every verb in the captured help output of zpool, zfs, and mdadm maps to a catalog entry or to the recorded exclusion list. That last rule is what makes "all of the features" checkable. When a new ZFS release adds a verb, the gate names it.
+**catalog-check** keeps the closed world honest. Every entry has a hazard, a requirement, and, if it changes anything, at least one verify predicate. An entry at `simulated` or above also has a fixture and a rendered-plan golden file. An `observe` entry has no plan to render, so for it the gate requires the fixture only. Every entry in appendices A, B, E, and F exists in the code, and the reverse. Every verb in the captured help output of zpool, zfs, and mdadm maps to a catalog entry or to the recorded exclusion list. That last rule is what makes "all of the features" checkable. When a new ZFS release adds a verb, the gate names it.
 
 **hazard-check** guards dangerous flags. It lists every place that can emit `-f`, `-F`, `--force`, `--run`, `--assume-clean`, `--zero-superblock`, `destroy`, `labelclear`, or `wipefs`, and compares the list with the committed `hazard-baseline.json`. An undeclared site fails. A declared change passes but appears as a diff in review. The tripwire is visibility.
 
@@ -641,7 +642,7 @@ These run in CI and locally as `cargo xtask <name>`. Each fails closed: a gate t
 
 **loc-check** reports production lines against the section 9 budgets.
 
-**doc-check** confirms that every code example, key hint, and appendix row in this document matches the program.
+**doc-check** confirms that every code example, key hint, and appendix row in this document matches the program. As implemented so far it checks appendix rows, diagnostic codes, fixture stage names, and enum variants, and it stays red until key hints and the text mock-ups are covered too.
 
 Standard checks also apply: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace`.
 
@@ -649,7 +650,7 @@ Standard checks also apply: `cargo fmt --check`, `cargo clippy --workspace --all
 
 ## 12. Tests
 
-Fixtures are deterministic stages: blank, prepared (generation 42), array_active, formatted, mounted, vault_online, raid50_active, raid50_leg_failed, mirrors_online, mdadm_missing, zfs_tools_missing, and zfs_module_missing. The Proxmox stages are pve_lvm_boot, pve_rpool_boot, pve_rpool_mirror_degraded, pve_storage_registered, pve_passthrough, pve_config_unreadable, and pve_mdadm_missing. Model 3 × 2,000,398,934,016-byte NVMe namespaces with 512-byte logical and 4096-byte physical sectors, one USB boot disk, and eight synthetic HDDs. The Proxmox stages replace the USB disk with a 1,000,204,886,016-byte NVMe boot disk, using the installer's partition layout (S-11), and add a variant whose boot disk has the same model and size as the cache disks. Never map fixture IDs to real devices. Real provider output captured in the lab ships in `fixtures/`, one folder per platform, and parsers are tested against those files first.
+Fixtures are deterministic stages: blank, prepared (generation 42), array_active, formatted, mounted, vault_online, raid50_active, raid50_leg_failed, mirrors_online, mdadm_missing, zfs_tools_missing, and zfs_module_missing. The Proxmox stages are pve_lvm_boot, pve_rpool_boot, pve_rpool_mirror_degraded, pve_storage_registered, pve_passthrough, pve_config_unreadable, and pve_mdadm_missing. The variants are pve_lookalike_boot, pve_cluster_fs_down, and pve_boot_4kn. Model 3 × 2,000,398,934,016-byte NVMe namespaces with 512-byte logical and 4096-byte physical sectors, one USB boot disk, and eight synthetic HDDs. The Proxmox stages replace the USB disk with a 1,000,204,886,016-byte NVMe boot disk, using the installer's partition layout (S-11), and add a variant whose boot disk has the same model and size as the cache disks. Never map fixture IDs to real devices. Real provider output captured in the lab ships in `fixtures/`, one folder per platform, and parsers are tested against those files first.
 
 **Layout planner**
 - T-1 Appendix D reproduces exactly for eight equal disks.
@@ -790,6 +791,10 @@ Everything here was observed on December 27, 2026 in disposable virtual machines
 **E-26. The portable feature set turns off RAIDZ expansion.** On ZFS 2.4.1, a RAIDZ1 pool created with `compatibility=openzfs-2.1-linux` refused to expand: "raidz_expansion feature must be enabled".
 
 **E-27. Proxmox's own commands undo an export and an unmount.** Run by hand on 26.04, the import and `zfs mount -a` commands from Proxmox's status loop (S-6) brought back an exported pool and remounted every unmounted dataset. A dataset with `canmount=noauto` stayed unmounted. The loop itself was not running.
+
+**E-28. With udev running, a stale leg is claimed before mdadm can ask.** On 24.04 (kernel 6.8, mdadm 4.3) with real NVMe partitions, a new RAID 6 leg exposed the superblock of an earlier RAID 0 that had been built over a leg on the same partitions. udev's incremental assembly put the new leg into an inactive array at once. The outer create then failed with "cannot open /dev/md126: Device or resource busy" and exit 1, not with the question in E-9. `wipefs` on the leg works only after that inactive array is stopped. Zeroing the superblocks of the partitions does not prevent this, because the stale superblock is inside the leg's data area. Captured in `fixtures/ubuntu-24.04-nvme-lab/md/06-raid60-stale-leg-unhandled/` and, with the remedy, in `md/06-raid60/stale-leg.txt`.
+
+**E-29. Destroying a pool with an offline member leaves that member looking active.** On 24.04 with ZFS 2.2.2, a RAIDZ1 pool was destroyed while one member was offline. A later `zpool create` over the same partitions, without `-f`, was refused with "is part of potentially active pool 'tank'" and exit 1, naming only that member. After a destroy with every member online, the same reuse was accepted without `-f`. `zpool labelclear -f` on the named member cleared it. Run on a device that carries no label, `labelclear -f` fails with exit 255, so the remedy must target only the device the refusal names. Captured in `fixtures/ubuntu-24.04-nvme-lab/zfs/06-striped-raidz2/create-tank.txt`.
 
 ### Corrections to the pasted drafts
 

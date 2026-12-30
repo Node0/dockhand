@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04         ● SIMULATION   inventory generation 41, fresh   MCP read only   v0.3
+
+
+    1  Partition Manager         2  Filesystem Manager      ◂[3  MDADM Manager]▸           4  ZFS Manager
+
+  ┌─ Member selection ────────────────────────────────────────────────┐ ┌─ New array ────────────────────────────────┐
+  │     DEVICE         SIZE       SERIAL      ROLE           STATE    │ │ Name                cache                  │
+  │›[ ] nvme0n1        1.82 TiB   LAB-NV-A    blank, needs … free     │ │ Level               RAID 0                 │
+  │ [ ] nvme1n1        1.82 TiB   LAB-NV-B    blank, needs … free     │ │ Members             0 checked              │
+  │ [ ] nvme2n1        1.82 TiB   LAB-NV-C    blank, needs … free     │ │                                            │
+  │ [-] sda            476.94 GiB LAB-USB                    boot     │ │                                            │
+  │ [ ] sdb            7.28 TiB   LAB-HDD-1   blank, needs … free     │ │                                            │
+  │ [ ] sdc            7.28 TiB   LAB-HDD-2   blank, needs … free     │ │                                            │
+  │ [ ] sdd            7.28 TiB   LAB-HDD-3   blank, needs … free     │ │                                            │
+  │ [ ] sde            7.28 TiB   LAB-HDD-4   blank, needs … free     │ │                                            │
+  │ [ ] sdf            7.28 TiB   LAB-HDD-5   blank, needs … free     │ │                                            │
+  │ [ ] sdg            7.28 TiB   LAB-HDD-6   blank, needs … free     │ │                                            │
+  │ [ ] sdh            7.28 TiB   LAB-HDD-7   blank, needs … free     │ │                                            │
+  │ [ ] sdi            7.28 TiB   LAB-HDD-8   blank, needs … free     │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  └───────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────┘
+
+  ┌─ Stripe preview  /  slot order ──────────────────────────────────────────────────────────────────────────────────┐
+  │ Check members with Space. The stripe preview follows slot order.                                                 │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  ← → Choose a manager    ↓ Enter its list                                                            Draft  0 members
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs            No host writes possible

@@ -1,0 +1,13 @@
+$ sudo mdadm --detail --export /dev/md123
+MD_LEVEL=raid0
+MD_DEVICES=2
+MD_METADATA=1.2
+MD_UUID=aebf405e:9f5e88ed:6cd80a65:74265d14
+MD_DEVNAME=som
+MD_NAME=labhost:som
+MD_DEVICE_dev_md124_ROLE=1
+MD_DEVICE_dev_md124_DEV=/dev/md/som-m1
+MD_DEVICE_dev_md125_ROLE=0
+MD_DEVICE_dev_md125_DEV=/dev/md/som-m0
+[exit 0]
+

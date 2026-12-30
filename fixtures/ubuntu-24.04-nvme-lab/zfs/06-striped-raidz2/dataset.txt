@@ -1,0 +1,7 @@
+$ sudo zfs create -o mountpoint=/mnt/dockhand-lab/data tank/data
+[exit 0]
+
+$ sudo zpool scrub -w tank
+[exit 0]
+
+256 MiB written, scrubbed, read back: identical

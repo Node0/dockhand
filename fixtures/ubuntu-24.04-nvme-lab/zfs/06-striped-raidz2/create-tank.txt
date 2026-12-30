@@ -1,0 +1,38 @@
+$ sudo zpool create -o ashift=12 -o compatibility=openzfs-2.1-linux -O mountpoint=none -O compression=lz4 tank raidz2 /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1 /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1 /dev/disk/by-id/nvme-ORICO_SERIAL-4-part1 /dev/disk/by-id/nvme-ORICO_SERIAL-3-part2 raidz2 /dev/disk/by-id/nvme-ORICO_SERIAL-2-part2 /dev/disk/by-id/nvme-ORICO_SERIAL-4-part2 /dev/disk/by-id/nvme-ORICO_SERIAL-3-part3 /dev/disk/by-id/nvme-ORICO_SERIAL-2-part3
+invalid vdev specification
+use '-f' to override the following errors:
+/dev/disk/by-id/nvme-ORICO_SERIAL-4-part1 is part of potentially active pool 'tank'
+[exit 1]
+
+[create refused; clearing old labels on the named devices and retrying]
+$ sudo zpool labelclear -f /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1
+[exit 0]
+
+$ sudo zpool labelclear -f /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1
+[exit 0]
+
+$ sudo zpool labelclear -f /dev/disk/by-id/nvme-ORICO_SERIAL-4-part1
+[exit 0]
+
+$ sudo zpool labelclear -f /dev/disk/by-id/nvme-ORICO_SERIAL-3-part2
+[exit 0]
+
+$ sudo zpool labelclear -f /dev/disk/by-id/nvme-ORICO_SERIAL-2-part2
+failed to clear label for /dev/disk/by-id/nvme-ORICO_SERIAL-2-part2
+[exit 255]
+
+$ sudo zpool labelclear -f /dev/disk/by-id/nvme-ORICO_SERIAL-4-part2
+failed to clear label for /dev/disk/by-id/nvme-ORICO_SERIAL-4-part2
+[exit 255]
+
+$ sudo zpool labelclear -f /dev/disk/by-id/nvme-ORICO_SERIAL-3-part3
+failed to clear label for /dev/disk/by-id/nvme-ORICO_SERIAL-3-part3
+[exit 255]
+
+$ sudo zpool labelclear -f /dev/disk/by-id/nvme-ORICO_SERIAL-2-part3
+failed to clear label for /dev/disk/by-id/nvme-ORICO_SERIAL-2-part3
+[exit 255]
+
+$ sudo zpool create -o ashift=12 -o compatibility=openzfs-2.1-linux -O mountpoint=none -O compression=lz4 tank raidz2 /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1 /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1 /dev/disk/by-id/nvme-ORICO_SERIAL-4-part1 /dev/disk/by-id/nvme-ORICO_SERIAL-3-part2 raidz2 /dev/disk/by-id/nvme-ORICO_SERIAL-2-part2 /dev/disk/by-id/nvme-ORICO_SERIAL-4-part2 /dev/disk/by-id/nvme-ORICO_SERIAL-3-part3 /dev/disk/by-id/nvme-ORICO_SERIAL-2-part3
+[exit 0]
+

@@ -1,0 +1,7 @@
+$ mdadm --create /dev/md/sixty --level=0 --raid-devices=2 --chunk=128 --metadata=1.2 /dev/md127 /dev/md126
+mdadm: super1.x cannot open /dev/md126: Device or resource busy
+mdadm: /dev/md126 is not suitable for this array.
+mdadm: create aborted
+[exit 1]
+[/dev/md/sixty ABSENT at exit]
+[/dev/md/sixty still absent after settle]

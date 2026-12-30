@@ -1,0 +1,5 @@
+$ zpool get -H -p ashift,compatibility
+tank	ashift	12	local
+tank	compatibility	openzfs-2.1-linux	local
+[exit 0]
+

@@ -1,0 +1,44 @@
+$ udevadm info /dev/md125
+P: /devices/virtual/block/md125
+M: md125
+R: 125
+U: block
+T: disk
+D: b 9:125
+N: md125
+L: 100
+S: disk/by-id/md-uuid-f26994d3:23a5c1e9:a182f41f:b853c4a7
+S: md/sixty
+S: disk/by-id/md-name-labhost:sixty
+Q: 40
+E: DEVPATH=/devices/virtual/block/md125
+E: DEVNAME=/dev/md125
+E: DEVTYPE=disk
+E: DISKSEQ=40
+E: MAJOR=9
+E: MINOR=125
+E: SUBSYSTEM=block
+E: USEC_INITIALIZED=113812024264
+E: ID_IGNORE_DISKSEQ=1
+E: MD_LEVEL=raid0
+E: MD_DEVICES=2
+E: MD_METADATA=1.2
+E: MD_UUID=f26994d3:23a5c1e9:a182f41f:b853c4a7
+E: MD_DEVNAME=sixty
+E: MD_NAME=labhost:sixty
+E: UDISKS_MD_LEVEL=raid0
+E: UDISKS_MD_DEVICES=2
+E: UDISKS_MD_METADATA=1.2
+E: UDISKS_MD_UUID=f26994d3:23a5c1e9:a182f41f:b853c4a7
+E: UDISKS_MD_DEVNAME=sixty
+E: UDISKS_MD_NAME=labhost:sixty
+E: UDISKS_MD_DEVICE_dev_md126_ROLE=1
+E: UDISKS_MD_DEVICE_dev_md126_DEV=/dev/md/sixty-l1
+E: UDISKS_MD_DEVICE_dev_md127_ROLE=0
+E: UDISKS_MD_DEVICE_dev_md127_DEV=/dev/md/sixty-l0
+E: DEVLINKS=/dev/disk/by-id/md-uuid-f26994d3:23a5c1e9:a182f41f:b853c4a7 /dev/md/sixty /dev/disk/by-id/md-name-labhost:sixty
+E: TAGS=:systemd:
+E: CURRENT_TAGS=:systemd:
+
+[exit 0]
+

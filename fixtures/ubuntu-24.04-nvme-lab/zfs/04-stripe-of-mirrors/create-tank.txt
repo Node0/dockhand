@@ -1,0 +1,3 @@
+$ sudo zpool create -o ashift=12 -o compatibility=openzfs-2.1-linux -O mountpoint=none -O compression=lz4 tank mirror /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1 /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1 mirror /dev/disk/by-id/nvme-ORICO_SERIAL-4-part1 /dev/disk/by-id/nvme-ORICO_SERIAL-3-part2
+[exit 0]
+

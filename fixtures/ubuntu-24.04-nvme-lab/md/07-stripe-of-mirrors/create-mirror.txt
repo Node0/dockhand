@@ -1,0 +1,5 @@
+$ mdadm --create /dev/md/mirror --level=1 --raid-devices=2 --metadata=1.2 --bitmap=internal /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1 /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1
+mdadm: array /dev/md/mirror started.
+[exit 0]
+[/dev/md/mirror present at exit]
+[/dev/md/mirror -> /dev/md127 after settle]

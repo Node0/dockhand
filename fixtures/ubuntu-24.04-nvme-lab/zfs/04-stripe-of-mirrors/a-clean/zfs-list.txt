@@ -1,0 +1,5 @@
+$ zfs list -H -p -o name,type,used,available,mountpoint,mounted
+tank	filesystem	269312000	7532093440	none	no
+tank/data	filesystem	268722176	7532093440	/mnt/dockhand-lab/data	yes
+[exit 0]
+

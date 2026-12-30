@@ -1,0 +1,61 @@
+$ udevadm info /dev/md125
+P: /devices/virtual/block/md125
+M: md125
+R: 125
+U: block
+T: disk
+D: b 9:125
+N: md125
+L: 100
+S: disk/by-id/md-name-labhost:som-m0
+S: disk/by-id/md-uuid-1e19a147:59dfc679:b053fb34:c87c6e61
+S: md/som-m0
+Q: 46
+E: DEVPATH=/devices/virtual/block/md125
+E: DEVNAME=/dev/md125
+E: DEVTYPE=disk
+E: DISKSEQ=46
+E: MAJOR=9
+E: MINOR=125
+E: SUBSYSTEM=block
+E: USEC_INITIALIZED=113905494629
+E: ID_IGNORE_DISKSEQ=1
+E: MD_LEVEL=raid1
+E: MD_DEVICES=2
+E: MD_METADATA=1.2
+E: MD_UUID=1e19a147:59dfc679:b053fb34:c87c6e61
+E: MD_DEVNAME=som-m0
+E: MD_NAME=labhost:som-m0
+E: ID_FS_UUID=aebf405e-9f5e-88ed-6cd8-0a6574265d14
+E: ID_FS_UUID_ENC=aebf405e-9f5e-88ed-6cd8-0a6574265d14
+E: ID_FS_UUID_SUB=1f0f36ca-5296-ec9c-92d6-4f62723af9f4
+E: ID_FS_UUID_SUB_ENC=1f0f36ca-5296-ec9c-92d6-4f62723af9f4
+E: ID_FS_LABEL=labhost:som
+E: ID_FS_LABEL_ENC=labhost:som
+E: ID_FS_VERSION=1.2
+E: ID_FS_TYPE=linux_raid_member
+E: ID_FS_USAGE=raid
+E: SYSTEMD_WANTS=mdmonitor.service
+E: UDISKS_MD_MEMBER_LEVEL=raid0
+E: UDISKS_MD_MEMBER_DEVICES=2
+E: UDISKS_MD_MEMBER_NAME=labhost:som
+E: UDISKS_MD_MEMBER_UUID=aebf405e:9f5e88ed:6cd80a65:74265d14
+E: UDISKS_MD_MEMBER_UPDATE_TIME=1798445911
+E: UDISKS_MD_MEMBER_DEV_UUID=1f0f36ca:5296ec9c:92d64f62:723af9f4
+E: UDISKS_MD_MEMBER_EVENTS=0
+E: UDISKS_MD_LEVEL=raid1
+E: UDISKS_MD_DEVICES=2
+E: UDISKS_MD_METADATA=1.2
+E: UDISKS_MD_UUID=1e19a147:59dfc679:b053fb34:c87c6e61
+E: UDISKS_MD_DEVNAME=som-m0
+E: UDISKS_MD_NAME=labhost:som-m0
+E: UDISKS_MD_DEVICE_dev_nvme1n1p3_ROLE=0
+E: UDISKS_MD_DEVICE_dev_nvme1n1p3_DEV=/dev/nvme1n1p3
+E: UDISKS_MD_DEVICE_dev_nvme2n1p3_ROLE=1
+E: UDISKS_MD_DEVICE_dev_nvme2n1p3_DEV=/dev/nvme2n1p3
+E: DEVLINKS=/dev/disk/by-id/md-name-labhost:som-m0 /dev/disk/by-id/md-uuid-1e19a147:59dfc679:b053fb34:c87c6e61 /dev/md/som-m0
+E: TAGS=:systemd:
+E: CURRENT_TAGS=:systemd:
+
+[exit 0]
+

@@ -1,0 +1,24 @@
+   ≋ DOCKHAND   devhost  /  Ubuntu 24.04                      ● LIVE READ-ONLY
+    1  Partition       2  Filesystem    [3  MDADM]           4  ZFS
+
+  ┌─ Member selection ───────────────────────────────────────────────────────┐
+  │     DEVICE           SIZE       SERIAL       ROLE               STATE    │
+  │›[ ] nvme0n1          1.86 TiB   SERIAL-3J… blank, needs part… free     │
+  │ [ ] nvme1n1          1.86 TiB   SERIAL-1H… blank, needs part… free     │
+  │ [ ] nvme2n1          1.86 TiB   SERIAL-2T… blank, needs part… free     │
+  │ [-] sda              1.82 TiB   CT2000P310S…                    boot     │
+  │                                                                          │
+  │                                                                          │
+  │                                                                          │
+  │                                                                          │
+  └──────────────────────────────────────────────────────────────────────────┘
+  ┌─ New array ──────────────────────────────────────────────────────────────┐
+  │ Name                cache                                                │
+  │ Level               RAID 0                                               │
+  │ Members             0 checked                                            │
+  │                                                                          │
+  │                                                                          │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  Space Select    L Layouts    E Name    U Undo…              Draft  0 members
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   …Read-only: writes disabled

@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   gpu-3090  /  Ubuntu 24.04         ● SIMULATION   inventory generation 42, fresh   MCP read only   v0.3
+
+
+    1  Partition Manager         2  Filesystem Manager      [3  MDADM Manager]             4  ZFS Manager
+
+  ┌─ Member selection ────────────────────────────────────────────────┐ ┌─ New array ────────────────────────────────┐
+  │     DEVICE         SIZE       SERIAL      ROLE           STATE    │ │ Name                cache                  │
+  │ [x] nvme0n1p1      1.82 TiB   LAB-NV-A    slot 0         selected │ │ Level               RAID 0                 │
+  │›[x] nvme1n1p1      1.82 TiB   LAB-NV-B    slot 1         selected │ │ Members             3 checked              │
+  │ [x] nvme2n1p1      1.82 TiB   LAB-NV-C    slot 2         selected │ │ Chunk               512 KiB                │
+  │ [-] sda            476.94 GiB LAB-USB                    boot     │ │ Full stripe         1.50 MiB               │
+  │ [ ] sdb            7.28 TiB   LAB-HDD-1   blank, needs … free     │ │ Metadata            1.2                    │
+  │ [ ] sdc            7.28 TiB   LAB-HDD-2   blank, needs … free     │ │ Usable estimate     ≈ 5.46 TiB             │
+  │ [ ] sdd            7.28 TiB   LAB-HDD-3   blank, needs … free     │ │ Fault tolerance     0 drives               │
+  │ [ ] sde            7.28 TiB   LAB-HDD-4   blank, needs … free     │ │ Grows by            reshape onto more mem… │
+  │ [ ] sdf            7.28 TiB   LAB-HDD-5   blank, needs … free     │ │                                            │
+  │ [ ] sdg            7.28 TiB   LAB-HDD-6   blank, needs … free     │ │                                            │
+  │ [ ] sdh            7.28 TiB   LAB-HDD-7   blank, needs … free     │ │                                            │
+  │ [ ] sdi            7.28 TiB   LAB-HDD-8   blank, needs … free     │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  └───────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────┘
+
+  ┌─ Stripe preview  /  slot order ──────────────────────────────────────────────────────────────────────────────────┐
+  │ [00 nvme0n1p1] [01 nvme1n1p1] [02 nvme2n1p1] [03 nvme0n1p1] [04 nvme1n1p1] [05 nvme2n1p1]                        │
+  │ One failed member loses the whole array. Use this volume for replaceable cache data only.                        │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  Space Select    L Layouts    E Name    U Undo    W Review array                                     Draft  3 members
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs            No host writes possible

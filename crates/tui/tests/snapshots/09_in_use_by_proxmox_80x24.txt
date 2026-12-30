@@ -1,0 +1,24 @@
+   ≋ DOCKHAND   pve1  /  Proxmox VE 9.3                           ● SIMULATION
+  ┌─ ZFS Manager / in use by Proxmox ────────────────────────────────────────┐
+  │                                                                          │
+  │  ✖ PVE_STORAGE_ACTIVE                                                    │
+  │  Pool tank backs Proxmox storage "tank-guests", used by VM 102           │
+  │  (running).                                                              │
+  │  Proxmox would import it again within seconds. Disable the storage       │
+  │  first.                                                                  │
+  │  ✖ PVE_GUEST_USES                                                        │
+  │  VM 102 is running and uses pool tank.                                   │
+  │  Shut down VM 102 in Proxmox, then check again.                          │
+  │  ✖ VOLUME_OPEN                                                           │
+  │  Volume tank/guests/vm-102-disk-0 on pool tank is open.                  │
+  │  An export would wait in the kernel, beyond the reach of SIGKILL, until  │
+  │  the volume is closed. Close it first.                                   │
+  │                                                                          │
+  │  Note       From the distribution's documentation, not checked here      │
+  │                                                                          │
+  │  Run this in another terminal:                                           │
+  │                                                                          │
+  │                                                                          │
+  │  [ C  Copy command ]    R  Check again    Esc  Back                      │
+  └──────────────────────────────────────────────────────────────────────────┘
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   …   No host writes possible

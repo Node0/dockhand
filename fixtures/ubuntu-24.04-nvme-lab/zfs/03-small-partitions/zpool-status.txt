@@ -1,0 +1,4 @@
+$ zpool status -P
+no pools available
+[exit 0]
+

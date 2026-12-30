@@ -1,0 +1,25 @@
+[package]
+name = "phase0-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Phase 0 recon only. Not product code, and not part of the main workspace.
+[workspace]
+
+[dependencies]
+textual-rs = "0.11.1"
+ratatui = "0.30"
+crossterm = "0.29"
+rmcp = { version = "3.17.0", default-features = false, features = ["macros", "server", "schemars", "transport-io"] }
+gptman = "3.1.1"
+tokio = { version = "1", features = ["rt", "macros", "time", "io-std", "io-util"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+rustix = { version = "1", features = ["process", "thread", "termios", "fs"] }
+libc = "0.2"
+
+[profile.release]
+opt-level = "s"
+strip = true

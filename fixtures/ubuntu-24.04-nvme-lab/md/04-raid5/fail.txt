@@ -1,0 +1,12 @@
+$ sudo mdadm /dev/md127 --fail /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1
+mdadm: set /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1 faulty in /dev/md127
+[exit 0]
+
+$ sudo mdadm /dev/md127 --remove /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1
+mdadm: hot removed /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1 from /dev/md127
+[exit 0]
+
+$ sudo mdadm /dev/md127 --re-add /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1
+mdadm: re-added /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1
+[exit 0]
+

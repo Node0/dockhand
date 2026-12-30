@@ -1,0 +1,14 @@
+$ zpool status -P
+  pool: hotcache
+ state: ONLINE
+config:
+
+	NAME                                                     STATE     READ WRITE CKSUM
+	hotcache                                                 ONLINE       0     0     0
+	  /dev/disk/by-id/nvme-ORICO_SERIAL-3-part1  ONLINE       0     0     0
+	  /dev/disk/by-id/nvme-ORICO_SERIAL-2-part1  ONLINE       0     0     0
+	  /dev/disk/by-id/nvme-ORICO_SERIAL-4-part1  ONLINE       0     0     0
+
+errors: No known data errors
+[exit 0]
+

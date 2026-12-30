@@ -1,0 +1,23 @@
+{
+  "crates/core/src/catalog/md.rs": {
+    "--run": 1,
+    "--zero-superblock": 1
+  },
+  "crates/core/src/catalog/mod.rs": {
+    "--assume-clean": 1,
+    "--force": 1,
+    "-f": 1,
+    "labelclear": 1
+  },
+  "crates/core/src/catalog/zfs.rs": {
+    "destroy": 1
+  },
+  "crates/core/src/catalog/zpool.rs": {
+    "destroy": 1,
+    "labelclear": 1
+  },
+  "crates/provision/src/facts.rs": {
+    "-F": 1,
+    "-f": 1
+  }
+}

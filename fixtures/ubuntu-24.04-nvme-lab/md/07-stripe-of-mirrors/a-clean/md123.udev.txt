@@ -1,0 +1,44 @@
+$ udevadm info /dev/md123
+P: /devices/virtual/block/md123
+M: md123
+R: 123
+U: block
+T: disk
+D: b 9:123
+N: md123
+L: 100
+S: md/som
+S: disk/by-id/md-uuid-aebf405e:9f5e88ed:6cd80a65:74265d14
+S: disk/by-id/md-name-labhost:som
+Q: 50
+E: DEVPATH=/devices/virtual/block/md123
+E: DEVNAME=/dev/md123
+E: DEVTYPE=disk
+E: DISKSEQ=50
+E: MAJOR=9
+E: MINOR=123
+E: SUBSYSTEM=block
+E: USEC_INITIALIZED=113948270084
+E: ID_IGNORE_DISKSEQ=1
+E: MD_LEVEL=raid0
+E: MD_DEVICES=2
+E: MD_METADATA=1.2
+E: MD_UUID=aebf405e:9f5e88ed:6cd80a65:74265d14
+E: MD_DEVNAME=som
+E: MD_NAME=labhost:som
+E: UDISKS_MD_LEVEL=raid0
+E: UDISKS_MD_DEVICES=2
+E: UDISKS_MD_METADATA=1.2
+E: UDISKS_MD_UUID=aebf405e:9f5e88ed:6cd80a65:74265d14
+E: UDISKS_MD_DEVNAME=som
+E: UDISKS_MD_NAME=labhost:som
+E: UDISKS_MD_DEVICE_dev_md124_ROLE=1
+E: UDISKS_MD_DEVICE_dev_md124_DEV=/dev/md/som-m1
+E: UDISKS_MD_DEVICE_dev_md125_ROLE=0
+E: UDISKS_MD_DEVICE_dev_md125_DEV=/dev/md/som-m0
+E: DEVLINKS=/dev/md/som /dev/disk/by-id/md-uuid-aebf405e:9f5e88ed:6cd80a65:74265d14 /dev/disk/by-id/md-name-labhost:som
+E: TAGS=:systemd:
+E: CURRENT_TAGS=:systemd:
+
+[exit 0]
+

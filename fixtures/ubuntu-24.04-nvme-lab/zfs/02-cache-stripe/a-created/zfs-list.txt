@@ -1,0 +1,4 @@
+$ zfs list -H -p -o name,type,used,available,mountpoint,mounted
+hotcache	filesystem	417792	5995773927424	none	no
+[exit 0]
+

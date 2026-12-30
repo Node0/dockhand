@@ -1,0 +1,15 @@
+$ sudo mdadm --detail --export /dev/md127
+MD_LEVEL=raid0
+MD_DEVICES=3
+MD_METADATA=1.2
+MD_UUID=c54d9162:ad3ce481:c2e4fe87:35b67918
+MD_DEVNAME=cache
+MD_NAME=labhost:cache
+MD_DEVICE_dev_nvme0n1p1_ROLE=0
+MD_DEVICE_dev_nvme0n1p1_DEV=/dev/nvme0n1p1
+MD_DEVICE_dev_nvme1n1p1_ROLE=1
+MD_DEVICE_dev_nvme1n1p1_DEV=/dev/nvme1n1p1
+MD_DEVICE_dev_nvme2n1p1_ROLE=2
+MD_DEVICE_dev_nvme2n1p1_DEV=/dev/nvme2n1p1
+[exit 0]
+

@@ -1,0 +1,5 @@
+$ mdadm --create /dev/md/ten --level=10 --raid-devices=4 --chunk=512 --layout=n2 --metadata=1.2 --bitmap=internal /dev/disk/by-id/nvme-ORICO_SERIAL-3-part2 /dev/disk/by-id/nvme-ORICO_SERIAL-2-part2 /dev/disk/by-id/nvme-ORICO_SERIAL-4-part2 /dev/disk/by-id/nvme-ORICO_SERIAL-3-part3
+mdadm: array /dev/md/ten started.
+[exit 0]
+[/dev/md/ten present at exit]
+[/dev/md/ten -> /dev/md126 after settle]

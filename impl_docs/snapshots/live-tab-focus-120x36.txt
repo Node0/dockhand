@@ -1,0 +1,36 @@
+
+   ≋ DOCKHAND   devhost  /  Ubuntu 24.04             ● LIVE READ-ONLY   inventory generation 1, fresh   MCP off   v0.3
+
+
+    1  Partition Manager         2  Filesystem Manager        3  MDADM Manager           ◂[4  ZFS Manager]▸
+
+  ┌─ Disks and pools ─────────────────────────────────────────────────┐ ┌─ New pool ─────────────────────────────────┐
+  │     DEVICE         SIZE       SERIAL      ROLE           STATE    │ │ Name                tank                   │
+  │›[ ] nvme0n1        1.86 TiB   SERIAL-3… blank          free     │ │ Layout              Stripe                 │
+  │ [ ] nvme1n1        1.86 TiB   SERIAL-1… blank          free     │ │ Disks               0 checked              │
+  │ [ ] nvme2n1        1.86 TiB   SERIAL-2… blank          free     │ │ Opens on            Ubuntu 22.04 and 24.0… │
+  │ [-] sda            1.82 TiB   CT2000P310…                boot     │ │ Pool root           mountpoint=none, comp… │
+  │                                                                   │ │ Purpose             this host only         │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  │                                                                   │ │                                            │
+  └───────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────┘
+
+  ┌─ Topology preview ───────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Check blank disks with Space, then press L to compare every layout.                                              │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  │                                                                                                                  │
+  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  ← → Choose a manager    ↓ Enter its list                                                              Draft  0 disks
+  1-4 Tabs   ↑↓ Move   Enter Inspect   R Refresh   ? Help   Q Quit   ↑ at top: tabs         Read-only: writes disabled

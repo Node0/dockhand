@@ -1,0 +1,63 @@
+$ udevadm info /dev/md126
+P: /devices/virtual/block/md126
+M: md126
+R: 126
+U: block
+T: disk
+D: b 9:126
+N: md126
+L: 100
+S: disk/by-id/md-name-labhost:fifty-l1
+S: md/fifty-l1
+S: disk/by-id/md-uuid-4c6f8647:4b2e7307:33a110ba:e805c6cc
+Q: 26
+E: DEVPATH=/devices/virtual/block/md126
+E: DEVNAME=/dev/md126
+E: DEVTYPE=disk
+E: DISKSEQ=26
+E: MAJOR=9
+E: MINOR=126
+E: SUBSYSTEM=block
+E: USEC_INITIALIZED=113596189685
+E: ID_IGNORE_DISKSEQ=1
+E: MD_LEVEL=raid5
+E: MD_DEVICES=3
+E: MD_METADATA=1.2
+E: MD_UUID=4c6f8647:4b2e7307:33a110ba:e805c6cc
+E: MD_DEVNAME=fifty-l1
+E: MD_NAME=labhost:fifty-l1
+E: ID_FS_UUID=95f08ed0-374d-c95c-723d-a4bbdb51e9b5
+E: ID_FS_UUID_ENC=95f08ed0-374d-c95c-723d-a4bbdb51e9b5
+E: ID_FS_UUID_SUB=b6977439-4f05-fe36-39a8-be2100ccc5d9
+E: ID_FS_UUID_SUB_ENC=b6977439-4f05-fe36-39a8-be2100ccc5d9
+E: ID_FS_LABEL=labhost:fifty
+E: ID_FS_LABEL_ENC=labhost:fifty
+E: ID_FS_VERSION=1.2
+E: ID_FS_TYPE=linux_raid_member
+E: ID_FS_USAGE=raid
+E: SYSTEMD_WANTS=mdmonitor.service
+E: UDISKS_MD_MEMBER_LEVEL=raid0
+E: UDISKS_MD_MEMBER_DEVICES=2
+E: UDISKS_MD_MEMBER_NAME=labhost:fifty
+E: UDISKS_MD_MEMBER_UUID=95f08ed0:374dc95c:723da4bb:db51e9b5
+E: UDISKS_MD_MEMBER_UPDATE_TIME=1798445600
+E: UDISKS_MD_MEMBER_DEV_UUID=b6977439:4f05fe36:39a8be21:00ccc5d9
+E: UDISKS_MD_MEMBER_EVENTS=0
+E: UDISKS_MD_LEVEL=raid5
+E: UDISKS_MD_DEVICES=3
+E: UDISKS_MD_METADATA=1.2
+E: UDISKS_MD_UUID=4c6f8647:4b2e7307:33a110ba:e805c6cc
+E: UDISKS_MD_DEVNAME=fifty-l1
+E: UDISKS_MD_NAME=labhost:fifty-l1
+E: UDISKS_MD_DEVICE_dev_nvme0n1p2_ROLE=0
+E: UDISKS_MD_DEVICE_dev_nvme0n1p2_DEV=/dev/nvme0n1p2
+E: UDISKS_MD_DEVICE_dev_nvme1n1p2_ROLE=1
+E: UDISKS_MD_DEVICE_dev_nvme1n1p2_DEV=/dev/nvme1n1p2
+E: UDISKS_MD_DEVICE_dev_nvme2n1p2_ROLE=2
+E: UDISKS_MD_DEVICE_dev_nvme2n1p2_DEV=/dev/nvme2n1p2
+E: DEVLINKS=/dev/disk/by-id/md-name-labhost:fifty-l1 /dev/md/fifty-l1 /dev/disk/by-id/md-uuid-4c6f8647:4b2e7307:33a110ba:e805c6cc
+E: TAGS=:systemd:
+E: CURRENT_TAGS=:systemd:
+
+[exit 0]
+

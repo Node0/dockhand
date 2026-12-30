@@ -1,0 +1,11 @@
+# [Dockhand] plan c3c7  mount cache at /srv/cache  generation 44
+# [Dockhand] a session mount: it does not survive a reboot, and Dockhand does not edit fstab
+
+# [Dockhand] step 1 of 1  fs.mount  reversible: cache
+# [Dockhand] does: mount the filesystem on cache at /srv/cache
+# [Dockhand] why: /srv/cache is an empty directory under /srv; options nodev,nosuid,noexec are the safe defaults
+# [Dockhand] verify: exactly one mount at /srv/cache, on this filesystem
+mount -o nodev,nosuid,noexec /dev/md127 /srv/cache
+
+# [Dockhand] afterward: to mount at boot, add this line to /etc/fstab yourself
+UUID=<filesystem uuid>  /srv/cache  ext4  nodev,nosuid,noexec,nofail  0  2
